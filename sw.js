@@ -35,7 +35,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests (HTML): network-first with cache fallback so offline works reliably
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -51,7 +50,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache-first, falling back to network and updating cache
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
