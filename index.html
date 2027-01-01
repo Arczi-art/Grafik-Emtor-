@@ -257,6 +257,26 @@
     color: #075985;
     border: 1px solid #0284c7;
   }
+  .countdown-pill {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+  }
+  .countdown-pill.show {
+    display: inline-flex;
+  }
+  .countdown-pill.is-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+  }
   .mode-desc {
     color: var(--text-muted);
     font-size: 12.5px;
@@ -445,11 +465,6 @@
     transform: translateY(-1px);
   }
   .b-menu { background: #fff; border-color: var(--border-strong); color: var(--text); }
-  .b-s1 { background: var(--s1-bg); border-color: var(--s1-border); color: var(--s1-text); }
-  .b-s2 { background: var(--s2-bg); border-color: var(--s2-border); color: var(--s2-text); }
-  .b-uw { background: var(--uw-bg); border-color: var(--uw-border); color: var(--uw-text); }
-  .b-l4 { background: var(--l4-bg); border-color: var(--l4-border); color: var(--l4-text); }
-  .b-w { background: var(--w-bg); border-color: var(--w-border); color: var(--w-text); }
   .b-clear { background: #fff; border-color: #fecaca; color: #dc2626; }
 
   .filter-pill {
@@ -567,8 +582,6 @@
     border-radius: 999px;
     line-height: 1.25;
   }
-  .emp-fixed-s1 { background: var(--s1-bg); color: var(--s1-text); border: 1px solid var(--s1-border); }
-  .emp-fixed-s2 { background: var(--s2-bg); color: var(--s2-text); border: 1px solid var(--s2-border); }
   .emp-fixed-sat { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
 
   .quick-week-btn {
@@ -693,6 +706,73 @@
     margin-bottom: 3px;
   }
 
+  /* TOAST NOTIFICATION */
+  .toast-msg {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10000;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+    border-left: 4px solid #10b981;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* DISCREET MONTHLY BACKUP REMINDER TOAST */
+  .backup-nudge {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9990;
+    max-width: 340px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: modalIn 0.2s ease-out;
+  }
+  .backup-nudge.show {
+    display: flex;
+  }
+  .backup-nudge-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .backup-nudge-text {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.4;
+  }
+  .backup-nudge-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
   td.day-cell {
     cursor: pointer;
     height: 46px;
@@ -729,12 +809,8 @@
     border: 1px solid transparent;
     position: relative;
   }
-  .pill-s1 { background: var(--s1-bg); color: var(--s1-text); border-color: var(--s1-border); }
-  .pill-s2 { background: var(--s2-bg); color: var(--s2-text); border-color: var(--s2-border); }
-  .pill-uw { background: var(--uw-bg); color: var(--uw-text); border-color: var(--uw-border); }
-  .pill-l4 { background: var(--l4-bg); color: var(--l4-text); border-color: var(--l4-border); }
-  .pill-w  { background: var(--w-bg);  color: var(--w-text);  border-color: var(--w-border); }
   .pill-custom { background: var(--custom-bg); color: var(--custom-text); border-color: var(--custom-border); }
+  .pill-default-sun { opacity: 0.72; border-style: dashed !important; }
 
   .pill-sub {
     font-size: 9.5px;
@@ -976,6 +1052,58 @@
   .quick-option.is-selected {
     outline: 2.5px solid var(--primary);
     outline-offset: 1px;
+  }
+
+  /* SHIFT CONFIGURATOR ITEMS */
+  .shift-cfg-card {
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #fafbfc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shift-cfg-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shift-cfg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1.5px solid transparent;
+  }
+  .shift-cfg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .color-swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .color-dot-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .color-dot-btn.active {
+    outline: 2px solid #0f172a;
+    outline-offset: 1px;
+    transform: scale(1.1);
   }
 
   .swap-preview-box {
@@ -1327,7 +1455,7 @@
       min-width: 165px;
       padding: 8px;
     }
-    .source-target-grid { grid-template-columns: 1fr; }
+    .source-target-grid, .shift-cfg-grid { grid-template-columns: 1fr; }
     .on-duty-widget { max-width: 100%; }
   }
 </style>
@@ -1343,6 +1471,22 @@
 <body class="view-only">
 
 <div id="custom-tooltip" class="custom-tooltip"></div>
+<div id="toast-msg" class="toast-msg" role="status" aria-live="polite"></div>
+
+<!-- DISCREET MONTHLY JSON BACKUP NUDGE -->
+<div id="backup-nudge" class="backup-nudge no-print" role="status" aria-live="polite">
+  <div class="backup-nudge-title">
+    <span>&#128190; Przypomnienie o kopii JSON</span>
+    <button type="button" onclick="dismissBackupNudge()" style="background:none;border:none;font-size:14px;cursor:pointer;color:#64748b;padding:0 2px;" title="Ukryj">&#10005;</button>
+  </div>
+  <div class="backup-nudge-text" id="backup-nudge-text">
+    W tym miesiącu nie pobrano jeszcze kopii zapasowej grafiku (.json). Warto zapisać plik na urządzeniu.
+  </div>
+  <div class="backup-nudge-actions">
+    <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="dismissBackupNudge()">Ukryj</button>
+    <button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:11.5px;" onclick="exportJSON(); dismissBackupNudge();">&#128230; Pobierz JSON</button>
+  </div>
+</div>
 
 <header class="app-header no-print">
   <div class="header-inner">
@@ -1369,7 +1513,7 @@
           Grafik Emtor Sokołów Małopolski
           <span class="brand-badge">Warsztat / Serwis</span>
         </div>
-        <div class="brand-sub">Harmonogram zmianowy &bull; Pn–Pt: I zm. 06–14, II zm. 14–22 &bull; Sobota: 06–14 (1 os.)</div>
+        <div class="brand-sub" id="brand-sub-text">Harmonogram zmianowy &bull; Pn–Pt: I zm. 06–14, II zm. 14–22 &bull; Sobota: 06–14 (1 os.)</div>
       </div>
     </div>
 
@@ -1392,10 +1536,11 @@
 </header>
 
 <main class="container no-print">
-  <!-- ACCESS & WORKSPACE DRAFT BAR (FROZEN DRAFT + 5 MIN AUTO-LOCK + PASSWORD CHANGE) -->
+  <!-- ACCESS & WORKSPACE DRAFT BAR (FROZEN DRAFT + LIVE 5 MIN COUNTDOWN + PASSWORD CHANGE) -->
   <section class="card mode-bar" id="mode-bar">
     <div class="mode-info">
       <span class="mode-pill" id="mode-pill">&#128274; Tylko podgląd</span>
+      <span class="countdown-pill num" id="auto-freeze-countdown" title="Czas pozostały do automatycznego zamrożenia edycji przy braku aktywności">&#9201; Auto-zamrożenie za 05:00</span>
       <span class="mode-desc" id="mode-desc">Przeglądanie i wydruk dostępne dla wszystkich. Kliknij „Odblokuj edycję”, aby wprowadzać zmiany.</span>
     </div>
     <div class="mode-actions">
@@ -1424,28 +1569,20 @@
 
       <div class="toolbar-group">
         <button id="btn-open-team" class="btn" onclick="openTeamModal()" disabled>&#128101; Zespół (<span id="team-count">5</span>)</button>
+        <button id="btn-open-shift-cfg" class="btn" onclick="openShiftConfigModal()" disabled>&#9881; Zmiany / Godziny</button>
         <button id="btn-open-swap" class="btn btn-amber" onclick="openSwapModal()" disabled>&#8644; Zamień osoby</button>
         <button id="btn-open-rotate" class="btn" onclick="openRotateModal()" disabled>&#128260; Kopiuj / Rotacja</button>
         <button id="btn-open-clear-period" class="btn btn-danger" onclick="openClearPeriodModal()" disabled>&#128465; Wyczyść okres</button>
         <button class="btn" type="button" onclick="openModal('backup-modal')" id="btn-open-backup">&#128190; Eksport / Import <span id="backup-warn-dot" class="backup-dot" title="Warto pobrać aktualną kopię JSON"></span></button>
+        <button class="btn" type="button" onclick="openInstallModal()" title="Instalacja na telefonie / pulpicie">&#128241; Aplikacja</button>
         <button class="btn btn-emerald" onclick="openPrintPreview('week')">&#128424; Drukuj Tydzień A4</button>
         <button class="btn btn-primary" onclick="openPrintPreview('month')">&#128424; Drukuj Miesiąc A4</button>
       </div>
     </div>
 
-    <!-- BRUSH & EMPLOYEE QUICK FILTER BAR -->
+    <!-- BRUSH & EMPLOYEE QUICK FILTER BAR (DYNAMIC FROM SHIFT TYPES) -->
     <div class="sub-toolbar">
-      <div class="brush-list">
-        <span class="bar-label">Szybki pędzel:</span>
-        <button class="brush-btn b-menu active" data-brush="menu" onclick="selectBrush('menu')" disabled>&#9998; Menu wyboru</button>
-        <button class="brush-btn b-s1" data-brush="S1" onclick="selectBrush('S1')" disabled>6–14 (I zm.)</button>
-        <button class="brush-btn b-s2" data-brush="S2" onclick="selectBrush('S2')" disabled>14–22 (II zm.)</button>
-        <button class="brush-btn b-uw" data-brush="UW" onclick="selectBrush('UW')" disabled>UW (Urlop)</button>
-        <button class="brush-btn b-l4" data-brush="L4" onclick="selectBrush('L4')" disabled>L4 (Chorobowe)</button>
-        <button class="brush-btn b-w" data-brush="W" onclick="selectBrush('W')" disabled>W (Wolne)</button>
-        <button class="brush-btn b-clear" data-brush="CLEAR" onclick="selectBrush('CLEAR')" disabled>&#10005; Wyczyść</button>
-      </div>
-
+      <div class="brush-list" id="brush-list-bar"></div>
       <div class="filter-list" id="quick-filter-bar"></div>
     </div>
   </section>
@@ -1480,18 +1617,8 @@
     ></textarea>
   </section>
 
-  <!-- LEGEND -->
-  <div class="legend-bar">
-    <div class="legend-item"><span class="legend-swatch" style="background:var(--s1-bg);border-color:var(--s1-border)"></span> I zmiana: 06:00–14:00 (8h)</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:var(--s2-bg);border-color:var(--s2-border)"></span> II zmiana: 14:00–22:00 (8h)</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:var(--uw-bg);border-color:var(--uw-border)"></span> UW – Urlop wypoczynkowy</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:var(--l4-bg);border-color:var(--l4-border)"></span> L4 – Zwolnienie lekarskie</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:var(--custom-bg);border-color:var(--custom-border)"></span> Wpis własny (inne godziny)</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:#0f172a;border-color:#0f172a"></span> &#128274; Zatwierdzony / zablokowany dzień</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:#e0e7ff;border-color:#4f46e5"></span> Wyróżniony wiersz osoby (kliknij nazwisko)</div>
-    <div class="legend-item"><span class="legend-swatch" style="background:#fee2e2;border-color:#fca5a5"></span> Święto ustawowe w Polsce (łagodniejsze ostrzeżenie o braku obsady)</div>
-    <div class="legend-item"><span style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center;">!</span> Ostrzeżenie: brak 11h odpoczynku (14–22 &rarr; 6–14)</div>
-  </div>
+  <!-- LEGEND (DYNAMIC) -->
+  <div class="legend-bar" id="legend-bar"></div>
 </main>
 
 <!-- UNLOCK PASSWORD MODAL -->
@@ -1554,6 +1681,110 @@
         <button type="submit" class="btn btn-emerald">Zapisz nowe hasło</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- SHIFT TYPES CONFIGURATOR MODAL -->
+<div class="modal-backdrop no-print" id="shift-cfg-modal" onclick="closeModalOnBackdrop(event, 'shift-cfg-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">&#9881; Konfigurator zmian i godzin</div>
+      <button class="btn btn-icon" onclick="closeModal('shift-cfg-modal')">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
+        Zmiana godzin, kodów lub kolorów aktualizuje pędzel, menu edycji, szybkie układy, rotację, sumy godzin, CSV oraz wydruk A4.
+      </div>
+
+      <div id="shift-cfg-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border)">
+
+      <div class="form-group">
+        <div class="form-label">+ Dodaj nowy typ zmiany / statusu:</div>
+        <div class="shift-cfg-grid">
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Nazwa / Opis:</span>
+            <input type="text" id="new-st-name" class="form-input" placeholder="np. III zmiana / Dyżur">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Kod w tabeli:</span>
+            <input type="text" id="new-st-code" class="form-input" placeholder="np. 22–06 lub DYŻ">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Kategoria:</span>
+            <select id="new-st-category" class="form-select" onchange="toggleNewShiftTimeInputs()">
+              <option value="WORK">Praca (godziny od–do)</option>
+              <option value="ABSENCE">Nieobecność / wolne (kod)</option>
+            </select>
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Kolor:</span>
+            <select id="new-st-color" class="form-select"></select>
+          </div>
+        </div>
+        <div id="new-st-work-row" class="shift-cfg-grid" style="margin-top:6px;">
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Od godziny:</span>
+            <input type="time" id="new-st-start" class="form-input" value="07:00">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Do godziny:</span>
+            <input type="time" id="new-st-end" class="form-input" value="15:00">
+          </div>
+        </div>
+        <div id="new-st-abs-row" class="shift-cfg-grid" style="margin-top:6px;display:none;">
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Podpis na kafelku:</span>
+            <input type="text" id="new-st-sub" class="form-input" placeholder="np. Odbiór / Szkol.">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Liczba godzin (do sumy):</span>
+            <input type="number" id="new-st-hours" class="form-input" value="8" min="0" max="24" step="0.5">
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="addShiftType()">+ Dodaj typ zmiany</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button type="button" class="btn btn-amber" onclick="resetDefaultShiftTypes()">Przywróć domyślne zmiany</button>
+      <button type="button" class="btn" onclick="closeModal('shift-cfg-modal')">Gotowe</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL PWA / ICON MODAL -->
+<div class="modal-backdrop no-print" id="install-modal" onclick="closeModalOnBackdrop(event, 'install-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div class="modal-title">&#128241; Aplikacja na telefon / pulpit</div>
+      <button class="btn btn-icon" onclick="closeModal('install-modal')">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:12px;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+        <img id="install-icon-preview" alt="Ikona EMTOR" style="width:54px;height:54px;border-radius:12px;border:1px solid var(--border-strong);object-fit:cover;">
+        <div style="font-size:12.5px;color:var(--text);">
+          <strong>Grafik EMTOR</strong><br>
+          <span style="color:var(--text-muted);">Działa również offline po dodaniu do ekranu głównego.</span>
+        </div>
+      </div>
+
+      <div id="pwa-native-install-box" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;padding:10px 12px;border-radius:10px;">
+        <div style="font-size:12.5px;font-weight:700;color:#065f46;margin-bottom:6px;">Przeglądarka obsługuje szybką instalację:</div>
+        <button type="button" class="btn btn-emerald" style="width:100%;" onclick="triggerNativeInstall()">&#11015; Zainstaluj aplikację teraz</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+        <strong>Android (Chrome):</strong> Menu (&#8942;) &rarr; <em>Dodaj do ekranu głównego</em> / <em>Zainstaluj aplikację</em>.<br>
+        <strong>iPhone (Safari):</strong> Ikona udostępniania &rarr; <em>Do ekranu początkowego</em>.
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button type="button" class="btn" onclick="downloadAppIconPNG()">&#128444; Pobierz ikonę PNG</button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('install-modal')">Zamknij</button>
+    </div>
   </div>
 </div>
 
@@ -1622,23 +1853,16 @@
       </div>
 
       <div id="qw-alt-section" class="form-group" style="display:none;">
-        <label class="form-label" for="qw-alt-start">Start w 1. tygodniu miesiąca (kolejne zamieniają się 6–14 &harr; 14–22):</label>
-        <select id="qw-alt-start" class="form-select" onchange="updateQuickWeekGuardPreview()">
-          <option value="S1">Tydzień 1: I zmiana (06–14) &rarr; Tydzień 2: II zmiana (14–22)</option>
-          <option value="S2">Tydzień 1: II zmiana (14–22) &rarr; Tydzień 2: I zmiana (06–14)</option>
-        </select>
+        <label class="form-label" for="qw-alt-start" id="qw-alt-start-label">Start w 1. tygodniu miesiąca (kolejne zamieniają się S1 &harr; S2):</label>
+        <select id="qw-alt-start" class="form-select" onchange="updateQuickWeekGuardPreview()"></select>
       </div>
 
       <div id="qw-fixed-section" class="form-group" style="display:none;">
         <label class="form-label" for="qw-fixed-shift">Stała zmiana dla tej osoby (na cały miesiąc):</label>
-        <select id="qw-fixed-shift" class="form-select" onchange="updateQuickWeekGuardPreview()">
-          <option value="S1">Stała I zmiana (06:00–14:00, Pn–Pt)</option>
-          <option value="S2">Stała II zmiana (14:00–22:00, Pn–Pt)</option>
-          <option value="SAT_ONLY">Tylko soboty (06:00–14:00)</option>
-        </select>
+        <select id="qw-fixed-shift" class="form-select" onchange="updateQuickWeekGuardPreview()"></select>
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:6px;cursor:pointer;">
           <input type="checkbox" id="qw-fixed-include-sat" style="width:15px;height:15px;accent-color:#4f46e5;" onchange="updateQuickWeekGuardPreview()">
-          Wypełnij też soboty w tym miesiącu (06:00–14:00)
+          <span id="qw-fixed-sat-label">Wypełnij też soboty w tym miesiącu (06:00–14:00)</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:4px;cursor:pointer;">
           <input type="checkbox" id="qw-fixed-save-profile" checked style="width:15px;height:15px;accent-color:#4f46e5;">
@@ -1648,20 +1872,7 @@
 
       <div id="qw-action-section" class="form-group">
         <label class="form-label">Wybierz układ na Pn–Pt:</label>
-        <div class="quick-grid" id="qw-action-grid">
-          <button type="button" class="quick-option is-selected" data-qw-action="S1" style="background:var(--s1-bg);color:var(--s1-text);border-color:var(--s1-border)" onclick="selectQuickWeekAction('S1')">
-            <span>I zmiana</span><span>06:00–14:00</span>
-          </button>
-          <button type="button" class="quick-option" data-qw-action="S2" style="background:var(--s2-bg);color:var(--s2-text);border-color:var(--s2-border)" onclick="selectQuickWeekAction('S2')">
-            <span>II zmiana</span><span>14:00–22:00</span>
-          </button>
-          <button type="button" class="quick-option" data-qw-action="W" style="background:var(--w-bg);color:var(--w-text);border-color:var(--w-border)" onclick="selectQuickWeekAction('W')">
-            <span>Wolne (W)</span><span>Pn–Pt</span>
-          </button>
-          <button type="button" class="quick-option" data-qw-action="CLEAR" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="selectQuickWeekAction('CLEAR')">
-            <span>Wyczyść</span><span>Pn–Pt</span>
-          </button>
-        </div>
+        <div class="quick-grid" id="qw-action-grid"></div>
       </div>
 
       <div id="qw-guard-box" style="display:none;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;flex-direction:column;gap:8px;">
@@ -1670,7 +1881,7 @@
         <div class="form-group" style="margin-top:2px;">
           <label class="form-label" style="font-size:11.5px;color:#92400e;">Jak zastosować zmiany?</label>
           <select id="qw-conflict-mode" class="form-select">
-            <option value="PROTECT_ABSENCE" selected>Pomiń UW / L4 / W (nadpisz inne zmiany)</option>
+            <option value="PROTECT_ABSENCE" selected>Pomiń nieobecności (UW / L4 / W — nadpisz inne)</option>
             <option value="ONLY_EMPTY">Wypełnij tylko puste dni (nie ruszaj żadnych wpisów)</option>
             <option value="OVERWRITE_ALL">Nadpisz wszystkie dni w zakresie (łącznie z UW/L4)</option>
           </select>
@@ -1757,31 +1968,12 @@
 
       <div id="cell-holiday-banner" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;"></div>
       <div id="cell-saturday-banner" style="display:none;background:#eff6ff;color:#1e40af;border:1px solid #93c5fd;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;">
-        Sobota robocza: obowiązuje tylko jedna zmiana <strong>06:00–14:00</strong> (1 osoba na warsztacie).
+        Sobota robocza: obowiązuje tylko jedna zmiana <strong id="cell-sat-hours">06:00–14:00</strong> (1 osoba na warsztacie).
       </div>
 
       <div id="cell-editable-fields" style="display:flex;flex-direction:column;gap:14px;">
         <div class="form-label">Szybki wybór statusu:</div>
-        <div class="quick-grid">
-          <button class="quick-option" style="background:var(--s1-bg);color:var(--s1-text);border-color:var(--s1-border)" onclick="applyQuickShift('S1')">
-            <span id="cell-opt-s1-title">I zmiana</span><span>06:00 – 14:00</span>
-          </button>
-          <button id="cell-opt-s2" class="quick-option" style="background:var(--s2-bg);color:var(--s2-text);border-color:var(--s2-border)" onclick="applyQuickShift('S2')">
-            <span>II zmiana</span><span>14:00 – 22:00</span>
-          </button>
-          <button class="quick-option" style="background:var(--uw-bg);color:var(--uw-text);border-color:var(--uw-border)" onclick="applyQuickShift('UW')">
-            <span>Urlop (UW)</span><span>8h</span>
-          </button>
-          <button class="quick-option" style="background:var(--l4-bg);color:var(--l4-text);border-color:var(--l4-border)" onclick="applyQuickShift('L4')">
-            <span>Chorobowe (L4)</span><span>8h</span>
-          </button>
-          <button class="quick-option" style="background:var(--w-bg);color:var(--w-text);border-color:var(--w-border)" onclick="applyQuickShift('W')">
-            <span>Dzień wolny (W)</span><span>0h</span>
-          </button>
-          <button class="quick-option" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="applyQuickShift('CLEAR')">
-            <span>Wyczyść dzień</span><span>&#10005;</span>
-          </button>
-        </div>
+        <div class="quick-grid" id="cell-quick-options"></div>
 
         <hr style="border:none;border-top:1px solid var(--border)">
 
@@ -1845,12 +2037,7 @@
           <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
             <input type="checkbox" id="new-emp-sup"> Wyróżnij żółtym kolorem na górze listy
           </label>
-          <select id="new-emp-fixed" class="team-fixed-select">
-            <option value="NONE">Tryb: rotacja</option>
-            <option value="S1">Stała I zm. (06–14)</option>
-            <option value="S2">Stała II zm. (14–22)</option>
-            <option value="SAT_ONLY">Tylko soboty (06–14)</option>
-          </select>
+          <select id="new-emp-fixed" class="team-fixed-select"></select>
         </div>
       </div>
     </div>
@@ -1927,20 +2114,16 @@
 
       <div class="form-group">
         <label class="form-label">Sposób przeniesienia zmian:</label>
-        <select id="rotate-transform-select" class="form-select">
-          <option value="copy-rotate">Kopiuj + ODWRÓĆ zmiany (6–14 &harr; 14–22)</option>
-          <option value="copy">Kopiuj identycznie (bez odwracania zmian)</option>
-          <option value="invert-only">Tylko odwróć zmiany w okresie źródłowym (6–14 &harr; 14–22)</option>
-        </select>
+        <select id="rotate-transform-select" class="form-select"></select>
       </div>
 
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="rotate-skip-fixed" checked style="width:16px;height:16px;accent-color:#4f46e5;">
-        Pomiń osoby ze stałą zmianą przy odwracaniu (6–14 &harr; 14–22)
+        Pomiń osoby ze stałą zmianą przy odwracaniu (I zm. &harr; II zm.)
       </label>
 
       <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
-        <strong>Ochrona nieobecności, sobót i blokad:</strong> Soboty zachowują zmianę 06:00–14:00 (nie są odwracane na II zmianę), a zablokowane dni (&#128274;) są automatycznie pomijane. Jeśli ktoś miał <strong>UW / L4 / W</strong>, przed wykonaniem zobaczysz ostrzeżenie z wyborem zmiany.
+        <strong>Ochrona nieobecności, sobót i blokad:</strong> Soboty zachowują zmianę poranną (nie są odwracane na II zmianę), a zablokowane dni (&#128274;) są automatycznie pomijane. Jeśli ktoś miał nieobecność (UW / L4 / W), przed wykonaniem zobaczysz ostrzeżenie.
       </div>
     </div>
     <div class="modal-foot">
@@ -2049,6 +2232,25 @@ const ADMIN_PASS_HASH = '7e8c9e0b1644a428340099985a82394127b1ac99b1793a8955d0d50
 const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 const BACKUP_REMINDER_DAYS = 14;
 
+const COLOR_PRESETS = {
+  blue:   { label: 'Niebieski',   bg: '#dbeafe', text: '#1e40af', border: '#93c5fd' },
+  green:  { label: 'Zielony',     bg: '#dcfce7', text: '#166534', border: '#86efac' },
+  amber:  { label: 'Żółty/Bursz.',bg: '#fef3c7', text: '#92400e', border: '#fcd34d' },
+  red:    { label: 'Czerwony',    bg: '#fee2e2', text: '#991b1b', border: '#fca5a5' },
+  slate:  { label: 'Szary',       bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' },
+  purple: { label: 'Fioletowy',   bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe' },
+  cyan:   { label: 'Turkusowy',   bg: '#cffafe', text: '#155e75', border: '#67e8f9' },
+  orange: { label: 'Pomarańcz.',  bg: '#ffedd5', text: '#9a3412', border: '#fdba74' }
+};
+
+const DEFAULT_SHIFT_TYPES = [
+  { id: 'S1', name: 'I zmiana', category: 'WORK', start: '06:00', end: '14:00', code: '6–14', subLabel: 'I zm.', hours: 8, color: 'blue', builtIn: true },
+  { id: 'S2', name: 'II zmiana', category: 'WORK', start: '14:00', end: '22:00', code: '14–22', subLabel: 'II zm.', hours: 8, color: 'green', builtIn: true },
+  { id: 'UW', name: 'Urlop wypoczynkowy', category: 'ABSENCE', start: '', end: '', code: 'UW', subLabel: 'Urlop', hours: 8, color: 'amber', builtIn: true },
+  { id: 'L4', name: 'Zwolnienie lekarskie', category: 'ABSENCE', start: '', end: '', code: 'L4', subLabel: 'Chor.', hours: 8, color: 'red', builtIn: true },
+  { id: 'W',  name: 'Dzień wolny', category: 'ABSENCE', start: '', end: '', code: 'W', subLabel: 'Wolne', hours: 0, color: 'slate', builtIn: true }
+];
+
 const DEFAULT_EMPLOYEES = [
   { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true, fixedShift: 'NONE' },
   { id: 'emp_2', name: 'Deryło Grzegorz', isHighlight: false, fixedShift: 'NONE' },
@@ -2072,6 +2274,7 @@ const DAYS_SHORT_PL = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
 
 let state = {
   employees: [],
+  shiftTypes: [],
   shifts: {},
   locks: {},
   notes: {}
@@ -2092,15 +2295,425 @@ let ui = {
 };
 
 let pendingRotatePlan = null;
+let toastTimer = null;
+let nudgeDismissedSession = false;
 
-function getFixedBadgeHTML(fixedShift) {
-  if (fixedShift === 'S1') return `<span class="emp-fixed-tag emp-fixed-s1">Stała: 6–14</span>`;
-  if (fixedShift === 'S2') return `<span class="emp-fixed-tag emp-fixed-s2">Stała: 14–22</span>`;
-  if (fixedShift === 'SAT_ONLY') return `<span class="emp-fixed-tag emp-fixed-sat">Stała: Sob. 6–14</span>`;
-  return '';
+function showToast(msg, isWarn) {
+  const el = document.getElementById('toast-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.borderLeftColor = isWarn ? '#f59e0b' : '#10b981';
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 3500);
 }
 
-/* --- TRYB EDYCJI, ZAMRAŻANIE SZKICU (5 MIN) I ZMIANA HASŁA --- */
+/* --- SHIFT TYPES HELPERS --- */
+function getShiftTypes() {
+  if (!Array.isArray(state.shiftTypes) || !state.shiftTypes.length) {
+    state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  }
+  return state.shiftTypes;
+}
+
+function getShiftTypeById(id) {
+  return getShiftTypes().find(st => st.id === id) || null;
+}
+
+function getWorkShiftTypes() {
+  return getShiftTypes().filter(st => st.category === 'WORK');
+}
+
+function getPrimaryShiftTypes() {
+  const works = getWorkShiftTypes();
+  return {
+    first: works[0] || getShiftTypes()[0],
+    second: works[1] || works[0] || getShiftTypes()[0]
+  };
+}
+
+function isAbsenceType(type) {
+  if (type === 'CUSTOM') return false;
+  const st = getShiftTypeById(type);
+  if (st) return st.category === 'ABSENCE';
+  return type === 'UW' || type === 'L4' || type === 'W';
+}
+
+function isWorkingShift(shift) {
+  if (!shift) return false;
+  if (shift.type === 'CUSTOM') return true;
+  const st = getShiftTypeById(shift.type);
+  if (st) return st.category === 'WORK';
+  return shift.type === 'S1' || shift.type === 'S2';
+}
+
+function getColorStyleInline(colorKey) {
+  const c = COLOR_PRESETS[colorKey] || COLOR_PRESETS.purple;
+  return `background:${c.bg};color:${c.text};border-color:${c.border};`;
+}
+
+function getColorObj(colorKey) {
+  return COLOR_PRESETS[colorKey] || COLOR_PRESETS.purple;
+}
+
+function computeHoursFromRange(start, end) {
+  const [sh, sm] = normalizeTimeStr(start, '08:00').split(':').map(Number);
+  const [eh, em] = normalizeTimeStr(end, '16:00').split(':').map(Number);
+  let diffMins = (eh * 60 + em) - (sh * 60 + sm);
+  if (diffMins <= 0) diffMins += 24 * 60;
+  return Math.round((diffMins / 60) * 10) / 10;
+}
+
+function formatCompactHoursRange(start, end) {
+  if (!start || !end) return '';
+  const [sh, sm] = start.split(':');
+  const [eh, em] = end.split(':');
+  if (sm === '00' && em === '00') {
+    return `${parseInt(sh, 10)}–${parseInt(eh, 10)}`;
+  }
+  return `${start}–${end}`;
+}
+
+function syncDynamicShiftControls() {
+  const types = getShiftTypes();
+  const { first, second } = getPrimaryShiftTypes();
+
+  // 1. Header subtitle
+  const subEl = document.getElementById('brand-sub-text');
+  if (subEl && first) {
+    const s1Txt = first.start && first.end ? `${first.name} ${formatCompactHoursRange(first.start, first.end)}` : first.name;
+    const s2Txt = (second && second.id !== first.id)
+      ? `, ${second.name} ${second.start && second.end ? formatCompactHoursRange(second.start, second.end) : ''}`
+      : '';
+    const satTxt = first.start && first.end ? formatCompactHoursRange(first.start, first.end) : '06–14';
+    subEl.textContent = `Harmonogram zmianowy • Pn–Pt: ${s1Txt}${s2Txt} • Sobota: ${satTxt} (1 os.)`;
+  }
+
+  // 2. Quick brush bar
+  const brushBar = document.getElementById('brush-list-bar');
+  if (brushBar) {
+    if (ui.selectedBrush !== 'menu' && ui.selectedBrush !== 'CLEAR' && !getShiftTypeById(ui.selectedBrush)) {
+      ui.selectedBrush = 'menu';
+    }
+    let bHtml = `<span class="bar-label">Szybki pędzel:</span>`;
+    bHtml += `<button class="brush-btn b-menu ${ui.selectedBrush === 'menu' ? 'active' : ''}" data-brush="menu" onclick="selectBrush('menu')" ${!isEditUnlocked ? 'disabled' : ''}>&#9998; Menu wyboru</button>`;
+    types.forEach(st => {
+      const style = getColorStyleInline(st.color);
+      const label = st.category === 'WORK' ? `${st.code} (${st.subLabel || st.name})` : `${st.code} (${st.subLabel || st.name})`;
+      bHtml += `<button class="brush-btn ${ui.selectedBrush === st.id ? 'active' : ''}" data-brush="${escapeHtml(st.id)}" style="${style}" onclick="selectBrush('${escapeHtml(st.id)}')" ${!isEditUnlocked ? 'disabled' : ''}>${escapeHtml(label)}</button>`;
+    });
+    bHtml += `<button class="brush-btn b-clear ${ui.selectedBrush === 'CLEAR' ? 'active' : ''}" data-brush="CLEAR" onclick="selectBrush('CLEAR')" ${!isEditUnlocked ? 'disabled' : ''}>&#10005; Wyczyść</button>`;
+    brushBar.innerHTML = bHtml;
+  }
+
+  // 3. Legend bar
+  const legendBar = document.getElementById('legend-bar');
+  if (legendBar) {
+    let lHtml = '';
+    types.forEach(st => {
+      const c = getColorObj(st.color);
+      const desc = st.category === 'WORK' && st.start && st.end
+        ? `${st.name}: ${st.start}–${st.end} (${st.hours}h)`
+        : `${st.code} – ${st.name}`;
+      lHtml += `<div class="legend-item"><span class="legend-swatch" style="background:${c.bg};border-color:${c.border}"></span> ${escapeHtml(desc)}</div>`;
+    });
+    lHtml += `
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--custom-bg);border-color:var(--custom-border)"></span> Wpis własny (inne godziny)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#0f172a;border-color:#0f172a"></span> &#128274; Zatwierdzony / zablokowany dzień</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#e0e7ff;border-color:#4f46e5"></span> Wyróżniony wiersz osoby (kliknij nazwisko)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#fee2e2;border-color:#fca5a5"></span> Święto ustawowe w Polsce</div>
+      <div class="legend-item"><span style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center;">!</span> Ostrzeżenie: brak 11h odpoczynku</div>
+    `;
+    legendBar.innerHTML = lHtml;
+  }
+
+  // 4. Team modal fixed shift dropdown
+  const newEmpFixed = document.getElementById('new-emp-fixed');
+  if (newEmpFixed) {
+    newEmpFixed.innerHTML = buildFixedShiftOptionsHTML('NONE');
+  }
+
+  // 5. Rotate modal transform select
+  const rotSel = document.getElementById('rotate-transform-select');
+  if (rotSel && first && second) {
+    const curVal = rotSel.value || 'copy-rotate';
+    const pairLabel = `${first.code} ↔ ${second.code}`;
+    rotSel.innerHTML = `
+      <option value="copy-rotate" ${curVal === 'copy-rotate' ? 'selected' : ''}>Kopiuj + ODWRÓĆ zmiany (${escapeHtml(pairLabel)})</option>
+      <option value="copy" ${curVal === 'copy' ? 'selected' : ''}>Kopiuj identycznie (bez odwracania zmian)</option>
+      <option value="invert-only" ${curVal === 'invert-only' ? 'selected' : ''}>Tylko odwróć zmiany w okresie źródłowym (${escapeHtml(pairLabel)})</option>
+    `;
+  }
+}
+
+function buildFixedShiftOptionsHTML(selectedVal) {
+  const works = getWorkShiftTypes();
+  const first = works[0];
+  let html = `<option value="NONE" ${(!selectedVal || selectedVal === 'NONE') ? 'selected' : ''}>Tryb: rotacja</option>`;
+  works.forEach(st => {
+    const range = st.start && st.end ? ` (${formatCompactHoursRange(st.start, st.end)})` : '';
+    html += `<option value="${escapeHtml(st.id)}" ${selectedVal === st.id ? 'selected' : ''}>Stała: ${escapeHtml(st.name)}${escapeHtml(range)}</option>`;
+  });
+  const satRange = first && first.start && first.end ? formatCompactHoursRange(first.start, first.end) : '06–14';
+  html += `<option value="SAT_ONLY" ${selectedVal === 'SAT_ONLY' ? 'selected' : ''}>Tylko soboty (${escapeHtml(satRange)})</option>`;
+  return html;
+}
+
+function getFixedBadgeHTML(fixedShift) {
+  if (!fixedShift || fixedShift === 'NONE') return '';
+  const { first } = getPrimaryShiftTypes();
+  if (fixedShift === 'SAT_ONLY') {
+    const satRange = first && first.start && first.end ? formatCompactHoursRange(first.start, first.end) : '6–14';
+    return `<span class="emp-fixed-tag emp-fixed-sat">Stała: Sob. ${escapeHtml(satRange)}</span>`;
+  }
+  const st = getShiftTypeById(fixedShift);
+  if (!st) return '';
+  const c = getColorObj(st.color);
+  return `<span class="emp-fixed-tag" style="background:${c.bg};color:${c.text};border:1px solid ${c.border};">Stała: ${escapeHtml(st.code)}</span>`;
+}
+
+/* --- SHIFT TYPES CONFIGURATOR MODAL --- */
+function openShiftConfigModal() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+
+  const colorSel = document.getElementById('new-st-color');
+  if (colorSel) {
+    colorSel.innerHTML = Object.entries(COLOR_PRESETS)
+      .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`)
+      .join('');
+    colorSel.value = 'purple';
+  }
+  toggleNewShiftTimeInputs();
+  renderShiftConfigList();
+  openModal('shift-cfg-modal');
+}
+
+function toggleNewShiftTimeInputs() {
+  const cat = document.getElementById('new-st-category').value;
+  document.getElementById('new-st-work-row').style.display = cat === 'WORK' ? 'grid' : 'none';
+  document.getElementById('new-st-abs-row').style.display = cat === 'ABSENCE' ? 'grid' : 'none';
+}
+
+function renderShiftConfigList() {
+  const listEl = document.getElementById('shift-cfg-list');
+  if (!listEl) return;
+  const types = getShiftTypes();
+
+  listEl.innerHTML = types.map((st, idx) => {
+    const c = getColorObj(st.color);
+    const isWork = st.category === 'WORK';
+    const swatches = Object.entries(COLOR_PRESETS).map(([ck, cv]) =>
+      `<button type="button" class="color-dot-btn ${st.color === ck ? 'active' : ''}" style="background:${cv.bg};border-color:${cv.border};" title="${escapeHtml(cv.label)}" onclick="updateShiftTypeField('${escapeHtml(st.id)}', 'color', '${ck}')"></button>`
+    ).join('');
+
+    return `
+      <div class="shift-cfg-card">
+        <div class="shift-cfg-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="shift-cfg-badge" style="background:${c.bg};color:${c.text};border-color:${c.border};">${escapeHtml(st.code)}</span>
+            <strong style="font-size:13px;">${escapeHtml(st.name)}</strong>
+            <span style="font-size:11px;color:var(--text-muted);">(${isWork ? `${st.hours}h pracy` : `${st.hours}h nieobecności`})</span>
+          </div>
+          ${!st.builtIn ? `<button type="button" class="btn btn-danger" style="padding:3px 8px;font-size:11.5px;" onclick="deleteShiftType('${escapeHtml(st.id)}')">Usuń</button>` : `<span style="font-size:11px;color:var(--text-muted);">Zmiana podstawowa #${idx + 1}</span>`}
+        </div>
+
+        <div class="shift-cfg-grid">
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Nazwa zmiany:</span>
+            <input type="text" class="form-input" value="${escapeHtml(st.name)}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'name', this.value)">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--text-muted)">Kod na kafelku:</span>
+            <input type="text" class="form-input" value="${escapeHtml(st.code)}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'code', this.value)">
+          </div>
+          ${isWork ? `
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Od godziny:</span>
+              <input type="time" class="form-input" value="${escapeHtml(st.start || '06:00')}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'start', this.value)">
+            </div>
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Do godziny:</span>
+              <input type="time" class="form-input" value="${escapeHtml(st.end || '14:00')}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'end', this.value)">
+            </div>
+          ` : `
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Podpis na kafelku:</span>
+              <input type="text" class="form-input" value="${escapeHtml(st.subLabel || '')}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'subLabel', this.value)">
+            </div>
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Godziny doliczane do sumy:</span>
+              <input type="number" class="form-input" min="0" max="24" step="0.5" value="${Number(st.hours || 0)}" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'hours', this.value)">
+            </div>
+          `}
+        </div>
+
+        <div class="color-swatch-row">
+          <span style="font-size:11px;color:var(--text-muted);margin-right:4px;">Kolor:</span>
+          ${swatches}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateShiftTypeField(id, field, rawVal) {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  const st = getShiftTypeById(id);
+  if (!st) return;
+
+  pushUndoSnapshot();
+  if (field === 'name') {
+    const v = String(rawVal || '').trim();
+    if (v) {
+      st.name = v;
+      if (st.category === 'WORK') st.subLabel = v;
+    }
+  } else if (field === 'code') {
+    const v = String(rawVal || '').trim();
+    if (v) st.code = v;
+  } else if (field === 'subLabel') {
+    st.subLabel = String(rawVal || '').trim();
+  } else if (field === 'color') {
+    if (COLOR_PRESETS[rawVal]) st.color = rawVal;
+  } else if (field === 'hours') {
+    const num = parseFloat(rawVal);
+    st.hours = isNaN(num) || num < 0 ? 0 : Math.min(24, num);
+  } else if (field === 'start' || field === 'end') {
+    const oldCompact = formatCompactHoursRange(st.start, st.end);
+    if (field === 'start') st.start = normalizeTimeStr(rawVal, st.start || '06:00');
+    if (field === 'end') st.end = normalizeTimeStr(rawVal, st.end || '14:00');
+    st.hours = computeHoursFromRange(st.start, st.end);
+    const newCompact = formatCompactHoursRange(st.start, st.end);
+    if (!st.code || st.code === oldCompact) {
+      st.code = newCompact;
+    }
+  }
+
+  // Synchronizuj istniejące wpisy tego typu (godziny i etykieta)
+  Object.keys(state.shifts).forEach(k => {
+    const s = state.shifts[k];
+    if (s && s.type === st.id) {
+      s.hours = st.hours;
+      s.label = st.category === 'WORK' && st.start && st.end ? `${st.start}-${st.end}` : st.code;
+    }
+  });
+
+  saveState();
+  renderShiftConfigList();
+  renderAll();
+}
+
+function addShiftType() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+
+  const name = (document.getElementById('new-st-name').value || '').trim();
+  const cat = document.getElementById('new-st-category').value;
+  const color = document.getElementById('new-st-color').value || 'purple';
+  let code = (document.getElementById('new-st-code').value || '').trim();
+
+  if (!name) {
+    alert('Wpisz nazwę zmiany lub statusu.');
+    return;
+  }
+
+  let start = '';
+  let end = '';
+  let subLabel = '';
+  let hours = 0;
+
+  if (cat === 'WORK') {
+    start = normalizeTimeStr(document.getElementById('new-st-start').value, '07:00');
+    end = normalizeTimeStr(document.getElementById('new-st-end').value, '15:00');
+    hours = computeHoursFromRange(start, end);
+    if (!code) code = formatCompactHoursRange(start, end);
+    subLabel = name;
+  } else {
+    if (!code) code = name.slice(0, 4).toUpperCase();
+    subLabel = (document.getElementById('new-st-sub').value || '').trim() || name;
+    const hVal = parseFloat(document.getElementById('new-st-hours').value);
+    hours = isNaN(hVal) || hVal < 0 ? 0 : Math.min(24, hVal);
+  }
+
+  pushUndoSnapshot();
+  getShiftTypes().push({
+    id: 'ST_' + Date.now(),
+    name,
+    category: cat,
+    start,
+    end,
+    code,
+    subLabel,
+    hours,
+    color,
+    builtIn: false
+  });
+
+  document.getElementById('new-st-name').value = '';
+  document.getElementById('new-st-code').value = '';
+  document.getElementById('new-st-sub').value = '';
+
+  saveState();
+  renderShiftConfigList();
+  renderAll();
+  showToast(`Dodano zmianę: ${name} (${code})`);
+}
+
+function deleteShiftType(id) {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  const st = getShiftTypeById(id);
+  if (!st || st.builtIn) return;
+  if (!confirm(`Usunąć definicję zmiany „${st.name}”? Istniejące wpisy w tabeli zamienią się na wpis własny.`)) return;
+
+  pushUndoSnapshot();
+  Object.keys(state.shifts).forEach(k => {
+    const s = state.shifts[k];
+    if (s && s.type === id) {
+      s.type = 'CUSTOM';
+      s.label = st.start && st.end ? `${st.start}-${st.end}` : st.code;
+    }
+  });
+  state.employees.forEach(emp => {
+    if (emp.fixedShift === id) emp.fixedShift = 'NONE';
+  });
+  state.shiftTypes = getShiftTypes().filter(item => item.id !== id);
+  if (ui.selectedBrush === id) ui.selectedBrush = 'menu';
+
+  saveState();
+  renderShiftConfigList();
+  renderAll();
+}
+
+function resetDefaultShiftTypes() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  if (!confirm('Przywrócić domyślne ustawienia zmian (06:00–14:00, 14:00–22:00, UW, L4, W)?')) return;
+
+  pushUndoSnapshot();
+  state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  Object.keys(state.shifts).forEach(k => {
+    const s = state.shifts[k];
+    if (!s || s.type === 'CUSTOM') return;
+    const def = getShiftTypeById(s.type);
+    if (def) {
+      s.hours = def.hours;
+      s.label = def.category === 'WORK' ? `${def.start}-${def.end}` : def.code;
+    } else {
+      s.type = 'CUSTOM';
+    }
+  });
+  saveState();
+  renderShiftConfigList();
+  renderAll();
+  showToast('Przywrócono domyślne definicje zmian.');
+}
+
+/* --- TRYB EDYCJI, ZAMRAŻANIE SZKICU (5 MIN + ODLICZANIE) I ZMIANA HASŁA --- */
 let isEditUnlocked = false;
 let hasFrozenDraft = false;
 let baselineSnapshotStr = '';
@@ -2122,12 +2735,34 @@ async function sha256Hex(text) {
 
 function recordActivity() {
   lastActivityAt = Date.now();
+  if (isEditUnlocked) {
+    updateAutoFreezeCountdownUI();
+  }
+}
+
+function updateAutoFreezeCountdownUI() {
+  const el = document.getElementById('auto-freeze-countdown');
+  if (!el) return;
+  if (!isEditUnlocked) {
+    el.classList.remove('show', 'is-urgent');
+    return;
+  }
+  const remainingMs = Math.max(0, INACTIVITY_TIMEOUT_MS - (Date.now() - lastActivityAt));
+  const totalSec = Math.ceil(remainingMs / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  el.textContent = `⏱ Auto-zamrożenie za ${pad2(mins)}:${pad2(secs)}`;
+  el.classList.add('show');
+  el.classList.toggle('is-urgent', totalSec <= 45);
 }
 
 function checkInactivityFreeze() {
   if (!isEditUnlocked) return;
-  if (Date.now() - lastActivityAt >= INACTIVITY_TIMEOUT_MS) {
+  const elapsed = Date.now() - lastActivityAt;
+  if (elapsed >= INACTIVITY_TIMEOUT_MS) {
     freezeEditMode(true);
+  } else {
+    updateAutoFreezeCountdownUI();
   }
 }
 
@@ -2228,7 +2863,7 @@ async function submitChangePasswordForm(e) {
 
   safeSetStorage(PASS_STORAGE_KEY, newHash);
   closeModal('change-pass-modal');
-  alert('Hasło administratora zostało zmienione na tym urządzeniu.');
+  showToast('Hasło administratora zostało zmienione na tym urządzeniu.');
 }
 
 function hasUnsavedDraftChanges() {
@@ -2250,6 +2885,9 @@ function undoLastStep() {
   const prevStr = undoStack.pop();
   state = JSON.parse(prevStr);
   if (!state.locks) state.locks = {};
+  if (!state.shiftTypes || !state.shiftTypes.length) {
+    state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  }
   updateWorkspaceModeUI();
   renderAll();
 }
@@ -2260,11 +2898,15 @@ function discardDraftChanges() {
   if (!confirm('Odrzucić wszystkie niezapisane zmiany i wrócić do ostatniego zapisanego grafiku?')) return;
   state = JSON.parse(baselineSnapshotStr);
   if (!state.locks) state.locks = {};
+  if (!state.shiftTypes || !state.shiftTypes.length) {
+    state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  }
   undoStack = [];
   hasFrozenDraft = false;
   lastNoteUndoMonth = '';
   updateWorkspaceModeUI();
   renderAll();
+  showToast('Przywrócono ostatni zapisany grafik.', true);
 }
 
 function saveDraftChanges() {
@@ -2275,10 +2917,9 @@ function saveDraftChanges() {
   undoStack = [];
   hasFrozenDraft = false;
   lastNoteUndoMonth = '';
-  isEditUnlocked = false;
   updateWorkspaceModeUI();
   renderAll();
-  alert('Zmiany zostały zapisane, a grafik zablokowany do podglądu.');
+  showToast('Zmiany zapisane. Tryb edycji pozostaje aktywny.');
 }
 
 function freezeEditMode(isAuto) {
@@ -2291,13 +2932,16 @@ function freezeEditMode(isAuto) {
   closeModal('quick-week-modal');
   closeModal('clear-period-modal');
   closeModal('team-modal');
+  closeModal('shift-cfg-modal');
   closeModal('rotate-modal');
   closeModal('rotate-guard-modal');
   closeModal('change-pass-modal');
   updateWorkspaceModeUI();
   renderAll();
   if (isAuto && dirty) {
-    console.info('Auto-blokada po 5 minutach bezczynności — szkic zamrożony do ponownego wpisania hasła.');
+    showToast('Auto-blokada po 5 min bezczynności — szkic zamrożony.', true);
+  } else if (isAuto) {
+    showToast('Auto-blokada po 5 min bezczynności — tryb podglądu.', true);
   }
 }
 
@@ -2317,6 +2961,7 @@ function updateWorkspaceModeUI() {
 
   document.body.classList.toggle('view-only', !isEditUnlocked);
   document.body.classList.toggle('has-row-focus', Boolean(ui.focusedEmpId));
+  updateAutoFreezeCountdownUI();
 
   if (bar) {
     bar.classList.toggle('is-editing', isEditUnlocked && !dirty);
@@ -2335,9 +2980,9 @@ function updateWorkspaceModeUI() {
     } else if (!isEditUnlocked) {
       desc.textContent = 'Przeglądanie i wydruk dostępne dla wszystkich. Kliknij nazwisko, aby wyróżnić osobę, lub „Odblokuj edycję”.';
     } else if (dirty) {
-      desc.textContent = 'Szkic nie jest jeszcze zapisany. Auto-zamrożenie po 5 min bezczynności. Wyjście bez kliknięcia „Zapisz zmiany” odrzuci szkic.';
+      desc.textContent = 'Szkic nie jest jeszcze zapisany. Kliknij „Zapisz zmiany”, aby utrwalić (pozostaniesz w edycji).';
     } else {
-      desc.textContent = 'Edycja odblokowana (auto-zamrożenie po 5 min bezczynności). Zmiany utrwalisz przyciskiem „Zapisz zmiany”.';
+      desc.textContent = 'Wszystkie zmiany zapisane. Edycja aktywna — kliknij „Zamroź / Zablokuj”, gdy skończysz.';
     }
   }
 
@@ -2359,10 +3004,12 @@ function updateWorkspaceModeUI() {
   if (btnLock) btnLock.style.display = isEditUnlocked ? '' : 'none';
 
   const teamBtn = document.getElementById('btn-open-team');
+  const shiftCfgBtn = document.getElementById('btn-open-shift-cfg');
   const swapBtn = document.getElementById('btn-open-swap');
   const rotBtn = document.getElementById('btn-open-rotate');
   const clearBtn = document.getElementById('btn-open-clear-period');
   if (teamBtn) teamBtn.disabled = !isEditUnlocked;
+  if (shiftCfgBtn) shiftCfgBtn.disabled = !isEditUnlocked;
   if (swapBtn) swapBtn.disabled = !isEditUnlocked;
   if (rotBtn) rotBtn.disabled = !isEditUnlocked;
   if (clearBtn) clearBtn.disabled = !isEditUnlocked;
@@ -2406,7 +3053,7 @@ document.addEventListener('visibilitychange', function() {
     checkInactivityFreeze();
   }
 });
-setInterval(checkInactivityFreeze, 15000);
+setInterval(checkInactivityFreeze, 1000);
 
 /* --- KEYBOARD SHORTCUT: ESC --- */
 document.addEventListener('keydown', function(e) {
@@ -2478,6 +3125,12 @@ function updateOnDutyWidget(now) {
   const subEl = document.getElementById('on-duty-sub');
   if (!titleEl || !namesEl || !subEl) return;
 
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : 'S2';
+  const fRange = first && first.start && first.end ? formatCompactHoursRange(first.start, first.end) : '06–14';
+  const sRange = second && second.start && second.end ? formatCompactHoursRange(second.start, second.end) : '14–22';
+
   const h = now.getHours();
   const dow = now.getDay();
   const todayISO = formatDateISO(now);
@@ -2487,40 +3140,62 @@ function updateOnDutyWidget(now) {
 
   state.employees.forEach(emp => {
     const s = state.shifts[`${emp.id}_${todayISO}`];
-    if (!s) return;
-    if (s.type === 'S1') s1List.push(emp.name);
-    else if (s.type === 'S2') s2List.push(emp.name);
-    else if (s.type === 'CUSTOM') customList.push(`${emp.name} (${s.label})`);
+    if (!s || !isWorkingShift(s)) return;
+    if (s.type === fId) s1List.push(emp.name);
+    else if (s.type === sId) s2List.push(emp.name);
+    else customList.push(`${emp.name} (${s.label})`);
   });
 
   if (dow === 6) {
     if (h >= 6 && h < 14) {
-      titleEl.innerHTML = '&#128736; Sobota — na zmianie (06–14)';
+      titleEl.innerHTML = `&#128736; Sobota — na zmianie (${escapeHtml(fRange)})`;
       namesEl.textContent = s1List.length ? s1List.join(', ') : (customList.length ? customList.join(', ') : 'Brak wpisanej osoby na sobotę!');
-      subEl.textContent = 'Sobota: jedna zmiana 06:00–14:00';
-    } else {
-      const targetDate = h >= 14 ? addDays(now, 1) : now;
-      const targetISO = formatDateISO(targetDate);
-      const nextS1 = [];
+      subEl.textContent = `Sobota: jedna zmiana ${first && first.start ? first.start + '–' + first.end : '06:00–14:00'}`;
+    } else if (h >= 14) {
+      const monDate = addDays(now, 2);
+      const monISO = formatDateISO(monDate);
+      const monS1 = [];
       state.employees.forEach(emp => {
-        const s = state.shifts[`${emp.id}_${targetISO}`];
-        if (s && s.type === 'S1') nextS1.push(emp.name);
+        const s = state.shifts[`${emp.id}_${monISO}`];
+        if (s && s.type === fId) monS1.push(emp.name);
       });
-      titleEl.innerHTML = `&#127769; Warsztat zamknięty • ${h >= 14 ? 'Jutro (Niedziela)' : 'Dziś (Sobota) 06–14'}`;
-      namesEl.textContent = h >= 14 ? 'Niedziela — wolne' : (nextS1.length ? nextS1.join(', ') : 'Brak wpisanej osoby');
-      subEl.textContent = 'Sobota: tylko zmiana 06:00–14:00';
+      titleEl.innerHTML = '&#127769; Warsztat zamknięty • Weekend';
+      namesEl.textContent = 'Niedziela — domyślnie wolne (W)';
+      subEl.textContent = `Poniedziałek (${fRange}): ${monS1.length ? monS1.join(', ') : 'brak'}`;
+    } else {
+      titleEl.innerHTML = `&#127769; Warsztat zamknięty • Dziś (Sobota) ${escapeHtml(fRange)}`;
+      namesEl.textContent = s1List.length ? s1List.join(', ') : (customList.length ? customList.join(', ') : 'Brak wpisanej osoby');
+      subEl.textContent = `Sobota: jedna zmiana ${first && first.start ? first.start + '–' + first.end : '06:00–14:00'}`;
     }
     return;
   }
 
+  if (dow === 0) {
+    const monDate = addDays(now, 1);
+    const monISO = formatDateISO(monDate);
+    const monS1 = [];
+    const monS2 = [];
+    state.employees.forEach(emp => {
+      const s = state.shifts[`${emp.id}_${monISO}`];
+      if (!s) return;
+      if (s.type === fId) monS1.push(emp.name);
+      else if (s.type === sId) monS2.push(emp.name);
+    });
+    const activeSun = [...s1List, ...s2List, ...customList];
+    titleEl.innerHTML = '&#127769; Niedziela — domyślnie wolne (W)';
+    namesEl.textContent = activeSun.length ? `Dyżur niedzielny: ${activeSun.join(', ')}` : `Poniedziałek ${first ? first.name : 'I zm.'} (${fRange}): ${monS1.length ? monS1.join(', ') : 'brak'}`;
+    subEl.textContent = `Poniedziałek ${second ? second.name : 'II zm.'} (${sRange}): ${monS2.length ? monS2.join(', ') : 'brak'}`;
+    return;
+  }
+
   if (h >= 6 && h < 14) {
-    titleEl.innerHTML = '&#128736; Na zmianie teraz (I zm. 06–14)';
+    titleEl.innerHTML = `&#128736; Na zmianie teraz (${escapeHtml(first ? first.name : 'I zm.')} ${escapeHtml(fRange)})`;
     namesEl.textContent = s1List.length ? s1List.join(', ') : 'Brak wpisanej obsady na I zmianie';
-    subEl.textContent = `II zmiana (14–22): ${s2List.length ? s2List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
+    subEl.textContent = `${second ? second.name : 'II zmiana'} (${sRange}): ${s2List.length ? s2List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
   } else if (h >= 14 && h < 22) {
-    titleEl.innerHTML = '&#128736; Na zmianie teraz (II zm. 14–22)';
+    titleEl.innerHTML = `&#128736; Na zmianie teraz (${escapeHtml(second ? second.name : 'II zm.')} ${escapeHtml(sRange)})`;
     namesEl.textContent = s2List.length ? s2List.join(', ') : 'Brak wpisanej obsady na II zmianie';
-    subEl.textContent = `I zmiana była (06–14): ${s1List.length ? s1List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
+    subEl.textContent = `${first ? first.name : 'I zmiana'} (${fRange}): ${s1List.length ? s1List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
   } else {
     const targetDate = h >= 22 ? addDays(now, 1) : now;
     const targetISO = formatDateISO(targetDate);
@@ -2529,15 +3204,15 @@ function updateOnDutyWidget(now) {
     state.employees.forEach(emp => {
       const s = state.shifts[`${emp.id}_${targetISO}`];
       if (!s) return;
-      if (s.type === 'S1') nextS1.push(emp.name);
-      else if (s.type === 'S2') nextS2.push(emp.name);
+      if (s.type === fId) nextS1.push(emp.name);
+      else if (s.type === sId) nextS2.push(emp.name);
     });
-    const labelDay = h >= 22 ? 'Jutro' : 'Dziś od 06:00';
+    const labelDay = h >= 22 ? 'Jutro' : 'Dziś od rana';
     titleEl.innerHTML = `&#127769; Warsztat zamknięty • ${labelDay}`;
-    namesEl.textContent = `I zm. (06–14): ${nextS1.length ? nextS1.join(', ') : 'brak'}`;
+    namesEl.textContent = `${first ? first.name : 'I zm.'} (${fRange}): ${nextS1.length ? nextS1.join(', ') : 'brak'}`;
     subEl.textContent = targetDate.getDay() === 6
-      ? 'Sobota: jedna zmiana 06:00–14:00'
-      : `II zm. (14–22): ${nextS2.length ? nextS2.join(', ') : 'brak'}`;
+      ? `Sobota: jedna zmiana ${fRange}`
+      : `${second ? second.name : 'II zm.'} (${sRange}): ${nextS2.length ? nextS2.join(', ') : 'brak'}`;
   }
 }
 
@@ -2631,17 +3306,22 @@ function loadState() {
       state.employees = Array.isArray(parsed.employees) && parsed.employees.length
         ? parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp }))
         : JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+      state.shiftTypes = Array.isArray(parsed.shiftTypes) && parsed.shiftTypes.length
+        ? parsed.shiftTypes
+        : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
       state.shifts = parsed.shifts || {};
       state.locks = parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {};
       state.notes = parsed.notes || {};
     } else {
       state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+      state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
       state.locks = {};
       seedInitialWeek();
       safeSetStorage(STORAGE_KEY, JSON.stringify(state));
     }
   } catch (e) {
     state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+    state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
     state.locks = {};
     seedInitialWeek();
   }
@@ -2679,8 +3359,8 @@ function seedInitialWeek() {
       state.employees.forEach((emp, idx) => {
         const isFirstShift = idx % 2 === 0;
         state.shifts[`${emp.id}_${iso}`] = isFirstShift
-          ? { type: 'S1', label: '06:00-14:00', hours: 8, note: '' }
-          : { type: 'S2', label: '14:00-22:00', hours: 8, note: '' };
+          ? buildShiftObject('S1', '')
+          : buildShiftObject('S2', '');
       });
       seededDays++;
     }
@@ -2718,6 +3398,28 @@ function getVisibleDays() {
 
 function getMonthKey(date) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
+}
+
+/* --- EFFECTIVE SHIFT RESOLVER (SUNDAYS DEFAULT TO 'W') --- */
+function getEffectiveShift(empId, dateObj) {
+  const iso = formatDateISO(dateObj);
+  const explicit = state.shifts[`${empId}_${iso}`];
+  if (explicit) {
+    return { shift: explicit, isImplicitSunday: false };
+  }
+  if (dateObj.getDay() === 0) {
+    const wType = getShiftTypeById('W');
+    return {
+      shift: {
+        type: 'W',
+        label: wType ? wType.code : 'W',
+        hours: wType ? Number(wType.hours || 0) : 0,
+        note: ''
+      },
+      isImplicitSunday: true
+    };
+  }
+  return { shift: null, isImplicitSunday: false };
 }
 
 /* --- NAVIGATION & CONTROLS --- */
@@ -2763,22 +3465,53 @@ function toggleFocusEmployee(empId) {
 
 /* --- REST VIOLATION CHECK --- */
 function hasRestViolation(empId, date) {
-  const todayShift = state.shifts[`${empId}_${formatDateISO(date)}`];
-  if (!todayShift || todayShift.type !== 'S1') return false;
+  const { shift: todayShift } = getEffectiveShift(empId, date);
+  if (!todayShift || !isWorkingShift(todayShift)) return false;
   const prevDate = addDays(date, -1);
-  const prevShift = state.shifts[`${empId}_${formatDateISO(prevDate)}`];
-  return Boolean(prevShift && prevShift.type === 'S2');
-}
+  const { shift: prevShift } = getEffectiveShift(empId, prevDate);
+  if (!prevShift || !isWorkingShift(prevShift)) return false;
 
-/* --- WORKING SHIFT CHECK --- */
-function isWorkingShift(shift) {
-  if (!shift) return false;
-  return shift.type === 'S1' || shift.type === 'S2' || shift.type === 'CUSTOM';
+  const getStartMins = (s) => {
+    if (s.type === 'CUSTOM' && s.label && s.label.includes('-')) {
+      const [h, m] = s.label.split('-')[0].split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+    const st = getShiftTypeById(s.type);
+    if (st && st.start) {
+      const [h, m] = st.start.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+    return 8 * 60;
+  };
+  const getEndMins = (s) => {
+    if (s.type === 'CUSTOM' && s.label && s.label.includes('-')) {
+      const parts = s.label.split('-');
+      const [sh, sm] = parts[0].split(':').map(Number);
+      const [eh, em] = parts[1].split(':').map(Number);
+      let endM = (eh || 0) * 60 + (em || 0);
+      if (endM <= (sh || 0) * 60 + (sm || 0)) endM += 24 * 60;
+      return endM;
+    }
+    const st = getShiftTypeById(s.type);
+    if (st && st.start && st.end) {
+      const [sh, sm] = st.start.split(':').map(Number);
+      const [eh, em] = st.end.split(':').map(Number);
+      let endM = (eh || 0) * 60 + (em || 0);
+      if (endM <= (sh || 0) * 60 + (sm || 0)) endM += 24 * 60;
+      return endM;
+    }
+    return 16 * 60;
+  };
+
+  const prevEnd = getEndMins(prevShift);
+  const todayStart = getStartMins(todayShift) + 24 * 60;
+  return (todayStart - prevEnd) < 11 * 60;
 }
 
 /* --- RENDERING --- */
 function renderAll() {
   sortEmployeesHighlightFirst();
+  syncDynamicShiftControls();
   renderHeaderPeriod();
   renderQuickFilterBar();
   renderScheduleTable();
@@ -2839,6 +3572,7 @@ function renderScheduleTable() {
   const days = getVisibleDays();
   const weeks = groupDaysIntoWeeks(days);
   const todayISO = formatDateISO(new Date());
+  const { first, second } = getPrimaryShiftTypes();
 
   const holidaysCache = {};
   days.forEach(d => {
@@ -2864,7 +3598,7 @@ function renderScheduleTable() {
     ].filter(Boolean).join(' ');
 
     const holAttr = holName
-      ? `title="${escapeHtml(holName)}" data-hol="${escapeHtml(holName)}" data-date="${iso}" onmouseenter="showCustomTooltip(event, 'Święto (${iso})', this.dataset.hol)" onmousemove="moveCustomTooltip(event)" onmouseleave="hideCustomTooltip()" onclick="alert('Święto (${iso}): ' + this.dataset.hol)"`
+      ? `title="${escapeHtml(holName)}" data-hol="${escapeHtml(holName)}" data-date="${iso}" onmouseenter="showCustomTooltip(event, 'Święto (${iso})', this.dataset.hol)" onmousemove="moveCustomTooltip(event)" onmouseleave="hideCustomTooltip()" onclick="showToast('Święto (${iso}): ' + this.dataset.hol)"`
       : `title="${iso}"`;
 
     thead += `<th class="${cls}" ${holAttr}>
@@ -2905,7 +3639,7 @@ function renderScheduleTable() {
       const dow = d.getDay();
       const holName = holidaysCache[d.getFullYear()][iso];
       const cellKey = `${emp.id}_${iso}`;
-      const shift = state.shifts[cellKey];
+      const { shift, isImplicitSunday } = getEffectiveShift(emp.id, d);
       const isLocked = Boolean(state.locks && state.locks[cellKey]);
       const warn = hasRestViolation(emp.id, d);
 
@@ -2927,6 +3661,7 @@ function renderScheduleTable() {
 
       const tipLines = [];
       if (isLocked) tipLines.push('Zatwierdzony / zablokowany dzień');
+      if (isImplicitSunday) tipLines.push('Niedziela — domyślnie wolne (W)');
       if (holName) tipLines.push('Święto: ' + holName);
       if (shift && shift.note) tipLines.push('Notatka: ' + shift.note);
       const cellTooltipAttr = tipLines.length
@@ -2935,9 +3670,10 @@ function renderScheduleTable() {
 
       tbody += `<td class="${cellCls}" ${cellTooltipAttr} onclick="handleCellClick('${emp.id}', '${iso}')">`;
       if (shift) {
-        tbody += renderShiftPill(shift, warn, isLocked);
+        tbody += renderShiftPill(shift, warn, isLocked, isImplicitSunday);
       } else if (isLocked) {
-        tbody += `<div class="shift-pill pill-w"><span class="lock-badge" title="Dzień zatwierdzony i zablokowany">&#128274;</span></div>`;
+        const wColor = getColorObj((getShiftTypeById('W') || { color: 'slate' }).color);
+        tbody += `<div class="shift-pill" style="background:${wColor.bg};color:${wColor.text};border-color:${wColor.border};"><span class="lock-badge" title="Dzień zatwierdzony i zablokowany">&#128274;</span></div>`;
       }
       tbody += `</td>`;
     });
@@ -2964,12 +3700,15 @@ function renderScheduleTable() {
     let c1 = 0;
     let c2 = 0;
     state.employees.forEach(emp => {
-      const s = state.shifts[`${emp.id}_${iso}`];
-      if (!s) return;
-      if (s.type === 'S1') c1++;
-      else if (s.type === 'S2') c2++;
-      else if (s.type === 'CUSTOM') {
-        const startH = parseInt((s.label || '08:00').split(':')[0], 10);
+      const { shift: s } = getEffectiveShift(emp.id, d);
+      if (!s || !isWorkingShift(s)) return;
+      if (first && s.type === first.id) c1++;
+      else if (second && s.type === second.id) c2++;
+      else {
+        const startStr = s.type === 'CUSTOM'
+          ? (s.label || '08:00').split('-')[0]
+          : ((getShiftTypeById(s.type) || {}).start || '08:00');
+        const startH = parseInt(startStr.split(':')[0], 10);
         if (startH < 12) c1++; else c2++;
       }
     });
@@ -2980,14 +3719,14 @@ function renderScheduleTable() {
         emptySaturdays.push(`${d.getDate()}.${pad2(d.getMonth() + 1)}`);
       }
       let satCls = 'cov-sat-ok';
-      let satTip = 'Sobota (06:00–14:00): obsada OK';
+      let satTip = 'Sobota: obsada OK';
       if (satTotal === 0) {
         if (holName) {
           satCls = 'cov-hol-warn';
           satTip = `Sobota świąteczna (${holName}): brak obsady`;
         } else {
           satCls = 'cov-zero';
-          satTip = 'UWAGA: Brak wpisanej osoby na sobotę (06:00–14:00)!';
+          satTip = 'UWAGA: Brak wpisanej osoby na sobotę!';
         }
       }
       tfoot += `<td>
@@ -2996,7 +3735,7 @@ function renderScheduleTable() {
     } else if (dow === 0) {
       const sunTotal = c1 + c2;
       tfoot += `<td>
-        <span class="cov-badge" style="color:var(--text-muted);" title="Niedziela">${sunTotal > 0 ? `Nd: ${sunTotal}` : '—'}</span>
+        <span class="cov-badge" style="color:var(--text-muted);" title="${sunTotal > 0 ? 'Niedziela — wpisano dyżur' : 'Niedziela — domyślnie wolne (W)'}">${sunTotal > 0 ? `Nd: ${sunTotal}` : 'W'}</span>
       </td>`;
     } else {
       const isRegularWorkday = !holName;
@@ -3011,8 +3750,8 @@ function renderScheduleTable() {
       const holSuffix = holName ? ` (Święto: ${holName})` : '';
 
       tfoot += `<td>
-        <span class="cov-badge ${cls1}" title="I zmiana (6–14)${escapeHtml(holSuffix)}">I: ${c1}</span>
-        <span class="cov-badge ${cls2}" title="II zmiana (14–22)${escapeHtml(holSuffix)}">II: ${c2}</span>
+        <span class="cov-badge ${cls1}" title="${escapeHtml(first ? first.name : 'I zmiana')}${escapeHtml(holSuffix)}">I: ${c1}</span>
+        <span class="cov-badge ${cls2}" title="${escapeHtml(second ? second.name : 'II zmiana')}${escapeHtml(holSuffix)}">II: ${c2}</span>
       </td>`;
     }
   });
@@ -3034,45 +3773,35 @@ function updateSaturdayAlertBanner(emptySaturdays) {
     bar.innerHTML = '';
     return;
   }
+  const { first } = getPrimaryShiftTypes();
+  const satRange = first && first.start && first.end ? `${first.start}–${first.end}` : '06:00–14:00';
   bar.classList.add('show');
   bar.innerHTML = `
-    <span>&#9888; Brak obsady (1 osoba na 06:00–14:00) w soboty: <strong>${escapeHtml(emptySaturdays.join(', '))}</strong></span>
+    <span>&#9888; Brak obsady (1 osoba na ${escapeHtml(satRange)}) w soboty: <strong>${escapeHtml(emptySaturdays.join(', '))}</strong></span>
     <span style="font-size:11.5px;font-weight:600;opacity:0.9;">Kliknij komórkę w kolumnie soboty, aby dopisać dyżur.</span>
   `;
 }
 
-function renderShiftPill(shift, warn, isLocked) {
-  let cls = 'pill-custom';
+function renderShiftPill(shift, warn, isLocked, isImplicitSunday) {
+  const st = shift.type !== 'CUSTOM' ? getShiftTypeById(shift.type) : null;
+  let styleStr = '';
   let mainText = shift.label;
   let subText = `${shift.hours}h`;
 
-  if (shift.type === 'S1') {
-    cls = 'pill-s1';
-    mainText = '6–14';
-    subText = 'I zm.';
-  } else if (shift.type === 'S2') {
-    cls = 'pill-s2';
-    mainText = '14–22';
-    subText = 'II zm.';
-  } else if (shift.type === 'UW') {
-    cls = 'pill-uw';
-    mainText = 'UW';
-    subText = 'Urlop';
-  } else if (shift.type === 'L4') {
-    cls = 'pill-l4';
-    mainText = 'L4';
-    subText = 'Chor.';
-  } else if (shift.type === 'W') {
-    cls = 'pill-w';
-    mainText = 'W';
-    subText = 'Wolne';
+  if (st) {
+    const c = getColorObj(st.color);
+    styleStr = `background:${c.bg};color:${c.text};border-color:${c.border};`;
+    mainText = st.code;
+    subText = st.subLabel || (st.category === 'WORK' ? st.name : `${st.hours}h`);
+  } else {
+    styleStr = 'background:var(--custom-bg);color:var(--custom-text);border-color:var(--custom-border);';
   }
 
-  return `<div class="shift-pill ${cls}">
+  return `<div class="shift-pill ${isImplicitSunday ? 'pill-default-sun' : ''}" style="${styleStr}">
     <span>${escapeHtml(mainText)}</span>
     <span class="pill-sub">${escapeHtml(subText)}</span>
     ${isLocked ? `<span class="lock-badge" title="Dzień zatwierdzony i zablokowany">&#128274;</span>` : ''}
-    ${warn ? `<span class="rest-warn" title="Uwaga: mniej niż 11h odpoczynku po zmianie 14–22!">!</span>` : ''}
+    ${warn ? `<span class="rest-warn" title="Uwaga: mniej niż 11h odpoczynku po poprzedniej zmianie!">!</span>` : ''}
     ${shift.note ? `<span class="note-dot"></span>` : ''}
   </div>`;
 }
@@ -3126,9 +3855,12 @@ function countConsecutiveWorkdaysAround(empId, centerISO, overrideShifts) {
   let maxStreak = 0;
   let currentStreak = 0;
   for (let offset = -7; offset <= 7; offset++) {
-    const iso = formatDateISO(addDays(base, offset));
+    const dObj = addDays(base, offset);
+    const iso = formatDateISO(dObj);
     const key = `${empId}_${iso}`;
-    const s = Object.prototype.hasOwnProperty.call(overrideShifts, key) ? overrideShifts[key] : state.shifts[key];
+    const s = Object.prototype.hasOwnProperty.call(overrideShifts, key)
+      ? overrideShifts[key]
+      : getEffectiveShift(empId, dObj).shift;
     if (isWorkingShift(s)) {
       currentStreak++;
       if (currentStreak > maxStreak) maxStreak = currentStreak;
@@ -3141,8 +3873,8 @@ function countConsecutiveWorkdaysAround(empId, centerISO, overrideShifts) {
 
 function formatShiftShort(s) {
   if (!s) return 'brak';
-  if (s.type === 'S1') return '6–14';
-  if (s.type === 'S2') return '14–22';
+  const st = s.type !== 'CUSTOM' ? getShiftTypeById(s.type) : null;
+  if (st) return st.code;
   return s.label || s.type;
 }
 
@@ -3207,7 +3939,7 @@ function updateSwapPreview() {
     warnings.push(`Zablokowane dni (${lockedSkippedCount}×) zostaną pominięte.`);
   }
   if (absenceCount > 0) {
-    warnings.push(`Wykryto UW / L4 / W (${absenceCount}×) w zamienianym zakresie.`);
+    warnings.push(`Wykryto nieobecności (${absenceCount}×) w zamienianym zakresie.`);
   }
   if (streak6Employees.size > 0) {
     warnings.push(`Po zamianie wystąpi ciąg ≥ 6 dni pracy pod rząd u: ${Array.from(streak6Employees).join(', ')}.`);
@@ -3321,7 +4053,12 @@ function getQuickWeekTargetDates(monISO) {
 }
 
 function getAlternatingMonthPlan() {
-  const start = document.getElementById('qw-alt-start').value || 'S1';
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : fId;
+  const start = document.getElementById('qw-alt-start').value || fId;
+  const other = start === fId ? sId : fId;
+
   const mDays = getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
   const holMap = getPolishHolidaysMap(ui.currentDate.getFullYear());
   const weekOrder = [];
@@ -3341,14 +4078,16 @@ function getAlternatingMonthPlan() {
     plan.push({
       date: d,
       iso,
-      type: (wi % 2 === 0) ? start : (start === 'S1' ? 'S2' : 'S1')
+      type: (wi % 2 === 0) ? start : other
     });
   });
   return plan;
 }
 
 function getFixedMonthPlan() {
-  const mode = document.getElementById('qw-fixed-shift').value || 'S1';
+  const { first } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const mode = document.getElementById('qw-fixed-shift').value || fId;
   const incSat = document.getElementById('qw-fixed-include-sat').checked;
   const mDays = getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
   const holMap = getPolishHolidaysMap(ui.currentDate.getFullYear());
@@ -3359,10 +4098,10 @@ function getFixedMonthPlan() {
     const iso = formatDateISO(d);
     if (holMap[iso]) return;
     if (mode === 'SAT_ONLY') {
-      if (dow === 6) plan.push({ date: d, iso, type: 'S1' });
+      if (dow === 6) plan.push({ date: d, iso, type: fId });
     } else {
       if (dow >= 1 && dow <= 5) plan.push({ date: d, iso, type: mode });
-      if (dow === 6 && incSat) plan.push({ date: d, iso, type: 'S1' });
+      if (dow === 6 && incSat) plan.push({ date: d, iso, type: fId });
     }
   });
   return plan;
@@ -3381,17 +4120,65 @@ function openQuickWeekModal(empId) {
   const opts = getWeeksOptionsForCurrentView();
   sel.innerHTML = opts.map(o => `<option value="${o.monISO}" ${o.isDefault ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
 
+  // Dynamiczne opcje rotacji i stałych zmian
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : fId;
+  const fRange = first && first.start && first.end ? `${first.start}–${first.end}` : '06:00–14:00';
+  const sRange = second && second.start && second.end ? `${second.start}–${second.end}` : '14:00–22:00';
+
+  const altLabel = document.getElementById('qw-alt-start-label');
+  if (altLabel && first && second) {
+    altLabel.textContent = `Start w 1. tygodniu miesiąca (kolejne zamieniają się ${first.code} ↔ ${second.code}):`;
+  }
+  const altSel = document.getElementById('qw-alt-start');
+  if (altSel && first && second) {
+    altSel.innerHTML = `
+      <option value="${escapeHtml(fId)}">Tydzień 1: ${escapeHtml(first.name)} (${escapeHtml(fRange)}) → Tydzień 2: ${escapeHtml(second.name)} (${escapeHtml(sRange)})</option>
+      <option value="${escapeHtml(sId)}">Tydzień 1: ${escapeHtml(second.name)} (${escapeHtml(sRange)}) → Tydzień 2: ${escapeHtml(first.name)} (${escapeHtml(fRange)})</option>
+    `;
+  }
+
+  const fixedSel = document.getElementById('qw-fixed-shift');
+  if (fixedSel) {
+    const works = getWorkShiftTypes();
+    let fOpts = works.map(st => {
+      const r = st.start && st.end ? `, ${st.start}–${st.end}, Pn–Pt` : ', Pn–Pt';
+      return `<option value="${escapeHtml(st.id)}">Stała: ${escapeHtml(st.name)} (${escapeHtml(st.code)}${escapeHtml(r)})</option>`;
+    }).join('');
+    fOpts += `<option value="SAT_ONLY">Tylko soboty (${escapeHtml(fRange)})</option>`;
+    fixedSel.innerHTML = fOpts;
+  }
+  const satLbl = document.getElementById('qw-fixed-sat-label');
+  if (satLbl) satLbl.textContent = `Wypełnij też soboty w tym miesiącu (${fRange})`;
+
+  // Dynamiczna siatka akcji Pn–Pt
+  const gridEl = document.getElementById('qw-action-grid');
+  if (gridEl) {
+    let gHtml = getShiftTypes().map(st => {
+      const c = getColorObj(st.color);
+      const rightTxt = st.category === 'WORK' && st.start && st.end ? `${st.start}–${st.end}` : (st.subLabel || 'Pn–Pt');
+      return `<button type="button" class="quick-option" data-qw-action="${escapeHtml(st.id)}" style="background:${c.bg};color:${c.text};border-color:${c.border};" onclick="selectQuickWeekAction('${escapeHtml(st.id)}')">
+        <span>${escapeHtml(st.name)}</span><span>${escapeHtml(rightTxt)}</span>
+      </button>`;
+    }).join('');
+    gHtml += `<button type="button" class="quick-option" data-qw-action="CLEAR" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="selectQuickWeekAction('CLEAR')">
+      <span>Wyczyść</span><span>Pn–Pt</span>
+    </button>`;
+    gridEl.innerHTML = gHtml;
+  }
+
   if (emp.fixedShift && emp.fixedShift !== 'NONE') {
     document.getElementById('qw-fixed-shift').value = emp.fixedShift;
     document.getElementById('qw-fixed-include-sat').checked = emp.fixedShift === 'SAT_ONLY';
     setQuickWeekMode('fixed-month');
   } else {
-    document.getElementById('qw-fixed-shift').value = 'S1';
+    document.getElementById('qw-fixed-shift').value = fId;
     document.getElementById('qw-fixed-include-sat').checked = false;
     setQuickWeekMode('week');
   }
 
-  selectQuickWeekAction('S1');
+  selectQuickWeekAction(fId);
   openModal('quick-week-modal');
 }
 
@@ -3448,7 +4235,7 @@ function updateQuickWeekGuardPreview() {
 
   guardBox.style.display = 'flex';
   document.getElementById('qw-guard-title').textContent = hasAbsences
-    ? 'Bezpiecznik: wykryto urlop / L4 / wolne lub inne wpisy:'
+    ? 'Bezpiecznik: wykryto nieobecności lub inne wpisy:'
     : 'Wykryto już wpisane zmiany w wybranym zakresie:';
   document.getElementById('qw-guard-details').textContent =
     existingItems.slice(0, 12).join(', ') + (existingItems.length > 12 ? ` (+${existingItems.length - 12} więcej)` : '');
@@ -3701,6 +4488,37 @@ function toggleCurrentCellLock() {
   renderAll();
 }
 
+function normalizeTimeStr(raw, fallback) {
+  const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallback;
+  return `${pad2(parseInt(m[1], 10))}:${m[2]}`;
+}
+
+function renderCellQuickOptions(isSat) {
+  const container = document.getElementById('cell-quick-options');
+  if (!container) return;
+  const { first } = getPrimaryShiftTypes();
+  const types = getShiftTypes();
+
+  let html = '';
+  types.forEach(st => {
+    if (isSat && st.category === 'WORK' && first && st.id !== first.id) {
+      return;
+    }
+    const c = getColorObj(st.color);
+    const leftTitle = (isSat && first && st.id === first.id) ? 'Sobota (dyżur)' : st.name;
+    const rightTitle = st.category === 'WORK' && st.start && st.end ? `${st.start} – ${st.end}` : `${st.hours}h`;
+    html += `<button class="quick-option" style="background:${c.bg};color:${c.text};border-color:${c.border};" onclick="applyQuickShift('${escapeHtml(st.id)}')">
+      <span>${escapeHtml(leftTitle)}</span><span>${escapeHtml(rightTitle)}</span>
+    </button>`;
+  });
+
+  html += `<button class="quick-option" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="applyQuickShift('CLEAR')">
+    <span>Wyczyść dzień</span><span>&#10005;</span>
+  </button>`;
+  container.innerHTML = html;
+}
+
 function handleCellClick(empId, dateStr) {
   hideCustomTooltip();
   if (!isEditUnlocked) return;
@@ -3718,6 +4536,7 @@ function handleCellClick(empId, dateStr) {
     const dateObj = parseISODateLocal(dateStr);
     const isSat = dateObj.getDay() === 6;
     const holName = getPolishHolidaysMap(parseInt(yStr, 10))[dateStr];
+    const { first } = getPrimaryShiftTypes();
 
     document.getElementById('cell-modal-title').textContent = `${emp ? emp.name : ''} • ${dateStr} (${DAYS_SHORT_PL[dateObj.getDay()]})`;
     const holBanner = document.getElementById('cell-holiday-banner');
@@ -3729,17 +4548,22 @@ function handleCellClick(empId, dateStr) {
     }
 
     const satBanner = document.getElementById('cell-saturday-banner');
-    const optS2 = document.getElementById('cell-opt-s2');
-    const optS1Title = document.getElementById('cell-opt-s1-title');
+    const satHoursEl = document.getElementById('cell-sat-hours');
+    if (satHoursEl && first && first.start && first.end) {
+      satHoursEl.textContent = `${first.start}–${first.end}`;
+    }
     if (satBanner) satBanner.style.display = isSat ? 'block' : 'none';
-    if (optS2) optS2.style.display = isSat ? 'none' : 'flex';
-    if (optS1Title) optS1Title.textContent = isSat ? 'Sobota (dyżur)' : 'I zmiana';
+
+    renderCellQuickOptions(isSat);
 
     document.getElementById('cell-note').value = existing && existing.note ? existing.note : '';
     if (existing && existing.type === 'CUSTOM' && existing.label.includes('-')) {
       const [s, e] = existing.label.split('-');
-      document.getElementById('custom-start').value = s.trim();
-      document.getElementById('custom-end').value = e.trim();
+      document.getElementById('custom-start').value = normalizeTimeStr(s, '08:00');
+      document.getElementById('custom-end').value = normalizeTimeStr(e, '16:00');
+    } else {
+      document.getElementById('custom-start').value = '08:00';
+      document.getElementById('custom-end').value = '16:00';
     }
     syncCellLockUI(isLocked);
     openModal('cell-modal');
@@ -3757,14 +4581,16 @@ function handleCellClick(empId, dateStr) {
 }
 
 function buildShiftObject(type, note) {
-  switch (type) {
-    case 'S1': return { type: 'S1', label: '06:00-14:00', hours: 8, note };
-    case 'S2': return { type: 'S2', label: '14:00-22:00', hours: 8, note };
-    case 'UW': return { type: 'UW', label: 'UW', hours: 8, note };
-    case 'L4': return { type: 'L4', label: 'L4', hours: 8, note };
-    case 'W':  return { type: 'W',  label: 'W',  hours: 0, note };
-    default:   return null;
+  const st = getShiftTypeById(type);
+  if (st) {
+    return {
+      type: st.id,
+      label: st.category === 'WORK' && st.start && st.end ? `${st.start}-${st.end}` : st.code,
+      hours: Number(st.hours || 0),
+      note: note || ''
+    };
   }
+  return null;
 }
 
 function applyQuickShift(type) {
@@ -3793,15 +4619,10 @@ function saveCustomShift() {
   if (state.locks && state.locks[key]) return;
   recordActivity();
   pushUndoSnapshot();
-  const start = document.getElementById('custom-start').value || '08:00';
-  const end = document.getElementById('custom-end').value || '16:00';
+  const start = normalizeTimeStr(document.getElementById('custom-start').value, '08:00');
+  const end = normalizeTimeStr(document.getElementById('custom-end').value, '16:00');
   const note = document.getElementById('cell-note').value.trim();
-
-  const [sh, sm] = start.split(':').map(Number);
-  const [eh, em] = end.split(':').map(Number);
-  let diffMins = (eh * 60 + em) - (sh * 60 + sm);
-  if (diffMins <= 0) diffMins += 24 * 60;
-  const hours = Math.round((diffMins / 60) * 10) / 10;
+  const hours = computeHoursFromRange(start, end);
 
   state.shifts[key] = {
     type: 'CUSTOM',
@@ -3829,10 +4650,7 @@ function renderTeamList() {
       <div style="font-weight:700;font-size:13.5px;">${escapeHtml(emp.name)}</div>
       <div class="team-controls">
         <select class="team-fixed-select" onchange="setEmployeeFixedShift('${emp.id}', this.value)" title="Profil stałej zmiany">
-          <option value="NONE" ${(!emp.fixedShift || emp.fixedShift === 'NONE') ? 'selected' : ''}>Tryb: rotacja</option>
-          <option value="S1" ${emp.fixedShift === 'S1' ? 'selected' : ''}>Stała I zm. (06–14)</option>
-          <option value="S2" ${emp.fixedShift === 'S2' ? 'selected' : ''}>Stała II zm. (14–22)</option>
-          <option value="SAT_ONLY" ${emp.fixedShift === 'SAT_ONLY' ? 'selected' : ''}>Tylko soboty (06–14)</option>
+          ${buildFixedShiftOptionsHTML(emp.fixedShift)}
         </select>
         <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="toggleHighlight('${emp.id}')">
           ${emp.isHighlight ? 'Usuń żółty' : 'Żółty kolor'}
@@ -3900,8 +4718,19 @@ function removeEmployee(id) {
     alert('W grafiku musi pozostać co najmniej jeden pracownik.');
     return;
   }
+  const emp = state.employees.find(e => e.id === id);
+  if (emp && !confirm(`Usunąć pracownika ${emp.name} wraz z jego wpisami?`)) return;
+
   pushUndoSnapshot();
   state.employees = state.employees.filter(e => e.id !== id);
+  Object.keys(state.shifts).forEach(k => {
+    if (k.startsWith(id + '_')) delete state.shifts[k];
+  });
+  if (state.locks) {
+    Object.keys(state.locks).forEach(k => {
+      if (k.startsWith(id + '_')) delete state.locks[k];
+    });
+  }
   if (ui.filterEmpId === id) ui.filterEmpId = 'ALL';
   if (ui.focusedEmpId === id) ui.focusedEmpId = null;
   saveState();
@@ -4026,13 +4855,15 @@ function parseISODateLocal(iso) {
 function invertShift(shift, isSaturday) {
   if (!shift) return null;
   if (isSaturday) return { ...shift };
-  if (shift.type === 'S1') return { type: 'S2', label: '14:00-22:00', hours: 8, note: shift.note || '' };
-  if (shift.type === 'S2') return { type: 'S1', label: '06:00-14:00', hours: 8, note: shift.note || '' };
+  const { first, second } = getPrimaryShiftTypes();
+  if (!first || !second || first.id === second.id) return { ...shift };
+  if (shift.type === first.id) {
+    return buildShiftObject(second.id, shift.note || '');
+  }
+  if (shift.type === second.id) {
+    return buildShiftObject(first.id, shift.note || '');
+  }
   return { ...shift };
-}
-
-function isAbsenceType(type) {
-  return type === 'UW' || type === 'L4' || type === 'W';
 }
 
 function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
@@ -4137,15 +4968,20 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
       });
 
       const holDst = getPolishHolidaysMap(dy);
-      dstDays.forEach((dstD, idx) => {
-        const dstISO = formatDateISO(dstD);
-        if (holDst[dstISO]) return;
-        const isSat = dstD.getDay() === 6;
+      const dstDowCount = [0, 0, 0, 0, 0, 0, 0];
 
-        const weekIdx = Math.floor(idx / 7);
-        const candidates = srcSnapshot.filter(s => s.dow === dstD.getDay());
+      dstDays.forEach((dstD) => {
+        const dstISO = formatDateISO(dstD);
+        const dow = dstD.getDay();
+        const occIdx = dstDowCount[dow];
+        dstDowCount[dow]++;
+
+        if (holDst[dstISO]) return;
+        const isSat = dow === 6;
+
+        const candidates = srcSnapshot.filter(s => s.dow === dow);
         if (!candidates.length) return;
-        const chosen = candidates[Math.min(weekIdx, candidates.length - 1)];
+        const chosen = candidates[Math.min(occIdx, candidates.length - 1)];
 
         activeEmployees.forEach(emp => {
           const dstKey = `${emp.id}_${dstISO}`;
@@ -4172,6 +5008,9 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
 }
 
 function suggestShiftAfterAbsence(empId, dstISO, transform) {
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : fId;
   const dstDate = parseISODateLocal(dstISO);
   const weekDays = getWeekDays(dstDate);
   let s1Count = 0;
@@ -4179,12 +5018,12 @@ function suggestShiftAfterAbsence(empId, dstISO, transform) {
   weekDays.forEach(d => {
     const s = state.shifts[`${empId}_${formatDateISO(d)}`];
     if (!s) return;
-    if (s.type === 'S1') s1Count++;
-    else if (s.type === 'S2') s2Count++;
+    if (s.type === fId) s1Count++;
+    else if (s.type === sId) s2Count++;
   });
-  if (s1Count > s2Count) return 'S1';
-  if (s2Count > s1Count) return 'S2';
-  return transform === 'copy-rotate' ? 'S1' : 'SKIP';
+  if (s1Count > s2Count) return fId;
+  if (s2Count > s1Count) return sId;
+  return transform === 'copy-rotate' ? fId : 'SKIP';
 }
 
 function prepareCopyOrRotate() {
@@ -4233,10 +5072,13 @@ function prepareCopyOrRotate() {
 
   pendingRotatePlan = plan;
   const body = document.getElementById('rotate-guard-body');
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : fId;
   let html = '';
 
   if (absenceGroups.length) {
-    html += `<div style="font-size:13px;font-weight:700;color:#92400e;">1. Wykryto nieobecności (UW / L4 / W) w okresie źródłowym:</div>
+    html += `<div style="font-size:13px;font-weight:700;color:#92400e;">1. Wykryto nieobecności w okresie źródłowym:</div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:-8px;">Wybierz, co wstawić dla tych dni w nowym okresie, aby nie przenosić przypadkiem starego urlopu lub chorobowego:</div>`;
 
     absenceGroups.forEach(group => {
@@ -4259,9 +5101,9 @@ function prepareCopyOrRotate() {
             <label class="form-label" style="font-size:11.5px;">Co zrobić z tymi dniami w okresie docelowym?</label>
             <select class="form-select guard-emp-choice" data-emp-id="${escapeHtml(group.empId)}">
               <option value="SKIP" ${defaultChoice === 'SKIP' ? 'selected' : ''}>Pomiń te dni (zostaw puste do ręcznego wpisania)</option>
-              <option value="S1" ${defaultChoice === 'S1' ? 'selected' : ''}>Wstaw I zmianę (06:00–14:00)</option>
-              <option value="S2" ${defaultChoice === 'S2' ? 'selected' : ''}>Wstaw II zmianę (14:00–22:00)</option>
-              <option value="KEEP">Przenieś tak jak w źródle (UW / L4 / W)</option>
+              <option value="${escapeHtml(fId)}" ${defaultChoice === fId ? 'selected' : ''}>Wstaw: ${escapeHtml(first ? first.name : 'I zmiana')} (${escapeHtml(first ? first.code : '6–14')})</option>
+              <option value="${escapeHtml(sId)}" ${defaultChoice === sId ? 'selected' : ''}>Wstaw: ${escapeHtml(second ? second.name : 'II zmiana')} (${escapeHtml(second ? second.code : '14–22')})</option>
+              <option value="KEEP">Przenieś tak jak w źródle (nieobecność)</option>
             </select>
           </div>
         </div>
@@ -4277,11 +5119,11 @@ function prepareCopyOrRotate() {
           ${absenceGroups.length ? '2. ' : ''}Uwaga: nadpisanie istniejących wpisów w okresie docelowym
         </div>
         <div style="font-size:12.5px;color:#7f1d1d;">
-          W okresie docelowym istnieje już <strong>${dstExistingOps.length}</strong> wpisanych dni${dstAbsCount ? ` (w tym <strong>${dstAbsCount}× UW / L4 / W</strong>)` : ''}.
+          W okresie docelowym istnieje już <strong>${dstExistingOps.length}</strong> wpisanych dni${dstAbsCount ? ` (w tym <strong>${dstAbsCount}× nieobecność</strong>)` : ''}.
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#7f1d1d;cursor:pointer;">
           <input type="checkbox" id="guard-protect-dst-absences" ${dstAbsCount ? 'checked' : ''} style="width:16px;height:16px;accent-color:#dc2626;">
-          Chroń istniejące UW / L4 / W w okresie docelowym (nie nadpisuj ich)
+          Chroń istniejące nieobecności (UW / L4 / W) w okresie docelowym
         </label>
       </div>
     `;
@@ -4321,15 +5163,13 @@ function applyRotationPlan(plan, empChoices, protectDstAbsences) {
     if (plan.transform !== 'invert-only' && isAbsenceType(op.srcShift.type)) {
       const choice = empChoices[op.empId] || 'KEEP';
       if (choice === 'SKIP') return;
-      if (choice === 'S1') {
-        state.shifts[dstKey] = { type: 'S1', label: '06:00-14:00', hours: 8, note: op.srcShift.note || '' };
-        changedCount++;
-        return;
-      }
-      if (choice === 'S2') {
-        state.shifts[dstKey] = { type: 'S2', label: '14:00-22:00', hours: 8, note: op.srcShift.note || '' };
-        changedCount++;
-        return;
+      if (choice !== 'KEEP') {
+        const built = buildShiftObject(choice, op.srcShift.note || '');
+        if (built) {
+          state.shifts[dstKey] = built;
+          changedCount++;
+          return;
+        }
       }
     }
 
@@ -4349,10 +5189,11 @@ function applyRotationPlan(plan, empChoices, protectDstAbsences) {
   renderAll();
 }
 
-/* --- EXPORT & IMPORT + BACKUP REMINDER --- */
+/* --- EXPORT & IMPORT + BACKUP REMINDER + MONTHLY NUDGE --- */
 function markBackupExportedNow() {
   safeSetStorage(LAST_BACKUP_STORAGE_KEY, new Date().toISOString());
   updateBackupStatusUI();
+  dismissBackupNudge();
 }
 
 function updateBackupStatusUI() {
@@ -4387,6 +5228,39 @@ function updateBackupStatusUI() {
   }
 }
 
+function checkMonthlyBackupNudge() {
+  if (nudgeDismissedSession) return;
+  const nudgeEl = document.getElementById('backup-nudge');
+  if (!nudgeEl) return;
+
+  const now = new Date();
+  const currentMonthKey = getMonthKey(now);
+  const raw = safeGetStorage(LAST_BACKUP_STORAGE_KEY);
+  let exportedThisMonth = false;
+
+  if (raw) {
+    const lastDate = new Date(raw);
+    if (!isNaN(lastDate.getTime()) && getMonthKey(lastDate) === currentMonthKey) {
+      exportedThisMonth = true;
+    }
+  }
+
+  if (!exportedThisMonth) {
+    const monthName = `${MONTHS_PL[now.getMonth()]} ${now.getFullYear()}`;
+    const txtEl = document.getElementById('backup-nudge-text');
+    if (txtEl) {
+      txtEl.textContent = `W miesiącu ${monthName} nie pobrano jeszcze kopii zapasowej (.json). Warto zapisać plik na urządzeniu.`;
+    }
+    nudgeEl.classList.add('show');
+  }
+}
+
+function dismissBackupNudge() {
+  nudgeDismissedSession = true;
+  const nudgeEl = document.getElementById('backup-nudge');
+  if (nudgeEl) nudgeEl.classList.remove('show');
+}
+
 function triggerDownloadFallback(contentString, mimeType, filename) {
   try {
     const blob = new Blob([contentString], { type: mimeType });
@@ -4412,167 +5286,163 @@ function triggerDownloadFallback(contentString, mimeType, filename) {
       const url = URL.createObjectURL(blob);
       const win = window.open(url, '_blank');
       if (!win) {
-        alert('Przeglądarka zablokowała pobieranie. Użyj pola kopii zapasowej poniżej i skopiuj cały kod.');
+        window.location.href = url;
       }
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-      return !!win;
-    } catch (err) {
-      alert('Nie udało się przygotować pliku. Skopiuj kod kopii zapasowej z pola tekstowego.');
+      return true;
+    } catch (e2) {
       return false;
     }
   }
 }
 
-function createBackupPayload() {
-  return {
-    app: 'Grafik EMTOR',
-    backupVersion: 1,
-    createdAt: new Date().toISOString(),
-    data: JSON.parse(JSON.stringify(state))
-  };
+function exportCSV() {
+  const days = getVisibleDays();
+  const mKey = getMonthKey(ui.currentDate);
+  const sep = ';';
+  const headers = ['Pracownik', ...days.map(d => `${formatDateISO(d)} (${DAYS_SHORT_PL[d.getDay()]})`), 'Suma godzin', 'Soboty', 'UW'];
+  const rows = [headers.join(sep)];
+
+  state.employees.forEach(emp => {
+    let sum = 0;
+    let uw = 0;
+    let sat = 0;
+    const cells = days.map(d => {
+      const iso = formatDateISO(d);
+      const { shift: s } = getEffectiveShift(emp.id, d);
+      if (!s) return '';
+      sum += Number(s.hours || 0);
+      if (s.type === 'UW') uw++;
+      if (d.getDay() === 6 && isWorkingShift(s)) sat++;
+      const notePart = s.note ? ` [${s.note}]` : '';
+      return `${s.label}${notePart}`;
+    });
+    rows.push([emp.name, ...cells, sum, sat, uw].map(v => `"${String(v).replace(/"/g, '""')}"`).join(sep));
+  });
+
+  if (state.notes[mKey]) {
+    rows.push('');
+    rows.push(`"Notatki do grafiku (${mKey}):";"${String(state.notes[mKey]).replace(/"/g, '""')}"`);
+  }
+
+  const csvContent = '\uFEFF' + rows.join('\r\n');
+  const ok = triggerDownloadFallback(csvContent, 'text/csv;charset=utf-8;', `Grafik_Emtor_${mKey}.csv`);
+  if (!ok) {
+    alert('Przeglądarka zablokowała automatyczne pobieranie pliku. Użyj opcji „Generuj kod” poniżej, aby skopiować kopię grafiku.');
+  }
 }
 
 function exportJSON() {
-  const payload = JSON.stringify(createBackupPayload(), null, 2);
-  const textArea = document.getElementById('backup-json-text');
-  if (textArea) textArea.value = payload;
-  if (triggerDownloadFallback(payload, 'application/json;charset=utf-8', `grafik-emtor-kopia-${getMonthKey(ui.currentDate)}.json`)) {
-    markBackupExportedNow();
+  const jsonStr = JSON.stringify(state, null, 2);
+  document.getElementById('backup-json-text').value = jsonStr;
+  const ok = triggerDownloadFallback(jsonStr, 'application/json;charset=utf-8;', `Grafik_Emtor_Backup_${formatDateISO(new Date())}.json`);
+  markBackupExportedNow();
+  if (!ok) {
+    alert('Kod JSON został wygenerowany w polu tekstowym w oknie Eksport / Import — kliknij „Kopiuj kod”, aby zapisać go w schowku.');
+  } else {
+    showToast('Pobrano kopię zapasową JSON.');
   }
 }
 
 function generateBackupText() {
-  const textArea = document.getElementById('backup-json-text');
-  if (textArea) textArea.value = JSON.stringify(createBackupPayload(), null, 2);
+  document.getElementById('backup-json-text').value = JSON.stringify(state, null, 2);
+  markBackupExportedNow();
 }
 
 function copyBackupText() {
-  const textArea = document.getElementById('backup-json-text');
-  if (!textArea.value.trim()) {
-    textArea.value = JSON.stringify(createBackupPayload(), null, 2);
+  const ta = document.getElementById('backup-json-text');
+  if (!ta.value.trim()) {
+    ta.value = JSON.stringify(state, null, 2);
   }
-  textArea.select();
-  textArea.setSelectionRange(0, 999999);
-  try {
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => {
+      markBackupExportedNow();
+      alert('Kod kopii zapasowej został skopiowany do schowka.');
+    }).catch(() => {
+      document.execCommand('copy');
+      markBackupExportedNow();
+      alert('Kod kopii zapasowej został skopiowany.');
+    });
+  } else {
     document.execCommand('copy');
     markBackupExportedNow();
-    alert('Skopiowano kod kopii zapasowej do schowka!');
-  } catch (e) {
-    alert('Zaznaczono kod w polu tekstowym — skopiuj go ręcznie.');
+    alert('Kod kopii zapasowej został skopiowany.');
   }
 }
 
 function applyImportedObject(parsed) {
   if (!isEditUnlocked) {
     alert('Odblokuj edycję hasłem przed wczytaniem kopii zapasowej.');
-    return false;
+    return;
   }
-  recordActivity();
-  const data = parsed && parsed.data && parsed.data.employees ? parsed.data : parsed;
-  if (!data || !Array.isArray(data.employees) || !data.employees.length ||
-      !data.employees.every(emp => emp && typeof emp.id === 'string' && typeof emp.name === 'string') ||
-      !data.shifts || typeof data.shifts !== 'object' || Array.isArray(data.shifts) ||
-      (data.notes != null && (typeof data.notes !== 'object' || Array.isArray(data.notes)))) {
-    alert('Nieprawidłowy format kopii. Plik musi zawierać listę pracowników oraz grafik zmian.');
-    return false;
+  if (!parsed || !Array.isArray(parsed.employees) || typeof parsed.shifts !== 'object') {
+    alert('Nieprawidłowy format danych kopii zapasowej.');
+    return;
   }
-
-  if (!confirm('Wczytanie kopii zastąpi obecny zespół i grafik w trybie roboczym. Czy kontynuować?')) return false;
-
   pushUndoSnapshot();
-  state.employees = data.employees.map(emp => ({
-    id: emp.id,
-    name: emp.name.trim(),
-    isHighlight: !!emp.isHighlight,
-    fixedShift: emp.fixedShift || 'NONE'
-  }));
-  state.shifts = data.shifts;
-  state.locks = data.locks && typeof data.locks === 'object' ? data.locks : {};
-  state.notes = data.notes || {};
+  state = {
+    employees: parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp })),
+    shiftTypes: Array.isArray(parsed.shiftTypes) && parsed.shiftTypes.length
+      ? parsed.shiftTypes
+      : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES)),
+    shifts: parsed.shifts || {},
+    locks: parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {},
+    notes: parsed.notes || {}
+  };
   saveState();
   closeModal('backup-modal');
   renderAll();
-  alert('Kopia wczytana do trybu roboczego. Kliknij „Zapisz zmiany” na górze, aby utrwalić.');
-  return true;
+  showToast('Kopia wczytana do trybu roboczego. Kliknij „Zapisz zmiany”, aby utrwalić.', true);
 }
 
 function importFromText() {
-  if (!isEditUnlocked) return;
-  const textArea = document.getElementById('backup-json-text');
-  const raw = textArea ? textArea.value.trim() : '';
+  if (!isEditUnlocked) {
+    alert('Odblokuj edycję hasłem przed wczytaniem kopii zapasowej.');
+    return;
+  }
+  const raw = document.getElementById('backup-json-text').value.trim();
   if (!raw) {
     alert('Wklej najpierw kod JSON do pola tekstowego.');
     return;
   }
   try {
     applyImportedObject(JSON.parse(raw));
-  } catch (e) {
-    alert('Nie udało się odczytać JSON. Sprawdź, czy skopiowano cały kod kopii zapasowej.');
+  } catch (err) {
+    alert('Błąd podczas odczytu kodu JSON: ' + err.message);
   }
 }
 
 function importJSONFile(event) {
-  if (!isEditUnlocked) return;
-  const input = event && event.target;
-  const file = input && input.files && input.files[0];
+  if (!isEditUnlocked) {
+    event.target.value = '';
+    alert('Odblokuj edycję hasłem przed wczytaniem pliku JSON.');
+    return;
+  }
+  const file = event.target.files[0];
   if (!file) return;
-
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
-      const raw = String(e.target.result || '');
-      const parsed = JSON.parse(raw);
-      const textArea = document.getElementById('backup-json-text');
-      if (textArea) textArea.value = raw;
-      applyImportedObject(parsed);
+      applyImportedObject(JSON.parse(e.target.result));
     } catch (err) {
-      alert('Plik nie jest prawidłowym JSON-em lub jest uszkodzony. Obecny grafik nie został zmieniony.');
-    } finally {
-      input.value = '';
+      alert('Błąd podczas odczytu pliku JSON: ' + err.message);
     }
   };
-  reader.onerror = function() {
-    alert('Nie udało się odczytać pliku. Spróbuj ponownie albo wczytaj kod z pola tekstowego.');
-    input.value = '';
-  };
-  reader.readAsText(file, 'UTF-8');
+  reader.readAsText(file);
+  event.target.value = '';
 }
 
-function exportCSV() {
-  const days = getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
-  const header = ['Pracownik', ...days.map(d => `${d.getDate()}.${d.getMonth() + 1}`), 'Suma godzin', 'Soboty', 'Dni UW'];
-  const rows = [header];
-
-  state.employees.forEach(emp => {
-    let sumH = 0;
-    let sumUW = 0;
-    let sumSat = 0;
-    const cells = days.map(d => {
-      const s = state.shifts[`${emp.id}_${formatDateISO(d)}`];
-      if (!s) return '';
-      sumH += Number(s.hours || 0);
-      if (s.type === 'UW') sumUW++;
-      if (d.getDay() === 6 && isWorkingShift(s)) sumSat++;
-      return s.label;
-    });
-    rows.push([emp.name, ...cells, `${sumH}h`, sumSat, sumUW]);
-  });
-
-  const mNote = state.notes[getMonthKey(ui.currentDate)];
-  if (mNote) {
-    rows.push([]);
-    rows.push(['Notatki:', mNote]);
+/* --- A4 LANDSCAPE PRINT ENGINE --- */
+function getShiftPrintMeta(s) {
+  if (!s) return { text: '', bg: '#ffffff', color: '#0f172a' };
+  const st = s.type !== 'CUSTOM' ? getShiftTypeById(s.type) : null;
+  if (st) {
+    const c = getColorObj(st.color);
+    return { text: st.code, bg: c.bg, color: c.text };
   }
-
-  const newlineChar = String.fromCharCode(10);
-  const csvBody = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join(newlineChar);
-  const csvContent = '\uFEFF' + csvBody;
-  triggerDownloadFallback(csvContent, 'text/csv;charset=utf-8', `grafik-emtor-${getMonthKey(ui.currentDate)}.csv`);
-}
-
-/* --- PRINTING ENGINE (A4 LANDSCAPE) --- */
-function formatMultilineSafe(text) {
-  return escapeHtml(text).split(String.fromCharCode(10)).join('<br>');
+  return { text: s.label, bg: '#f3e8ff', color: '#6b21a8' };
 }
 
 function buildPrintableSheetHTML(scope) {
@@ -4590,107 +5460,80 @@ function buildPrintableSheetHTML(scope) {
     ? `Tydzień: ${days[0].getDate()}.${pad2(days[0].getMonth() + 1)} – ${days[6].getDate()}.${pad2(days[6].getMonth() + 1)}.${days[6].getFullYear()}`
     : `${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
 
+  const mKey = getMonthKey(ui.currentDate);
+  const noteText = (state.notes[mKey] || '').trim();
+  const { first, second } = getPrimaryShiftTypes();
+  const s1Legend = first ? `${first.code} (${first.start || ''}–${first.end || ''})` : '6–14';
+  const s2Legend = second ? `${second.code} (${second.start || ''}–${second.end || ''})` : '14–22';
+
   let html = `
     <div class="ps-header">
       <div>
-        <div class="ps-title">Grafik Emtor Sokołów Małopolski</div>
-        <div class="ps-sub">Okres: <strong>${periodTitle}</strong> &bull; Pn–Pt: 06:00–14:00 / 14:00–22:00 &bull; Sobota: 06:00–14:00</div>
+        <div class="ps-title">GRAFIK PRACY – EMTOR SOKOŁÓW MAŁOPOLSKI</div>
+        <div class="ps-sub">Warsztat / Serwis wózków widłowych &bull; Okres: <strong>${periodTitle}</strong></div>
       </div>
-      <div class="ps-sub">Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}</div>
+      <div class="ps-sub" style="text-align:right">
+        Legenda: ${escapeHtml(s1Legend)}, ${escapeHtml(s2Legend)}, UW (urlop), L4, W (wolne)<br>
+        Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}
+      </div>
     </div>
     <table class="ps-table">
       <thead>
         <tr>
-          <th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>
-  `;
+          <th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>`;
 
   days.forEach(d => {
     const iso = formatDateISO(d);
     const dow = d.getDay();
     const hol = holidaysCache[d.getFullYear()][iso];
-    let bg = '#e2e8f0';
-    let color = '#0f172a';
-    if (hol) { bg = '#fee2e2'; color = '#991b1b'; }
-    else if (dow === 0) { bg = '#fef2f2'; color = '#dc2626'; }
-    else if (dow === 6) { bg = '#eff6ff'; color = '#1d4ed8'; }
-
-    html += `<th style="background:${bg};color:${color};">
-      <div>${DAYS_SHORT_PL[dow]}</div>
-      <div>${d.getDate()}</div>
-    </th>`;
+    const bg = hol ? 'background:#fecaca;color:#991b1b;' : (dow === 0 ? 'background:#fee2e2;color:#991b1b;' : (dow === 6 ? 'background:#dbeafe;color:#1e40af;' : ''));
+    html += `<th style="${bg}">${DAYS_SHORT_PL[dow]}<br>${d.getDate()}</th>`;
   });
+  html += `<th style="width:32px;">Suma</th><th style="width:24px;">Sob</th><th style="width:24px;">UW</th></tr></thead><tbody>`;
 
-  html += `<th style="width:36px;">Suma</th><th style="width:24px;">Sob</th><th style="width:24px;">UW</th></tr></thead><tbody>`;
+  const visibleEmployees = ui.filterEmpId === 'ALL'
+    ? state.employees
+    : state.employees.filter(e => e.id === ui.filterEmpId);
 
-  state.employees.forEach(emp => {
-    let sumH = 0;
-    let sumUW = 0;
-    let sumSat = 0;
-    html += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">
-      <td class="ps-emp">${escapeHtml(emp.name)}</td>`;
+  visibleEmployees.forEach(emp => {
+    let sum = 0;
+    let uw = 0;
+    let sat = 0;
+    html += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">`;
+    html += `<td class="ps-emp">${escapeHtml(emp.name)}</td>`;
 
     days.forEach(d => {
       const iso = formatDateISO(d);
       const dow = d.getDay();
       const hol = holidaysCache[d.getFullYear()][iso];
-      const s = state.shifts[`${emp.id}_${iso}`];
-
-      let bg = '#ffffff';
-      let color = '#0f172a';
-      let text = '';
+      const { shift: s } = getEffectiveShift(emp.id, d);
+      const meta = getShiftPrintMeta(s);
+      let bg = s ? `background:${meta.bg};color:${meta.color};font-weight:700;` : (hol ? 'background:#fee2e2;' : (dow === 0 ? 'background:#fef2f2;' : (dow === 6 ? 'background:#eff6ff;' : '')));
 
       if (s) {
-        sumH += Number(s.hours || 0);
-        if (s.type === 'UW') sumUW++;
-        if (dow === 6 && isWorkingShift(s)) sumSat++;
-        if (s.type === 'S1') { bg = '#dbeafe'; color = '#1e40af'; text = '6-14'; }
-        else if (s.type === 'S2') { bg = '#dcfce7'; color = '#166534'; text = '14-22'; }
-        else if (s.type === 'UW') { bg = '#fef3c7'; color = '#92400e'; text = 'UW'; }
-        else if (s.type === 'L4') { bg = '#fee2e2'; color = '#991b1b'; text = 'L4'; }
-        else if (s.type === 'W')  { bg = '#f1f5f9'; color = '#475569'; text = 'W'; }
-        else { bg = '#f3e8ff'; color = '#6b21a8'; text = s.label; }
-      } else {
-        if (hol) bg = '#fee2e2';
-        else if (dow === 0) bg = '#fef2f2';
-        else if (dow === 6) bg = '#eff6ff';
+        sum += Number(s.hours || 0);
+        if (s.type === 'UW') uw++;
+        if (dow === 6 && isWorkingShift(s)) sat++;
       }
-
-      html += `<td style="background:${bg};color:${color};font-weight:700;">${escapeHtml(text)}</td>`;
+      html += `<td style="${bg}">${escapeHtml(meta.text)}</td>`;
     });
 
-    html += `<td style="font-weight:800;background:#eef2ff;">${sumH}h</td><td>${sumSat}</td><td>${sumUW}</td></tr>`;
+    html += `<td style="font-weight:800;background:#eef2ff;">${sum}h</td><td>${sat}</td><td>${uw}</td></tr>`;
   });
 
-  html += `</tbody><tfoot><tr style="background:#f1f5f9;font-weight:700;">
-    <td class="ps-emp" style="background:#e2e8f0;">Obsada</td>`;
-  days.forEach(d => {
-    const iso = formatDateISO(d);
-    const dow = d.getDay();
-    let c1 = 0, c2 = 0;
-    state.employees.forEach(emp => {
-      const s = state.shifts[`${emp.id}_${iso}`];
-      if (!s) return;
-      if (s.type === 'S1') c1++;
-      else if (s.type === 'S2') c2++;
-      else if (s.type === 'CUSTOM') {
-        const startH = parseInt((s.label || '08:00').split(':')[0], 10);
-        if (startH < 12) c1++; else c2++;
-      }
-    });
-    const covText = dow === 6 ? `S:${c1 + c2}` : (dow === 0 ? (c1 + c2 || '—') : `${c1}/${c2}`);
-    html += `<td style="font-size:7.5px;">${covText}</td>`;
-  });
-  html += `<td>—</td><td>—</td><td>—</td></tr></tfoot></table>`;
+  html += `</tbody></table>`;
 
-  const mNote = (state.notes[getMonthKey(ui.currentDate)] || '').trim();
   html += `
     <div class="ps-notes-box">
-      <div class="ps-notes-title">Notatki i uwagi do grafiku:</div>
-      <div>${mNote ? formatMultilineSafe(mNote) : '<span style="color:#94a3b8;">Brak dodatkowych uwag.</span>'}</div>
+      <div class="ps-notes-title">Notatki i uwagi do grafiku (${periodTitle}):</div>
+      <div>${noteText ? escapeHtml(noteText).replace(/\n/g, '<br>') : '<span style="color:#94a3b8;">Brak dodatkowych uwag.</span>'}</div>
     </div>
+  `;
+
+  html += `
     <div class="ps-footer">
-      <div>Legenda: <strong>6-14</strong> I zmiana | <strong>14-22</strong> II zmiana | <strong>UW</strong> Urlop | <strong>L4</strong> Chorobowe | <strong>W</strong> Wolne</div>
-      <div class="ps-sign">Podpis zatwierdzającego</div>
+      <div><strong>Emtor Sp. z o.o.</strong> &bull; Oddział Sokołów Małopolski</div>
+      <div class="ps-sign">Zatwierdził (Kierownik / Brygadzista)</div>
     </div>
   `;
   return html;
@@ -4699,87 +5542,92 @@ function buildPrintableSheetHTML(scope) {
 function openPrintPreview(scope) {
   ui.printScope = scope;
   document.getElementById('print-modal-title').textContent =
-    scope === 'week' ? 'Podgląd wydruku A4 – Bieżący tydzień' : 'Podgląd wydruku A4 – Cały miesiąc';
+    scope === 'week' ? 'Podgląd wydruku A4 – Tydzień (Poziomo)' : 'Podgląd wydruku A4 – Miesiąc (Poziomo)';
   document.getElementById('print-preview-container').innerHTML = buildPrintableSheetHTML(scope);
   openModal('print-modal');
 }
 
 function triggerDirectPrint() {
-  const sheetHTML = buildPrintableSheetHTML(ui.printScope);
+  const sheetHtml = buildPrintableSheetHTML(ui.printScope);
   const mount = document.getElementById('print-mount');
-  mount.innerHTML = sheetHTML;
-  document.body.classList.add('printing-mode');
+  mount.innerHTML = sheetHtml;
+
   closeModal('print-modal');
+  document.body.classList.add('printing-mode');
+
   setTimeout(() => {
+    window.focus();
     window.print();
-    setTimeout(() => {
-      document.body.classList.remove('printing-mode');
-      mount.innerHTML = '';
-    }, 500);
-  }, 120);
+  }, 150);
 }
 
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('printing-mode');
+});
+
 function buildStandalonePrintDocument(scope) {
-  const sheetHTML = buildPrintableSheetHTML(scope);
-  return [
-    '<!DOCTYPE html>',
-    '<html lang="pl">',
-    '<head>',
-    '<meta charset="UTF-8">',
-    '<title>Wydruk – Grafik Emtor Sokołów Małopolski</title>',
-    '<style>',
-    '  @page { size: A4 landscape; margin: 7mm; }',
-    '  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 12px; color: #0f172a; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
-    '  .ps-header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:6px; margin-bottom:8px; }',
-    '  .ps-title { font-size:16px; font-weight:800; }',
-    '  .ps-sub { font-size:11px; color:#475569; }',
-    '  .ps-table { width:100%; border-collapse:collapse; font-size:8.5px; table-layout:fixed; }',
-    '  .ps-table th, .ps-table td { border:1px solid #94a3b8; padding:3px 1px; text-align:center; overflow:hidden; }',
-    '  .ps-table th { background:#e2e8f0; font-weight:700; }',
-    '  .ps-table td.ps-emp { text-align:left; padding:4px 5px; font-weight:700; width:115px; }',
-    '  .ps-table tr.ps-sup td.ps-emp { background:#fef08a !important; border-left:3px solid #eab308; }',
-    '  .ps-notes-box { margin-top:8px; border:1px solid #94a3b8; border-radius:4px; padding:6px 8px; min-height:44px; font-size:9.5px; background:#f8fafc; }',
-    '  .ps-notes-title { font-weight:800; font-size:9.5px; text-transform:uppercase; color:#334155; margin-bottom:3px; }',
-    '  .ps-footer { margin-top:10px; display:flex; justify-content:space-between; font-size:9.5px; color:#334155; }',
-    '  .ps-sign { width:210px; border-top:1px dashed #64748b; padding-top:3px; text-align:center; margin-top:16px; }',
-    '  @media print { .no-print { display:none !important; } body { padding:0; } }',
-    '</style>',
-    '</head>',
-    '<body>',
-    '  <div class="no-print" style="margin-bottom:10px;padding:8px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">',
-    '    <span style="font-size:13px;font-weight:600;">Arkusz gotowy do druku A4 (Poziomo) lub zapisu jako PDF.</span>',
-    '    <button onclick="window.print()" style="padding:7px 14px;background:#4f46e5;color:#fff;border:none;border-radius:7px;font-weight:700;cursor:pointer;">Drukuj / Zapisz PDF</button>',
-    '  </div>',
-    sheetHTML,
-    '  <scr' + 'ipt>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };</scr' + 'ipt>',
-    '</body>',
-    '</html>'
-  ].join('\n');
+  const sheetHtml = buildPrintableSheetHTML(scope);
+  return `<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Wydruk Grafiku Emtor A4</title>
+<style>
+  @page { size: A4 landscape; margin: 7mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 10px;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .ps-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+  .ps-title { font-size: 16px; font-weight: 800; }
+  .ps-sub { font-size: 11px; color: #475569; }
+  .ps-table { width: 100%; border-collapse: collapse; font-size: 8.5px; table-layout: fixed; }
+  .ps-table th, .ps-table td { border: 1px solid #94a3b8; padding: 3px 1px; text-align: center; overflow: hidden; word-wrap: break-word; }
+  .ps-table th { background: #e2e8f0; font-weight: 700; }
+  .ps-table td.ps-emp { text-align: left; padding: 4px 5px; font-weight: 700; width: 115px; }
+  .ps-table tr.ps-sup td.ps-emp { background: #fef08a !important; border-left: 3px solid #eab308; }
+  .ps-notes-box { margin-top: 8px; border: 1px solid #94a3b8; border-radius: 4px; padding: 6px 8px; min-height: 44px; font-size: 9.5px; background: #f8fafc; }
+  .ps-notes-title { font-weight: 800; font-size: 9.5px; text-transform: uppercase; color: #334155; margin-bottom: 3px; }
+  .ps-footer { margin-top: 10px; display: flex; justify-content: space-between; font-size: 9.5px; color: #334155; }
+  .ps-sign { width: 210px; border-top: 1px dashed #64748b; padding-top: 3px; text-align: center; margin-top: 16px; }
+  .print-banner { background: #eef2ff; border: 1px solid #c7d2fe; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  @media print { .print-banner { display: none !important; } body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="print-banner">
+    <span>Gotowy arkusz A4 (Poziomo). Jeśli okno drukowania nie otworzyło się automatycznie, kliknij przycisk obok:</span>
+    <button onclick="window.print()" style="padding:6px 12px;background:#4f46e5;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Drukuj / Zapisz PDF</button>
+  </div>
+  ${sheetHtml}
+  <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`;
 }
 
 function openPrintNewTab() {
   const docHtml = buildStandalonePrintDocument(ui.printScope);
-  const win = window.open('', '_blank');
-  if (win) {
-    win.document.open();
-    win.document.write(docHtml);
-    win.document.close();
-  } else {
-    downloadPrintableHTML();
+  const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) {
+    alert('Przeglądarka zablokowała wyskakujące okno. Użyj przycisku „Wyślij do drukarki (Ctrl+P)” lub „Pobierz plik wydruku (.html)”.');
   }
 }
 
 function downloadPrintableHTML() {
   const docHtml = buildStandalonePrintDocument(ui.printScope);
-  triggerDownloadFallback(docHtml, 'text/html;charset=utf-8', `wydruk-grafik-emtor-${ui.printScope}-${getMonthKey(ui.currentDate)}.html`);
+  const mKey = getMonthKey(ui.currentDate);
+  triggerDownloadFallback(docHtml, 'text/html;charset=utf-8', `Grafik_Emtor_Wydruk_A4_${mKey}.html`);
 }
 
-/* --- MODAL HELPERS --- */
+/* --- MODALS & HELPERS --- */
 function openModal(id) {
-  if (id === 'backup-modal') {
-    generateBackupText();
-    updateBackupStatusUI();
-  }
+  hideCustomTooltip();
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) {
@@ -4789,111 +5637,125 @@ function closeModalOnBackdrop(e, id) {
   if (e.target.id === id) closeModal(id);
 }
 function escapeHtml(str) {
-  return String(str || '')
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
 
-/* --- INIT --- */
-document.addEventListener('DOMContentLoaded', function() {
-  loadState();
-  updateClockAndOnDuty();
-  setInterval(updateClockAndOnDuty, 1000);
-  renderAll();
-});
-
+/* --- PWA ICON GENERATOR, INSTALL PROMPT & SERVICE WORKER --- */
 let deferredInstallPrompt = null;
 let generatedIconDataUrl = '';
 
-function generateEmtorIconDataUrl() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext('2d');
+function createForkliftIconDataUrl(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
 
-  ctx.fillStyle = '#0f172a';
+  const s = size / 512;
+  ctx.save();
+  ctx.scale(s, s);
+
+  // Yellow rounded square background
+  const r = 104;
   ctx.beginPath();
-  ctx.roundRect(0, 0, 512, 512, 96);
-  ctx.fill();
-
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath();
-  ctx.roundRect(36, 36, 440, 440, 72);
-  ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(356, 118, 28, 255);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(384, 336, 86, 34);
-
-  ctx.fillStyle = '#dc2626';
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 16;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(112, 340);
-  ctx.lineTo(112, 186);
-  ctx.lineTo(298, 186);
-  ctx.lineTo(356, 268);
-  ctx.lineTo(356, 340);
+  ctx.moveTo(r, 12);
+  ctx.lineTo(500 - r, 12);
+  ctx.quadraticCurveTo(500, 12, 500, 12 + r);
+  ctx.lineTo(500, 500 - r);
+  ctx.quadraticCurveTo(500, 500, 500 - r, 500);
+  ctx.lineTo(12 + r, 500);
+  ctx.quadraticCurveTo(12, 500, 12, 500 - r);
+  ctx.lineTo(12, 12 + r);
+  ctx.quadraticCurveTo(12, 12, 12 + r, 12);
   ctx.closePath();
+  ctx.fillStyle = '#facc15';
   ctx.fill();
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#0f172a';
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.moveTo(156, 186);
-  ctx.lineTo(156, 122);
-  ctx.lineTo(286, 122);
-  ctx.lineTo(286, 186);
-  ctx.stroke();
-
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath();
-  ctx.roundRect(194, 214, 88, 56, 12);
-  ctx.fill();
-
-  function drawWheel(x, y) {
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(x, y, 52, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  drawWheel(162, 368);
-  drawWheel(316, 368);
-
+  // Mast
   ctx.fillStyle = '#0f172a';
-  ctx.font = '900 58px Inter, Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('EMTOR', 256, 456);
+  ctx.fillRect(365, 95, 28, 260);
 
-  return c.toDataURL('image/png');
+  // Forks (red)
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(393, 315, 76, 26);
+
+  // Forklift body (red)
+  ctx.beginPath();
+  ctx.moveTo(110, 320);
+  ctx.lineTo(110, 175);
+  ctx.lineTo(295, 175);
+  ctx.lineTo(355, 250);
+  ctx.lineTo(355, 320);
+  ctx.closePath();
+  ctx.fillStyle = '#dc2626';
+  ctx.fill();
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke();
+
+  // Overhead guard
+  ctx.beginPath();
+  ctx.moveTo(148, 175);
+  ctx.lineTo(148, 118);
+  ctx.lineTo(282, 118);
+  ctx.lineTo(282, 175);
+  ctx.lineWidth = 16;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke();
+
+  // Window cutout
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(178, 198, 76, 52);
+
+  // Wheels
+  [158, 322].forEach(cx => {
+    ctx.beginPath();
+    ctx.arc(cx, 338, 46, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, 338, 19, 0, Math.PI * 2);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+  });
+
+  // Brand caption bar
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('EMTOR', 256, 452);
+
+  ctx.restore();
+  return canvas.toDataURL('image/png');
 }
 
-function setupPwaIconsAndManifest() {
+function initAppIconsAndPWA() {
   try {
-    generatedIconDataUrl = generateEmtorIconDataUrl();
-    const prev = document.getElementById('install-icon-preview');
-    if (prev) prev.src = './icon-512.png';
-
-    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js', { scope: './' })
-        .then(function(reg) {
-          if (reg && reg.update) reg.update();
-        })
-        .catch(function(err) {
-          console.warn('Service Worker registration failed:', err);
-        });
+    generatedIconDataUrl = createForkliftIconDataUrl(512);
+    if (generatedIconDataUrl) {
+      const fav = document.getElementById('dynamic-favicon');
+      const apple = document.getElementById('dynamic-apple-icon');
+      const preview = document.getElementById('install-icon-preview');
+      if (fav) fav.href = generatedIconDataUrl;
+      if (apple) apple.href = generatedIconDataUrl;
+      if (preview) preview.src = generatedIconDataUrl;
     }
   } catch (e) {}
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
-window.addEventListener('beforeinstallprompt', function(e) {
+window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   const box = document.getElementById('pwa-native-install-box');
@@ -4901,31 +5763,39 @@ window.addEventListener('beforeinstallprompt', function(e) {
 });
 
 function openInstallModal() {
-  if (!generatedIconDataUrl) setupPwaIconsAndManifest();
+  const box = document.getElementById('pwa-native-install-box');
+  if (box) box.style.display = deferredInstallPrompt ? 'block' : 'none';
   openModal('install-modal');
 }
 
-function triggerNativeInstall() {
+async function triggerNativeInstall() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
-  deferredInstallPrompt.userChoice.finally(function() {
-    deferredInstallPrompt = null;
-    const box = document.getElementById('pwa-native-install-box');
-    if (box) box.style.display = 'none';
-  });
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const box = document.getElementById('pwa-native-install-box');
+  if (box) box.style.display = 'none';
 }
 
 function downloadAppIconPNG() {
-  if (!generatedIconDataUrl) generatedIconDataUrl = generateEmtorIconDataUrl();
+  const dataUrl = generatedIconDataUrl || createForkliftIconDataUrl(512);
+  if (!dataUrl) return;
   const a = document.createElement('a');
-  a.href = generatedIconDataUrl;
-  a.download = 'emtor-wozki-ikona-512.png';
+  a.href = dataUrl;
+  a.download = 'icon-512.png';
   document.body.appendChild(a);
   a.click();
-  setTimeout(function() { document.body.removeChild(a); }, 200);
+  document.body.removeChild(a);
+  showToast('Pobrano plik ikony PNG (512x512).');
 }
 
-document.addEventListener('DOMContentLoaded', setupPwaIconsAndManifest);
+/* --- INIT --- */
+loadState();
+initAppIconsAndPWA();
+updateClockAndOnDuty();
+setInterval(updateClockAndOnDuty, 1000);
+renderAll();
+setTimeout(checkMonthlyBackupNudge, 1400);
 </script>
 </body>
 </html>
