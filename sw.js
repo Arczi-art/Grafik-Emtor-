@@ -1,11 +1,11 @@
-const CACHE_NAME = 'grafik-emtor-pwa-v9-1';
+const CACHE_NAME = 'grafik-emtor-pwa-v9-2';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
