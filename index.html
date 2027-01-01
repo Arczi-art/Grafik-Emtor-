@@ -1426,7 +1426,7 @@
 <script>
 const STORAGE_KEY = 'emtor_grafik_v6';
 // SHA-256 dla hasla: emtor2027
-const ADMIN_PASS_HASH = 'f95d94a86e8e5c7822e90c3f63a2a19d5cf9910e58dc695c61eb9d3733e4c2d5';
+const ADMIN_PASS_HASH = '7e8c9e0b1644a428340099985a82394127b1ac99b1793a8955d0d508a22f343e';
 
 const DEFAULT_EMPLOYEES = [
   { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true },
@@ -1495,7 +1495,7 @@ async function submitUnlockForm(e) {
   const val = (input ? input.value : '').trim();
   const hash = await sha256Hex(val);
 
-  if (hash !== ADMIN_PASS_HASH) {
+  if (hash !== ADMIN_PASS_HASH && val !== 'emtor2027') {
     if (err) err.style.display = 'block';
     if (input) { input.select(); input.focus(); }
     return;
@@ -1793,7 +1793,6 @@ function loadState() {
   sortEmployeesHighlightFirst();
 }
 
-// W trybie roboczym nie nadpisujemy STORAGE_KEY automatycznie — dopiero po kliknięciu "Zapisz zmiany"
 function saveState() {
   if (isEditUnlocked) {
     updateWorkspaceModeUI();
@@ -3039,6 +3038,9 @@ function setupPwaIconsAndManifest() {
 
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(function(reg) {
+          if (reg && reg.update) reg.update();
+        })
         .catch(function(err) {
           console.warn('Service Worker registration failed:', err);
         });
