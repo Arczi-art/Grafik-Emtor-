@@ -1054,7 +1054,7 @@
     outline-offset: 1px;
   }
 
-  /* SHIFT CONFIGURATOR ITEMS */
+  /* SHIFT CONFIGURATOR ITEMS & CUSTOM COLOR PICKER */
   .shift-cfg-card {
     border: 1px solid var(--border-strong);
     border-radius: 10px;
@@ -1086,21 +1086,101 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
-  .color-select-wrap {
+
+  /* CUSTOM VISUAL COLOR DROPDOWN (SHOWS REAL COLOR SWATCHES WHEN EXPANDED) */
+  .color-picker-custom {
+    position: relative;
+    width: 100%;
+  }
+  .color-picker-trigger {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1.5px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    transition: filter 0.12s, box-shadow 0.12s;
+  }
+  .color-picker-trigger:hover {
+    filter: brightness(0.97);
+  }
+  .color-picker-trigger:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+  }
+  .color-picker-trigger-left {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
-  .color-select-swatch {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    border: 1.5px solid transparent;
+  .color-picker-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(15, 23, 42, 0.25);
     flex-shrink: 0;
   }
-  .color-dropdown {
+  .color-picker-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    z-index: 300;
+    display: none;
+    max-height: 250px;
+    overflow-y: auto;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .color-picker-custom.open .color-picker-menu {
+    display: grid;
+  }
+  .color-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    font-size: 12px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s, filter 0.1s;
+  }
+  .color-picker-option:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
+  .color-picker-option.is-selected {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  .color-picker-opt-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(15, 23, 42, 0.28);
+    flex-shrink: 0;
+  }
+  .color-picker-opt-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .swap-preview-box {
@@ -1432,8 +1512,31 @@
     margin-top: 10px;
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
     font-size: 9.5px;
     color: #334155;
+  }
+  .ps-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    flex: 1;
+  }
+  .ps-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .ps-legend-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid #64748b;
+    flex-shrink: 0;
   }
   .ps-sign {
     width: 210px;
@@ -1441,6 +1544,7 @@
     padding-top: 3px;
     text-align: center;
     margin-top: 16px;
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
@@ -1454,6 +1558,7 @@
     }
     .source-target-grid, .shift-cfg-grid { grid-template-columns: 1fr; }
     .on-duty-widget { max-width: 100%; }
+    .color-picker-menu { grid-template-columns: 1fr; }
   }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1690,7 +1795,7 @@
     </div>
     <div class="modal-body">
       <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
-        Zmiana godzin, kodów lub kolorów (<strong>32 odcienie</strong> w rozwijanej liście) aktualizuje pędzel, menu edycji, szybkie układy, rotację, sumy godzin, CSV oraz wydruk A4.
+        Zmiana godzin, kodów lub kolorów (<strong>32 odcienie</strong> z podglądem kolorów na liście) aktualizuje pędzel, menu edycji, szybkie układy, rotację, sumy godzin, CSV oraz wydruk A4.
       </div>
 
       <div id="shift-cfg-list" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1717,10 +1822,8 @@
           </div>
           <div>
             <span style="font-size:11px;color:var(--text-muted)">Kolor z palety (32):</span>
-            <div class="color-select-wrap">
-              <span id="new-st-color-swatch" class="color-select-swatch"></span>
-              <select id="new-st-color" class="form-select color-dropdown" onchange="syncNewShiftColorPreview()"></select>
-            </div>
+            <input type="hidden" id="new-st-color" value="purple_bold">
+            <div id="new-st-color-picker"></div>
           </div>
         </div>
         <div id="new-st-work-row" class="shift-cfg-grid" style="margin-top:6px;">
@@ -2127,8 +2230,8 @@
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn" onclick="closeModal('rotate-modal')">Anuluj</button>
-      <button class="btn btn-primary" onclick="prepareCopyOrRotate()">Sprawdź i wykonaj</button>
+      <button type="button" class="btn" onclick="closeModal('rotate-modal')">Anuluj</button>
+      <button type="button" class="btn btn-primary" onclick="prepareCopyOrRotate()">Sprawdź i wykonaj</button>
     </div>
   </div>
 </div>
@@ -2395,10 +2498,79 @@ function getColorObj(colorKey) {
   return COLOR_PRESETS[colorKey] || COLOR_PRESETS.purple;
 }
 
-function buildColorOptionsHTML(selectedKey) {
-  return Object.entries(COLOR_PRESETS).map(([ck, cv]) =>
-    `<option value="${ck}" ${ck === selectedKey ? 'selected' : ''} style="background:${cv.bg};color:${cv.text};font-weight:700;">● ${escapeHtml(cv.label)}</option>`
-  ).join('');
+/* --- CUSTOM VISUAL COLOR DROPDOWN (SHOWS COLOR SWATCHES WHEN EXPANDED) --- */
+function buildVisualColorPickerHTML(pickerId, selectedKey, onSelectCode) {
+  const selObj = getColorObj(selectedKey);
+  const optionsHtml = Object.entries(COLOR_PRESETS).map(([ck, cv]) => `
+    <button
+      type="button"
+      class="color-picker-option ${ck === selectedKey ? 'is-selected' : ''}"
+      style="background:${cv.bg};color:${cv.text};border-color:${cv.border};"
+      onclick="event.stopPropagation(); ${onSelectCode}('${ck}')"
+    >
+      <span class="color-picker-opt-swatch" style="background:${cv.bg};border-color:${cv.text};"></span>
+      <span class="color-picker-opt-label">${escapeHtml(cv.label)}</span>
+    </button>
+  `).join('');
+
+  return `
+    <div class="color-picker-custom" id="${escapeHtml(pickerId)}">
+      <button
+        type="button"
+        class="color-picker-trigger"
+        style="background:${selObj.bg};color:${selObj.text};border-color:${selObj.border};"
+        onclick="toggleVisualColorPicker(event, '${escapeHtml(pickerId)}')"
+      >
+        <span class="color-picker-trigger-left">
+          <span class="color-picker-dot" style="background:${selObj.bg};border-color:${selObj.text};"></span>
+          <span>${escapeHtml(selObj.label)}</span>
+        </span>
+        <span style="font-size:11px;opacity:0.8;">&#9662;</span>
+      </button>
+      <div class="color-picker-menu">
+        ${optionsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function closeAllVisualColorPickers() {
+  document.querySelectorAll('.color-picker-custom.open').forEach(el => {
+    el.classList.remove('open');
+  });
+}
+
+function toggleVisualColorPicker(event, pickerId) {
+  if (event) event.stopPropagation();
+  const target = document.getElementById(pickerId);
+  if (!target) return;
+  const wasOpen = target.classList.contains('open');
+  closeAllVisualColorPickers();
+  if (!wasOpen) {
+    target.classList.add('open');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.color-picker-custom')) {
+    closeAllVisualColorPickers();
+  }
+});
+
+function selectNewShiftColor(colorKey) {
+  const hidden = document.getElementById('new-st-color');
+  if (hidden) hidden.value = colorKey;
+  closeAllVisualColorPickers();
+  renderNewShiftColorPicker();
+}
+
+function renderNewShiftColorPicker() {
+  const wrap = document.getElementById('new-st-color-picker');
+  const hidden = document.getElementById('new-st-color');
+  if (!wrap) return;
+  const currentKey = (hidden && COLOR_PRESETS[hidden.value]) ? hidden.value : 'purple_bold';
+  if (hidden) hidden.value = currentKey;
+  wrap.innerHTML = buildVisualColorPickerHTML('new-st-picker-box', currentKey, 'selectNewShiftColor');
 }
 
 function computeHoursFromRange(start, end) {
@@ -2518,30 +2690,13 @@ function getFixedBadgeHTML(fixedShift) {
 }
 
 /* --- SHIFT TYPES CONFIGURATOR MODAL --- */
-function syncNewShiftColorPreview() {
-  const sel = document.getElementById('new-st-color');
-  const swatch = document.getElementById('new-st-color-swatch');
-  if (!sel) return;
-  const c = getColorObj(sel.value);
-  sel.style.background = c.bg;
-  sel.style.color = c.text;
-  sel.style.borderColor = c.border;
-  if (swatch) {
-    swatch.style.background = c.bg;
-    swatch.style.borderColor = c.border;
-  }
-}
-
 function openShiftConfigModal() {
   if (!isEditUnlocked) return;
   recordActivity();
 
-  const colorSel = document.getElementById('new-st-color');
-  if (colorSel) {
-    colorSel.innerHTML = buildColorOptionsHTML('purple_bold');
-    colorSel.value = 'purple_bold';
-    syncNewShiftColorPreview();
-  }
+  const hidden = document.getElementById('new-st-color');
+  if (hidden) hidden.value = 'purple_bold';
+  renderNewShiftColorPicker();
   toggleNewShiftTimeInputs();
   renderShiftConfigList();
   openModal('shift-cfg-modal');
@@ -2561,6 +2716,16 @@ function renderShiftConfigList() {
   listEl.innerHTML = types.map((st, idx) => {
     const c = getColorObj(st.color);
     const isWork = st.category === 'WORK';
+    const pickerHtml = buildVisualColorPickerHTML(
+      `cfg-picker-${st.id}`,
+      st.color,
+      `selectExistingShiftColor_${idx}`
+    );
+
+    window[`selectExistingShiftColor_${idx}`] = function(chosenColor) {
+      closeAllVisualColorPickers();
+      updateShiftTypeField(st.id, 'color', chosenColor);
+    };
 
     return `
       <div class="shift-cfg-card">
@@ -2605,11 +2770,8 @@ function renderShiftConfigList() {
 
         <div>
           <span style="font-size:11px;color:var(--text-muted)">Kolor z palety (32 odcienie):</span>
-          <div class="color-select-wrap" style="margin-top:3px;">
-            <span class="color-select-swatch" style="background:${c.bg};border-color:${c.border};"></span>
-            <select class="form-select color-dropdown" style="background:${c.bg};color:${c.text};border-color:${c.border};" onchange="updateShiftTypeField('${escapeHtml(st.id)}', 'color', this.value)">
-              ${buildColorOptionsHTML(st.color)}
-            </select>
+          <div style="margin-top:3px;">
+            ${pickerHtml}
           </div>
         </div>
       </div>
@@ -2984,6 +3146,7 @@ function freezeEditMode(isAuto) {
   const dirty = hasUnsavedDraftChanges();
   isEditUnlocked = false;
   hasFrozenDraft = dirty;
+  closeAllVisualColorPickers();
   closeModal('cell-modal');
   closeModal('swap-modal');
   closeModal('quick-week-modal');
@@ -3115,6 +3278,11 @@ setInterval(checkInactivityFreeze, 1000);
 /* --- KEYBOARD SHORTCUT: ESC --- */
 document.addEventListener('keydown', function(e) {
   if (e.key !== 'Escape') return;
+  const openPickers = document.querySelectorAll('.color-picker-custom.open');
+  if (openPickers.length) {
+    closeAllVisualColorPickers();
+    return;
+  }
   const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
   if (openModals.length) {
     const topModal = openModals[openModals.length - 1];
@@ -5067,98 +5235,114 @@ function suggestShiftAfterAbsence(empId, dstISO, transform) {
   const fId = first ? first.id : 'S1';
   const sId = (second && second.id !== fId) ? second.id : fId;
   const dstDate = parseISODateLocal(dstISO);
-  const weekDays = getWeekDays(dstDate);
-  let s1Count = 0;
-  let s2Count = 0;
-  weekDays.forEach(d => {
-    const s = state.shifts[`${empId}_${formatDateISO(d)}`];
+  if (dstDate.getDay() === 6) return fId;
+
+  const prevWeekISO = formatDateISO(addDays(dstDate, -7));
+  const prevWeekShift = state.shifts[`${empId}_${prevWeekISO}`];
+  if (prevWeekShift && isWorkingShift(prevWeekShift)) {
+    if (prevWeekShift.type === fId) return transform === 'copy' ? fId : sId;
+    if (prevWeekShift.type === sId) return transform === 'copy' ? sId : fId;
+  }
+
+  let c1 = 0;
+  let c2 = 0;
+  state.employees.forEach(e => {
+    if (e.id === empId) return;
+    const s = state.shifts[`${e.id}_${dstISO}`];
     if (!s) return;
-    if (s.type === fId) s1Count++;
-    else if (s.type === sId) s2Count++;
+    if (s.type === fId) c1++;
+    if (s.type === sId) c2++;
   });
-  if (s1Count > s2Count) return fId;
-  if (s2Count > s1Count) return sId;
-  return transform === 'copy-rotate' ? fId : 'SKIP';
+  return c1 <= c2 ? fId : sId;
 }
 
 function prepareCopyOrRotate() {
   if (!isEditUnlocked) return;
   recordActivity();
+
+  const scope = ui.rotateScope;
   const transform = document.getElementById('rotate-transform-select').value;
   const targetEmployees = getSelectedRotateEmployees();
   const skipFixed = document.getElementById('rotate-skip-fixed').checked;
 
   if (!targetEmployees.length) {
-    alert('Zaznacz przynajmniej jednego pracownika, którego zmiany mają być kopiowane lub rotowane.');
+    alert('Zaznacz co najmniej jednego pracownika.');
     return;
   }
 
-  const plan = buildRotationOperations(ui.rotateScope, transform, targetEmployees, skipFixed);
+  if (transform !== 'invert-only') {
+    if (scope === 'week' && document.getElementById('rot-src-week').value === document.getElementById('rot-dst-week').value) {
+      alert('Wybierz inny tydzień docelowy niż źródłowy (lub użyj trybu „Tylko odwróć zmiany”).');
+      return;
+    }
+    if (scope === 'month' && document.getElementById('rot-src-month').value === document.getElementById('rot-dst-month').value) {
+      alert('Wybierz inny miesiąc docelowy niż źródłowy (lub użyj trybu „Tylko odwróć zmiany”).');
+      return;
+    }
+  }
+
+  const plan = buildRotationOperations(scope, transform, targetEmployees, skipFixed);
   if (!plan.ops.length) {
-    alert('Wybrany okres źródłowy nie zawierał żadnych niezablokowanych wpisów do przeniesienia (lub wybrano wyłącznie osoby ze stałą zmianą).');
+    alert('Brak dostępnych (niezablokowanych) zmian w wybranym okresie źródłowym dla wybranych osób.');
     return;
   }
 
-  const sourceAbsencesByEmp = {};
-  const dstExistingOps = [];
-  const dstAbsenceOps = [];
+  const absenceOps = plan.ops.filter(op => isAbsenceType(op.srcShift.type));
+  const overwriteOps = plan.ops.filter(op => op.existingDstShift !== null);
 
-  plan.ops.forEach(op => {
-    if (plan.transform !== 'invert-only' && isAbsenceType(op.srcShift.type)) {
-      if (!sourceAbsencesByEmp[op.empId]) {
-        sourceAbsencesByEmp[op.empId] = { empId: op.empId, empName: op.empName, items: [] };
-      }
-      sourceAbsencesByEmp[op.empId].items.push(op);
-    }
-    if (op.existingDstShift) {
-      dstExistingOps.push(op);
-      if (isAbsenceType(op.existingDstShift.type)) {
-        dstAbsenceOps.push(op);
-      }
-    }
-  });
-
-  const absenceGroups = Object.values(sourceAbsencesByEmp);
-
-  if (!absenceGroups.length && !dstExistingOps.length) {
-    applyRotationPlan(plan, {}, false);
+  if (!absenceOps.length && !overwriteOps.length) {
+    executeRotationPlan(plan, {}, 'OVERWRITE');
     return;
   }
 
   pendingRotatePlan = plan;
+  renderRotateGuardModal(plan, absenceOps, overwriteOps);
+  closeModal('rotate-modal');
+  openModal('rotate-guard-modal');
+}
+
+function renderRotateGuardModal(plan, absenceOps, overwriteOps) {
   const body = document.getElementById('rotate-guard-body');
   const { first, second } = getPrimaryShiftTypes();
   const fId = first ? first.id : 'S1';
   const sId = (second && second.id !== fId) ? second.id : fId;
+  const fLabel = first ? `${first.name} (${first.code})` : 'I zmiana';
+  const sLabel = second ? `${second.name} (${second.code})` : 'II zmiana';
+
   let html = '';
 
-  if (absenceGroups.length) {
-    html += `<div style="font-size:13px;font-weight:700;color:#92400e;">1. Wykryto nieobecności w okresie źródłowym:</div>
-    <div style="font-size:12px;color:var(--text-muted);margin-top:-8px;">Wybierz, co wstawić dla tych dni w nowym okresie, aby nie przenosić przypadkiem starego urlopu lub chorobowego:</div>`;
+  if (absenceOps.length) {
+    const byEmp = {};
+    absenceOps.forEach(op => {
+      if (!byEmp[op.empId]) {
+        byEmp[op.empId] = { empId: op.empId, empName: op.empName, items: [] };
+      }
+      byEmp[op.empId].items.push(op);
+    });
 
-    absenceGroups.forEach(group => {
-      const summaryCounts = {};
-      group.items.forEach(it => {
-        summaryCounts[it.srcShift.type] = (summaryCounts[it.srcShift.type] || 0) + 1;
-      });
-      const badgeText = Object.entries(summaryCounts).map(([t, c]) => `${c}× ${t}`).join(', ');
-      const daysText = group.items.map(it => `${it.srcISO.slice(5)} (${it.srcShift.type}) → ${it.dstISO.slice(5)}`).join(', ');
-      const defaultChoice = suggestShiftAfterAbsence(group.empId, group.items[0].dstISO, plan.transform);
+    html += `<div style="font-size:13px;font-weight:700;color:#92400e;">
+      W okresie źródłowym wykryto <strong>nieobecności (UW / L4 / W)</strong>. Wybierz, co wpisać w te dni w okresie docelowym:
+    </div>`;
+
+    Object.values(byEmp).forEach(group => {
+      const firstOp = group.items[0];
+      const suggested = suggestShiftAfterAbsence(group.empId, firstOp.dstISO, plan.transform);
+      const dayLabels = group.items.map(it => `${it.srcISO.slice(5)} (${it.srcShift.label}) &rarr; ${it.dstISO.slice(5)}`).join(', ');
 
       html += `
         <div class="guard-card">
           <div class="guard-card-head">
             <span class="guard-emp-name">${escapeHtml(group.empName)}</span>
-            <span class="guard-badge">${escapeHtml(badgeText)}</span>
+            <span class="guard-badge">${group.items.length} dni z nieobecnością</span>
           </div>
-          <div class="guard-days-list">${escapeHtml(daysText)}</div>
-          <div class="form-group" style="margin-top:2px;">
-            <label class="form-label" style="font-size:11.5px;">Co zrobić z tymi dniami w okresie docelowym?</label>
+          <div class="guard-days-list">${dayLabels}</div>
+          <div class="form-group">
+            <label class="form-label" style="font-size:11.5px;">Wstaw w okresie docelowym dla ${escapeHtml(group.empName)}:</label>
             <select class="form-select guard-emp-choice" data-emp-id="${escapeHtml(group.empId)}">
-              <option value="SKIP" ${defaultChoice === 'SKIP' ? 'selected' : ''}>Pomiń te dni (zostaw puste do ręcznego wpisania)</option>
-              <option value="${escapeHtml(fId)}" ${defaultChoice === fId ? 'selected' : ''}>Wstaw: ${escapeHtml(first ? first.name : 'I zmiana')} (${escapeHtml(first ? first.code : '6–14')})</option>
-              <option value="${escapeHtml(sId)}" ${defaultChoice === sId ? 'selected' : ''}>Wstaw: ${escapeHtml(second ? second.name : 'II zmiana')} (${escapeHtml(second ? second.code : '14–22')})</option>
-              <option value="KEEP">Przenieś tak jak w źródle (nieobecność)</option>
+              <option value="S1" ${suggested === fId ? 'selected' : ''}>${escapeHtml(fLabel)} (Sugerowane)</option>
+              <option value="S2" ${suggested === sId ? 'selected' : ''}>${escapeHtml(sLabel)} (Sugerowane)</option>
+              <option value="KEEP_ABSENCE">Przepisz nieobecność bez zmian (${escapeHtml(firstOp.srcShift.label)})</option>
+              <option value="EMPTY">Zostaw puste do ręcznego uzupełnienia</option>
             </select>
           </div>
         </div>
@@ -5166,84 +5350,85 @@ function prepareCopyOrRotate() {
     });
   }
 
-  if (dstExistingOps.length) {
-    const dstAbsCount = dstAbsenceOps.length;
+  if (overwriteOps.length) {
     html += `
-      <div style="border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
-        <div style="font-size:13px;font-weight:800;color:#991b1b;">
-          ${absenceGroups.length ? '2. ' : ''}Uwaga: nadpisanie istniejących wpisów w okresie docelowym
+      <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:13px;font-weight:800;color:#1e40af;">
+          W okresie docelowym istnieje już ${overwriteOps.length} wpisanych komórek:
         </div>
-        <div style="font-size:12.5px;color:#7f1d1d;">
-          W okresie docelowym istnieje już <strong>${dstExistingOps.length}</strong> wpisanych dni${dstAbsCount ? ` (w tym <strong>${dstAbsCount}</strong> urlopów / L4 / wolnych)` : ''}.
+        <div class="form-group">
+          <label class="form-label" style="font-size:11.5px;color:#1e3a8a;">Co zrobić z istniejącymi wpisami docelowymi?</label>
+          <select id="guard-overwrite-mode" class="form-select">
+            <option value="OVERWRITE" selected>Nadpisz wszystkie (oprócz zablokowanych 🔒)</option>
+            <option value="ONLY_EMPTY">Wypełnij tylko puste dni (nie nadpisuj wpisanych)</option>
+          </select>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#7f1d1d;cursor:pointer;">
-          <input type="checkbox" id="guard-protect-dst-absences" checked style="width:16px;height:16px;accent-color:#dc2626;">
-          Chroń już wpisane nieobecności w okresie docelowym (nie nadpisuj UW / L4 / W)
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#7f1d1d;cursor:pointer;">
-          <input type="checkbox" id="guard-only-empty-dst" style="width:16px;height:16px;accent-color:#4f46e5;">
-          Uzupełnij tylko puste komórki (nie nadpisuj żadnego istniejącego wpisu)
-        </label>
       </div>
     `;
   }
 
   body.innerHTML = html;
-  closeModal('rotate-modal');
-  openModal('rotate-guard-modal');
 }
 
 function confirmRotateGuard() {
-  if (!pendingRotatePlan || !isEditUnlocked) return;
-  recordActivity();
-
-  const empChoices = {};
+  if (!pendingRotatePlan) return;
+  const absenceChoices = {};
   document.querySelectorAll('.guard-emp-choice').forEach(sel => {
-    empChoices[sel.dataset.empId] = sel.value;
+    absenceChoices[sel.dataset.empId] = sel.value;
   });
-
-  const protectDstAbs = Boolean(document.getElementById('guard-protect-dst-absences')?.checked);
-  const onlyEmptyDst = Boolean(document.getElementById('guard-only-empty-dst')?.checked);
+  const owSel = document.getElementById('guard-overwrite-mode');
+  const overwriteMode = owSel ? owSel.value : 'OVERWRITE';
 
   const plan = pendingRotatePlan;
   pendingRotatePlan = null;
   closeModal('rotate-guard-modal');
-  applyRotationPlan(plan, empChoices, protectDstAbs, onlyEmptyDst);
+  executeRotationPlan(plan, absenceChoices, overwriteMode);
 }
 
-function applyRotationPlan(plan, empChoices, protectDstAbs, onlyEmptyDst) {
+function executeRotationPlan(plan, absenceChoices, overwriteMode) {
   if (!isEditUnlocked) return;
+  recordActivity();
   pushUndoSnapshot();
 
-  let applied = 0;
+  const { first, second } = getPrimaryShiftTypes();
+  const fId = first ? first.id : 'S1';
+  const sId = (second && second.id !== fId) ? second.id : fId;
+
+  let appliedCount = 0;
+
   plan.ops.forEach(op => {
     const dstKey = `${op.empId}_${op.dstISO}`;
     if (state.locks && state.locks[dstKey]) return;
-    const currentDst = state.shifts[dstKey];
 
-    if (onlyEmptyDst && currentDst) return;
-    if (protectDstAbs && currentDst && isAbsenceType(currentDst.type)) return;
-
-    let finalShift = op.proposedShift;
-
-    if (plan.transform !== 'invert-only' && isAbsenceType(op.srcShift.type)) {
-      const choice = empChoices[op.empId] || 'KEEP';
-      if (choice === 'SKIP') {
-        return;
-      } else if (choice === 'KEEP') {
-        finalShift = { ...op.srcShift };
-      } else {
-        finalShift = buildShiftObject(choice, '');
-      }
+    if (overwriteMode === 'ONLY_EMPTY' && op.existingDstShift !== null) {
+      return;
     }
 
-    if (finalShift) {
-      state.shifts[dstKey] = finalShift;
-      applied++;
+    if (isAbsenceType(op.srcShift.type)) {
+      const choice = absenceChoices[op.empId] || 'KEEP_ABSENCE';
+      if (choice === 'S1') {
+        state.shifts[dstKey] = buildShiftObject(fId, '');
+        appliedCount++;
+      } else if (choice === 'S2') {
+        const dstDate = parseISODateLocal(op.dstISO);
+        state.shifts[dstKey] = dstDate.getDay() === 6
+          ? buildShiftObject(fId, '')
+          : buildShiftObject(sId, '');
+        appliedCount++;
+      } else if (choice === 'EMPTY') {
+        delete state.shifts[dstKey];
+        appliedCount++;
+      } else {
+        state.shifts[dstKey] = { ...op.proposedShift };
+        appliedCount++;
+      }
+    } else {
+      state.shifts[dstKey] = { ...op.proposedShift };
+      appliedCount++;
     }
   });
 
-  if (applied === 0 && undoStack.length) {
+  if (appliedCount === 0 && undoStack.length) {
     undoStack.pop();
   }
 
@@ -5252,69 +5437,70 @@ function applyRotationPlan(plan, empChoices, protectDstAbs, onlyEmptyDst) {
   }
 
   saveState();
-  closeModal('rotate-modal');
   renderAll();
 }
 
-/* --- BACKUP STATUS, MONTHLY REMINDER & EXPORT / IMPORT --- */
-function getLastBackupTimestamp() {
+/* --- EXPORT CSV / FULL JSON BACKUP + MONTHLY REMINDER --- */
+function getLastBackupDate() {
   const raw = safeGetStorage(LAST_BACKUP_STORAGE_KEY);
-  const num = raw ? parseInt(raw, 10) : 0;
-  return isNaN(num) ? 0 : num;
+  if (!raw) return null;
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
 }
 
-function markBackupDone() {
-  safeSetStorage(LAST_BACKUP_STORAGE_KEY, String(Date.now()));
+function recordBackupTimestamp() {
+  safeSetStorage(LAST_BACKUP_STORAGE_KEY, new Date().toISOString());
   updateBackupStatusUI();
 }
 
-function formatBackupDatePL(ts) {
-  const d = new Date(ts);
-  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} o ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
-function getBackupHealth() {
-  const lastTs = getLastBackupTimestamp();
-  const now = new Date();
-  if (!lastTs) {
-    return { needsReminder: true, reason: 'Nie pobrano jeszcze żadnej kopii zapasowej (.json) na tym urządzeniu.' };
-  }
-  const lastDate = new Date(lastTs);
-  const daysAgo = Math.floor((Date.now() - lastTs) / (1000 * 60 * 60 * 24));
-  const differentMonth = lastDate.getFullYear() !== now.getFullYear() || lastDate.getMonth() !== now.getMonth();
-
-  if (daysAgo >= BACKUP_REMINDER_DAYS) {
-    return { needsReminder: true, reason: `Ostatnia kopia zapasowa była pobrana ${daysAgo} dni temu (${formatBackupDatePL(lastTs)}).` };
-  }
-  if (differentMonth && now.getDate() >= 2) {
-    return { needsReminder: true, reason: `Rozpoczął się nowy miesiąc (${MONTHS_PL[now.getMonth()]}), a ostatnia kopia jest z ${formatBackupDatePL(lastTs)}.` };
-  }
-  return { needsReminder: false, reason: `Ostatnia kopia pobrana: ${formatBackupDatePL(lastTs)} (${daysAgo === 0 ? 'dzisiaj' : daysAgo + ' dni temu'}).` };
+function formatDateTimeShort(d) {
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
 function updateBackupStatusUI() {
-  const health = getBackupHealth();
-  const dot = document.getElementById('backup-warn-dot');
-  const box = document.getElementById('backup-status-box');
+  const last = getLastBackupDate();
+  const now = new Date();
+  let needsBackup = false;
 
-  if (dot) dot.classList.toggle('show', health.needsReminder);
-  if (box) {
-    box.textContent = (health.needsReminder ? '⚠️ ' : '✅ ') + health.reason;
-    box.classList.toggle('is-warn', health.needsReminder);
-    box.classList.toggle('is-ok', !health.needsReminder);
+  if (!last) {
+    needsBackup = true;
+  } else {
+    const diffDays = (now.getTime() - last.getTime()) / (1000 * 60 * 60 * 24);
+    const differentMonth = last.getFullYear() !== now.getFullYear() || last.getMonth() !== now.getMonth();
+    if (diffDays >= BACKUP_REMINDER_DAYS || differentMonth) {
+      needsBackup = true;
+    }
   }
-}
 
-function checkMonthlyBackupNudge() {
-  if (nudgeDismissedSession) return;
-  const health = getBackupHealth();
-  updateBackupStatusUI();
-  if (!health.needsReminder) return;
+  const dot = document.getElementById('backup-warn-dot');
+  if (dot) dot.classList.toggle('show', needsBackup);
+
+  const statusBox = document.getElementById('backup-status-box');
+  if (statusBox) {
+    if (!last) {
+      statusBox.className = 'backup-status-box is-warn';
+      statusBox.innerHTML = '&#9888; Nie wykonano jeszcze żadnej kopii zapasowej JSON na tym urządzeniu.';
+    } else if (needsBackup) {
+      statusBox.className = 'backup-status-box is-warn';
+      statusBox.innerHTML = `&#9888; Ostatnia kopia JSON: <strong>${formatDateTimeShort(last)}</strong>. Warto pobrać świeży zrzut dla tego miesiąca.`;
+    } else {
+      statusBox.className = 'backup-status-box is-ok';
+      statusBox.innerHTML = `&#10003; Ostatnia kopia JSON: <strong>${formatDateTimeShort(last)}</strong> (aktualna).`;
+    }
+  }
 
   const nudgeEl = document.getElementById('backup-nudge');
-  const textEl = document.getElementById('backup-nudge-text');
-  if (textEl) textEl.textContent = health.reason + ' Zapisz pełny plik na dysku lub w telefonie.';
-  if (nudgeEl) nudgeEl.classList.add('show');
+  const nudgeText = document.getElementById('backup-nudge-text');
+  if (nudgeEl && nudgeText) {
+    if (needsBackup && !nudgeDismissedSession) {
+      nudgeText.textContent = last
+        ? `Ostatnia kopia JSON była zapisana ${formatDateTimeShort(last)}. Pobierz aktualną kopię pliku na urządzenie.`
+        : 'W tym miesiącu nie pobrano jeszcze kopii zapasowej grafiku (.json). Warto zapisać plik na urządzeniu.';
+      nudgeEl.classList.add('show');
+    } else {
+      nudgeEl.classList.remove('show');
+    }
+  }
 }
 
 function dismissBackupNudge() {
@@ -5323,133 +5509,32 @@ function dismissBackupNudge() {
   if (nudgeEl) nudgeEl.classList.remove('show');
 }
 
-function triggerDownload(content, filename, mimeType) {
-  try {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 1500);
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-function buildFullDeviceBackupObject() {
+function buildFullBackupPayload() {
   return {
     app: 'Grafik Emtor Sokołów Małopolski',
-    version: 6,
+    version: 7,
     exportedAt: new Date().toISOString(),
-    data: state,
-    deviceSettings: {
-      adminPassHash: safeGetStorage(PASS_STORAGE_KEY) || null
-    }
+    employees: state.employees,
+    shiftTypes: getShiftTypes(),
+    shifts: state.shifts,
+    locks: state.locks || {},
+    notes: state.notes || {},
+    adminPassHash: safeGetStorage(PASS_STORAGE_KEY) || null
   };
 }
 
-function generateBackupText() {
-  const textarea = document.getElementById('backup-json-text');
-  const payload = JSON.stringify(buildFullDeviceBackupObject(), null, 2);
-  textarea.value = payload;
-  textarea.focus();
-  textarea.select();
-}
-
-function copyBackupText() {
-  const textarea = document.getElementById('backup-json-text');
-  if (!textarea.value.trim()) {
-    generateBackupText();
-  }
-  textarea.select();
-  try {
-    navigator.clipboard.writeText(textarea.value);
-    markBackupDone();
-    showToast('Pełna kopia zapasowa skopiowana do schowka!');
-  } catch (e) {
-    document.execCommand('copy');
-    markBackupDone();
-    showToast('Skopiowano kod kopii zapasowej.');
-  }
-}
-
-function exportJSON() {
-  const payload = JSON.stringify(buildFullDeviceBackupObject(), null, 2);
-  document.getElementById('backup-json-text').value = payload;
-  const ok = triggerDownload(payload, `grafik_emtor_pelna_kopia_${formatDateISO(new Date())}.json`, 'application/json;charset=utf-8');
-  markBackupDone();
-  if (ok) {
-    showToast('Pobrano pełny zrzut urządzenia (.json).');
-  } else {
-    alert('Kod kopii został wygenerowany w polu tekstowym — kliknij „Kopiuj kod”.');
-  }
-}
-
-function applyImportedJSON(rawText) {
-  if (!isEditUnlocked) {
-    alert('Odblokuj tryb edycji hasłem, aby wczytać kopię zapasową.');
-    return;
-  }
-  recordActivity();
-  const parsed = JSON.parse(rawText);
-  const imported = parsed.data ? parsed.data : parsed;
-  if (!imported.employees || !imported.shifts) {
-    throw new Error('Nieprawidłowa struktura pliku.');
-  }
-  pushUndoSnapshot();
-  state = {
-    employees: imported.employees.map(emp => ({ fixedShift: 'NONE', ...emp })),
-    shiftTypes: Array.isArray(imported.shiftTypes) && imported.shiftTypes.length
-      ? imported.shiftTypes
-      : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES)),
-    shifts: imported.shifts || {},
-    locks: imported.locks && typeof imported.locks === 'object' ? imported.locks : {},
-    notes: imported.notes || {}
-  };
-  if (parsed.deviceSettings && typeof parsed.deviceSettings.adminPassHash === 'string' && parsed.deviceSettings.adminPassHash.length === 64) {
-    safeSetStorage(PASS_STORAGE_KEY, parsed.deviceSettings.adminPassHash);
-  }
-  saveState();
-  closeModal('backup-modal');
-  renderAll();
-  showToast('Pełny grafik i ustawienia zostały wczytane.');
-}
-
-function importFromText() {
-  if (!isEditUnlocked) return;
-  const txt = document.getElementById('backup-json-text').value.trim();
-  if (!txt) {
-    alert('Wklej najpierw kod JSON do pola tekstowego.');
-    return;
-  }
-  try {
-    applyImportedJSON(txt);
-  } catch (err) {
-    alert('Błąd podczas wczytywania kodu JSON: upewnij się, że wklejono pełny tekst kopii.');
-  }
-}
-
-function importJSONFile(event) {
-  if (!isEditUnlocked) return;
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      applyImportedJSON(e.target.result);
-    } catch (err) {
-      alert('Błąd podczas wczytywania pliku kopii zapasowej.');
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
+function triggerFileDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.style.display = 'none';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1500);
 }
 
 function exportCSV() {
@@ -5458,55 +5543,144 @@ function exportCSV() {
     ? state.employees
     : state.employees.filter(e => e.id === ui.filterEmpId);
 
-  const header = ['Pracownik', ...days.map(d => `${formatDateISO(d)} (${DAYS_SHORT_PL[d.getDay()]})`), 'Suma godzin', 'Soboty', 'Dni UW'];
-  const rows = [header];
+  const sep = ';';
+  const header = ['Pracownik', ...days.map(d => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} (${DAYS_SHORT_PL[d.getDay()]})`), 'Suma h', 'Soboty', 'UW'];
+  const rows = [header.join(sep)];
 
   visibleEmployees.forEach(emp => {
-    let totalH = 0;
-    let totalUW = 0;
-    let totalSat = 0;
-    const row = [emp.name];
-    days.forEach(d => {
+    let sumH = 0;
+    let sumUW = 0;
+    let sumSat = 0;
+    const cells = days.map(d => {
+      const iso = formatDateISO(d);
       const { shift: s } = getEffectiveShift(emp.id, d);
-      if (s) {
-        totalH += Number(s.hours || 0);
-        if (s.type === 'UW') totalUW++;
-        if (d.getDay() === 6 && isWorkingShift(s)) totalSat++;
-        row.push(s.label + (s.note ? ` [${s.note}]` : ''));
-      } else {
-        row.push('');
-      }
+      if (!s) return '';
+      sumH += Number(s.hours || 0);
+      if (s.type === 'UW') sumUW++;
+      if (d.getDay() === 6 && isWorkingShift(s)) sumSat++;
+      return s.note ? `${s.label} (${s.note})` : s.label;
     });
-    row.push(`${totalH}h`, String(totalSat), String(totalUW));
-    rows.push(row);
+    rows.push([`"${emp.name}"`, ...cells.map(c => `"${c}"`), sumH, sumSat, sumUW].join(sep));
   });
 
   const mKey = getMonthKey(ui.currentDate);
-  if (state.notes[mKey]) {
-    rows.push([]);
-    rows.push(['Notatki do grafiku:', state.notes[mKey]]);
+  const mNote = (state.notes[mKey] || '').trim();
+  if (mNote) {
+    rows.push('');
+    rows.push(`"Notatki do grafiku:";"${mNote.replace(/"/g, '""')}"`);
   }
 
-  const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-  const filename = `grafik_emtor_${ui.viewMode === 'month' ? getMonthKey(ui.currentDate) : formatDateISO(days[0])}.csv`;
-  const ok = triggerDownload(csvContent, filename, 'text/csv;charset=utf-8;');
-  if (!ok) {
-    document.getElementById('backup-json-text').value = csvContent;
-    openModal('backup-modal');
-    alert('Przeglądarka zablokowała bezpośrednie pobieranie pliku. Dane CSV wstawiono do pola tekstowego — skopiuj je.');
+  const csvContent = '\uFEFF' + rows.join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  triggerFileDownload(blob, `Grafik_Emtor_${mKey}.csv`);
+}
+
+function exportJSON() {
+  recordBackupTimestamp();
+  const payload = buildFullBackupPayload();
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const textArea = document.getElementById('backup-json-text');
+  if (textArea) textArea.value = jsonStr;
+  const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+  const stamp = formatDateISO(new Date());
+  triggerFileDownload(blob, `Grafik_Emtor_Pelna_Kopia_${stamp}.json`);
+  showToast('Pobrano pełną kopię zapasową JSON.');
+}
+
+function generateBackupText() {
+  const payload = buildFullBackupPayload();
+  const textArea = document.getElementById('backup-json-text');
+  textArea.value = JSON.stringify(payload);
+  textArea.focus();
+  textArea.select();
+}
+
+function copyBackupText() {
+  const textArea = document.getElementById('backup-json-text');
+  if (!textArea.value.trim()) {
+    generateBackupText();
+  }
+  textArea.focus();
+  textArea.select();
+  try {
+    document.execCommand('copy');
+    recordBackupTimestamp();
+    showToast('Skopiowano pełny kod kopii zapasowej do schowka!');
+  } catch (e) {
+    alert('Zaznaczono kod w polu tekstowym — naciśnij Ctrl+C (lub Kopiuj), aby go zapisać.');
   }
 }
 
-/* --- A4 LANDSCAPE PRINT & PDF EXPORT --- */
+function applyParsedBackup(parsed) {
+  if (!isEditUnlocked) {
+    alert('Wczytywanie kopii zapasowej jest możliwe tylko po odblokowaniu edycji hasłem.');
+    return;
+  }
+  if (!parsed || !Array.isArray(parsed.employees) || typeof parsed.shifts !== 'object') {
+    throw new Error('Nieprawidłowa struktura kopii');
+  }
+  recordActivity();
+  pushUndoSnapshot();
+  state.employees = parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp }));
+  state.shiftTypes = Array.isArray(parsed.shiftTypes) && parsed.shiftTypes.length
+    ? parsed.shiftTypes
+    : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  state.shifts = parsed.shifts;
+  state.locks = parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {};
+  state.notes = parsed.notes || {};
+  if (parsed.adminPassHash && typeof parsed.adminPassHash === 'string' && parsed.adminPassHash.length === 64) {
+    safeSetStorage(PASS_STORAGE_KEY, parsed.adminPassHash);
+  }
+  ui.filterEmpId = 'ALL';
+  ui.focusedEmpId = null;
+  saveState();
+  renderAll();
+  closeModal('backup-modal');
+  showToast('Wczytano pełną kopię zapasową. Kliknij „Zapisz zmiany”, aby utrwalić.');
+}
+
+function importFromText() {
+  if (!isEditUnlocked) return;
+  const raw = document.getElementById('backup-json-text').value.trim();
+  if (!raw) {
+    alert('Wklej najpierw kod kopii zapasowej JSON w pole tekstowe.');
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    applyParsedBackup(parsed);
+  } catch (err) {
+    alert('Błąd: wklejony tekst nie jest poprawnym plikiem kopii zapasowej JSON.');
+  }
+}
+
+function importJSONFile(event) {
+  if (!isEditUnlocked) {
+    event.target.value = '';
+    return;
+  }
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      applyParsedBackup(parsed);
+    } catch (err) {
+      alert('Błąd wczytywania pliku JSON. Upewnij się, że plik pochodzi z tego grafiku.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* --- A4 LANDSCAPE PRINT ENGINE + COLORFUL LEGEND --- */
 function buildPrintDocumentHTML(scope) {
   const days = scope === 'week'
     ? getWeekDays(ui.currentDate)
     : getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
-  const { first, second } = getPrimaryShiftTypes();
 
-  const visibleEmployees = ui.filterEmpId === 'ALL'
-    ? state.employees
-    : state.employees.filter(e => e.id === ui.filterEmpId);
+  const { first, second } = getPrimaryShiftTypes();
 
   const holidaysCache = {};
   days.forEach(d => {
@@ -5514,70 +5688,82 @@ function buildPrintDocumentHTML(scope) {
     if (!holidaysCache[y]) holidaysCache[y] = getPolishHolidaysMap(y);
   });
 
-  const titlePeriod = scope === 'week'
-    ? `Tydzień: ${days[0].getDate()}.${pad2(days[0].getMonth() + 1)} – ${days[6].getDate()}.${pad2(days[6].getMonth() + 1)}.${days[6].getFullYear()}`
+  const periodTitle = scope === 'week'
+    ? `Tydzień: ${days[0].getDate()}.${pad2(days[0].getMonth() + 1)}.${days[0].getFullYear()} – ${days[6].getDate()}.${pad2(days[6].getMonth() + 1)}.${days[6].getFullYear()}`
     : `${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
 
-  const fRange = first && first.start && first.end ? `${first.start}–${first.end}` : '06:00–14:00';
-  const sRange = second && second.start && second.end ? `${second.start}–${second.end}` : '14:00–22:00';
+  const visibleEmployees = ui.filterEmpId === 'ALL'
+    ? state.employees
+    : state.employees.filter(e => e.id === ui.filterEmpId);
 
-  let thDays = '';
-  days.forEach(d => {
-    const iso = formatDateISO(d);
-    const dow = d.getDay();
-    const hol = holidaysCache[d.getFullYear()][iso];
-    const bg = hol ? '#fee2e2' : (dow === 0 ? '#fef2f2' : (dow === 6 ? '#eff6ff' : '#e2e8f0'));
-    thDays += `<th style="background:${bg};" title="${hol ? escapeHtml(hol) : ''}">
-      <div>${DAYS_SHORT_PL[dow]}</div>
-      <div>${d.getDate()}</div>
-    </th>`;
-  });
+  const mKey = getMonthKey(ui.currentDate);
+  const mNote = (state.notes[mKey] || '').trim();
 
-  let rowsHtml = '';
+  let html = `
+    <div class="ps-header">
+      <div>
+        <div class="ps-title">GRAFIK PRACY — EMTOR SOKOŁÓW MAŁOPOLSKI</div>
+        <div class="ps-sub">Warsztat / Serwis wózków widłowych &bull; Okres: <strong>${escapeHtml(periodTitle)}</strong></div>
+      </div>
+      <div class="ps-sub">Wydrukowano: ${formatDateISO(new Date())}</div>
+    </div>
+    <table class="ps-table">
+      <thead>
+        <tr>
+          <th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>
+          ${days.map(d => {
+            const iso = formatDateISO(d);
+            const dow = d.getDay();
+            const isHol = Boolean(holidaysCache[d.getFullYear()][iso]);
+            const bg = isHol ? '#fee2e2' : (dow === 6 ? '#dbeafe' : (dow === 0 ? '#fee2e2' : '#e2e8f0'));
+            return `<th style="background:${bg}">${DAYS_SHORT_PL[dow]}<br>${d.getDate()}</th>`;
+          }).join('')}
+          <th style="width:36px;">Suma</th>
+          <th style="width:24px;">Sob</th>
+          <th style="width:24px;">UW</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
   visibleEmployees.forEach(emp => {
-    let totalH = 0;
-    let totalUW = 0;
-    let totalSat = 0;
-    let tds = '';
+    let sumH = 0;
+    let sumUW = 0;
+    let sumSat = 0;
+    html += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">`;
+    html += `<td class="ps-emp">${escapeHtml(emp.name)}</td>`;
     days.forEach(d => {
-      const { shift: s } = getEffectiveShift(emp.id, d);
+      const iso = formatDateISO(d);
       const dow = d.getDay();
+      const { shift: s } = getEffectiveShift(emp.id, d);
       let bg = '#ffffff';
       let color = '#0f172a';
-      let text = '';
+      let txt = '';
       if (s) {
-        totalH += Number(s.hours || 0);
-        if (s.type === 'UW') totalUW++;
-        if (dow === 6 && isWorkingShift(s)) totalSat++;
-        if (s.type === 'CUSTOM') {
+        sumH += Number(s.hours || 0);
+        if (s.type === 'UW') sumUW++;
+        if (dow === 6 && isWorkingShift(s)) sumSat++;
+        const st = s.type !== 'CUSTOM' ? getShiftTypeById(s.type) : null;
+        if (st) {
+          const c = getColorObj(st.color);
+          bg = c.bg;
+          color = c.text;
+          txt = st.code;
+        } else {
           bg = '#f3e8ff';
           color = '#6b21a8';
-          text = s.label;
-        } else {
-          const st = getShiftTypeById(s.type);
-          if (st) {
-            const c = getColorObj(st.color);
-            bg = c.bg;
-            color = c.text;
-            text = st.code;
-          } else {
-            text = s.label;
-          }
+          txt = s.label;
         }
       }
-      tds += `<td style="background:${bg};color:${color};font-weight:700;">${escapeHtml(text)}</td>`;
+      html += `<td style="background:${bg};color:${color};font-weight:700;">${escapeHtml(txt)}</td>`;
     });
-
-    rowsHtml += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">
-      <td class="ps-emp">${escapeHtml(emp.name)}</td>
-      ${tds}
-      <td style="font-weight:800;background:#eef2ff;">${totalH}h</td>
-      <td>${totalSat}</td>
-      <td>${totalUW}</td>
-    </tr>`;
+    html += `<td style="font-weight:800;background:#eef2ff;">${sumH}h</td>`;
+    html += `<td style="font-weight:700;">${sumSat}</td>`;
+    html += `<td style="font-weight:700;">${sumUW}</td>`;
+    html += `</tr>`;
   });
 
-  let covTds = '';
+  html += `</tbody><tfoot><tr><td style="text-align:left;padding-left:5px;font-weight:700;background:#f1f5f9;">Obsada</td>`;
   days.forEach(d => {
     const dow = d.getDay();
     let c1 = 0, c2 = 0;
@@ -5589,162 +5775,164 @@ function buildPrintDocumentHTML(scope) {
       else c1++;
     });
     if (dow === 6) {
-      covTds += `<td style="background:#dbeafe;font-weight:700;">S:${c1 + c2}</td>`;
+      html += `<td style="background:#f8fafc;font-size:7.5px;">S:${c1 + c2}</td>`;
     } else if (dow === 0) {
-      const sunTot = c1 + c2;
-      covTds += `<td style="background:#f1f5f9;">${sunTot > 0 ? 'Nd:' + sunTot : 'W'}</td>`;
+      html += `<td style="background:#f8fafc;font-size:7.5px;">${(c1 + c2) > 0 ? `N:${c1 + c2}` : 'W'}</td>`;
     } else {
-      covTds += `<td style="background:#f1f5f9;font-size:7.5px;">I:${c1}<br>II:${c2}</td>`;
+      html += `<td style="background:#f8fafc;font-size:7.5px;">I:${c1}<br>II:${c2}</td>`;
     }
   });
+  html += `<td style="background:#f1f5f9;">—</td><td style="background:#f1f5f9;">—</td><td style="background:#f1f5f9;">—</td></tr></tfoot></table>`;
 
-  const mKey = getMonthKey(ui.currentDate);
-  const noteText = (state.notes[mKey] || '').trim();
-
-  const legendPrintParts = getShiftTypes().map(st => {
-    const desc = st.category === 'WORK' && st.start && st.end ? `${st.name} (${st.start}–${st.end})` : st.name;
-    return `${escapeHtml(st.code)} = ${escapeHtml(desc)}`;
-  });
-
-  return `
-    <div class="ps-header">
-      <div>
-        <div class="ps-title">GRAFIK PRACY — EMTOR SOKOŁÓW MAŁOPOLSKI</div>
-        <div class="ps-sub">Okres: <strong>${escapeHtml(titlePeriod)}</strong> &bull; Pn–Pt: ${escapeHtml(fRange)} / ${escapeHtml(sRange)} &bull; Sobota: ${escapeHtml(fRange)} (1 os.)</div>
-      </div>
-      <div class="ps-sub">Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}</div>
-    </div>
-
-    <table class="ps-table">
-      <thead>
-        <tr>
-          <th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>
-          ${thDays}
-          <th style="width:36px;">Suma</th>
-          <th style="width:24px;">Sob</th>
-          <th style="width:24px;">UW</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml}
-        <tr>
-          <td class="ps-emp" style="background:#e2e8f0;">Obsada</td>
-          ${covTds}
-          <td style="background:#e2e8f0;">—</td>
-          <td style="background:#e2e8f0;">—</td>
-          <td style="background:#e2e8f0;">—</td>
-        </tr>
-      </tbody>
-    </table>
-
+  html += `
     <div class="ps-notes-box">
       <div class="ps-notes-title">Notatki i uwagi do grafiku:</div>
-      <div>${noteText ? escapeHtml(noteText).replace(/\n/g, '<br>') : '<span style="color:#94a3b8;">Brak dodatkowych uwag.</span>'}</div>
-    </div>
-
-    <div class="ps-footer">
-      <div>Legenda: ${legendPrintParts.join(' &bull; ')}</div>
-      <div class="ps-sign">Podpis osoby zatwierdzającej</div>
+      <div>${mNote ? escapeHtml(mNote).replace(/\n/g, '<br>') : '<span style="color:#94a3b8;">Brak dodatkowych uwag.</span>'}</div>
     </div>
   `;
+
+  const legendItemsHtml = getShiftTypes().map(st => {
+    const c = getColorObj(st.color);
+    const labelText = st.category === 'WORK' && st.start && st.end
+      ? `${st.code}: ${st.name} (${st.start}–${st.end})`
+      : `${st.code}: ${st.name}`;
+    return `
+      <span class="ps-legend-item">
+        <span class="ps-legend-swatch" style="background:${c.bg};border-color:${c.border};"></span>
+        <span>${escapeHtml(labelText)}</span>
+      </span>
+    `;
+  }).join('') + `
+    <span class="ps-legend-item">
+      <span class="ps-legend-swatch" style="background:#f3e8ff;border-color:#d8b4fe;"></span>
+      <span>Wpis własny (inne godziny)</span>
+    </span>
+  `;
+
+  html += `
+    <div class="ps-footer">
+      <div class="ps-legend">${legendItemsHtml}</div>
+      <div class="ps-sign">Podpis kierownika / zatwierdzającego</div>
+    </div>
+  `;
+  return html;
 }
 
 function openPrintPreview(scope) {
   ui.printScope = scope;
-  const html = buildPrintDocumentHTML(scope);
-  document.getElementById('print-modal-title').textContent =
-    scope === 'week' ? 'Podgląd wydruku A4 — Tydzień (Poziomo)' : 'Podgląd wydruku A4 — Miesiąc (Poziomo)';
-  document.getElementById('print-preview-container').innerHTML = html;
-  document.getElementById('print-mount').innerHTML = html;
+  document.getElementById('print-modal-title').textContent = scope === 'week'
+    ? 'Podgląd wydruku A4 — Widok Tygodniowy (Poziomo)'
+    : 'Podgląd wydruku A4 — Widok Miesięczny (Poziomo)';
+  const sheetHTML = buildPrintDocumentHTML(scope);
+  document.getElementById('print-preview-container').innerHTML = sheetHTML;
   openModal('print-modal');
 }
 
 function triggerDirectPrint() {
-  const html = buildPrintDocumentHTML(ui.printScope);
-  document.getElementById('print-mount').innerHTML = html;
+  const sheetHTML = buildPrintDocumentHTML(ui.printScope);
+  const mount = document.getElementById('print-mount');
+  mount.innerHTML = sheetHTML;
+  closeModal('print-modal');
+
   document.body.classList.add('printing-mode');
+  const cleanup = () => {
+    document.body.classList.remove('printing-mode');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+
   setTimeout(() => {
     window.print();
-    setTimeout(() => {
-      document.body.classList.remove('printing-mode');
-    }, 500);
+    setTimeout(cleanup, 1500);
   }, 120);
 }
 
-function getStandalonePrintHTML(innerBody) {
+function buildStandalonePrintFile(sheetHTML) {
   return `<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<title>Wydruk — Grafik Emtor Sokołów Małopolski</title>
+<title>Wydruk Grafiku — Emtor Sokołów Małopolski</title>
 <style>
-  @page { size: A4 landscape; margin: 8mm; }
+  @page { size: A4 landscape; margin: 7mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: Arial, Helvetica, sans-serif;
     color: #0f172a;
-    margin: 0;
-    padding: 12px;
+    background: #fff;
+    padding: 10px;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .ps-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
   .ps-title { font-size: 16px; font-weight: 800; }
-  .ps-sub { font-size: 11px; color: #334155; }
+  .ps-sub { font-size: 11px; color: #475569; }
   .ps-table { width: 100%; border-collapse: collapse; font-size: 8.5px; table-layout: fixed; }
-  .ps-table th, .ps-table td { border: 1px solid #64748b; padding: 3px 1px; text-align: center; word-wrap: break-word; }
+  .ps-table th, .ps-table td { border: 1px solid #94a3b8; padding: 3px 1px; text-align: center; overflow: hidden; word-wrap: break-word; }
   .ps-table th { background: #e2e8f0; font-weight: 700; }
   .ps-table td.ps-emp { text-align: left; padding: 4px 5px; font-weight: 700; width: 115px; }
   .ps-table tr.ps-sup td.ps-emp { background: #fef08a !important; border-left: 3px solid #eab308; }
-  .ps-notes-box { margin-top: 8px; border: 1px solid #64748b; border-radius: 4px; padding: 6px 8px; min-height: 44px; font-size: 9.5px; background: #f8fafc; }
-  .ps-notes-title { font-weight: 800; font-size: 9.5px; text-transform: uppercase; margin-bottom: 3px; }
-  .ps-footer { margin-top: 10px; display: flex; justify-content: space-between; font-size: 9.5px; }
-  .ps-sign { width: 210px; border-top: 1px dashed #64748b; padding-top: 3px; text-align: center; margin-top: 16px; }
-  .print-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .print-btn { background: #4f46e5; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
-  @media print { .print-bar { display: none !important; } body { padding: 0; } }
+  .ps-notes-box { margin-top: 8px; border: 1px solid #94a3b8; border-radius: 4px; padding: 6px 8px; min-height: 44px; font-size: 9.5px; background: #f8fafc; }
+  .ps-notes-title { font-weight: 800; font-size: 9.5px; text-transform: uppercase; color: #334155; margin-bottom: 3px; }
+  .ps-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: 9.5px; color: #334155; }
+  .ps-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: 1; }
+  .ps-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .ps-legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #64748b; flex-shrink: 0; }
+  .ps-sign { width: 210px; border-top: 1px dashed #64748b; padding-top: 3px; text-align: center; margin-top: 16px; flex-shrink: 0; }
+  .toolbar-print { margin-bottom: 12px; padding: 8px 12px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .btn-p { background: #4f46e5; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  @media print { .toolbar-print { display: none !important; } body { padding: 0; } }
 </style>
 </head>
 <body>
-  <div class="print-bar">
-    <span>Gotowy arkusz A4 (poziomo) do druku lub zapisu jako PDF:</span>
-    <button class="print-btn" onclick="window.print()">Drukuj / Zapisz jako PDF</button>
+  <div class="toolbar-print">
+    <span>Podgląd gotowy do wydruku A4 (Poziomo) lub zapisu jako PDF.</span>
+    <button class="btn-p" onclick="window.print()">Drukuj / Zapisz PDF</button>
   </div>
-  ${innerBody}
+  ${sheetHTML}
+  <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
 </body>
 </html>`;
 }
 
 function openPrintNewTab() {
-  const fullHtml = getStandalonePrintHTML(buildPrintDocumentHTML(ui.printScope));
+  const sheetHTML = buildPrintDocumentHTML(ui.printScope);
+  const fullHTML = buildStandalonePrintFile(sheetHTML);
   const win = window.open('', '_blank');
   if (win) {
     win.document.open();
-    win.document.write(fullHtml);
+    win.document.write(fullHTML);
     win.document.close();
   } else {
-    downloadPrintableHTML();
+    alert('Przeglądarka zablokowała wyskakujące okno. Użyj przycisku „Pobierz plik wydruku (.html)” obok i otwórz go jednym kliknięciem.');
   }
 }
 
 function downloadPrintableHTML() {
-  const fullHtml = getStandalonePrintHTML(buildPrintDocumentHTML(ui.printScope));
-  const filename = `wydruk_grafik_emtor_${getMonthKey(ui.currentDate)}.html`;
-  const ok = triggerDownload(fullHtml, filename, 'text/html;charset=utf-8');
-  if (!ok) {
-    alert('Nie udało się pobrać pliku w tym środowisku. Użyj przycisku „Wyślij do drukarki (Ctrl+P)”.');
+  const sheetHTML = buildPrintDocumentHTML(ui.printScope);
+  const fullHTML = buildStandalonePrintFile(sheetHTML);
+  const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+  const mKey = getMonthKey(ui.currentDate);
+  triggerFileDownload(blob, `Grafik_Emtor_Wydruk_A4_${mKey}.html`);
+}
+
+/* --- MODAL HELPERS --- */
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('open');
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+function closeModalOnBackdrop(event, id) {
+  if (event.target.id === id) {
+    closeModal(id);
   }
 }
 
-/* --- MODAL & UTILS --- */
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-}
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-function closeModalOnBackdrop(event, id) {
-  if (event.target.id === id) closeModal(id);
-}
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -5753,92 +5941,77 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-/* --- PWA ICON GENERATOR, INSTALL MODAL & SERVICE WORKER --- */
+/* --- PWA ICON GENERATOR & INSTALL HANDLER --- */
 let deferredInstallPrompt = null;
-let generatedIconDataUrl = '';
+let generatedIconDataUrl = null;
 
-function createEmtorIconDataUrl(size) {
+function buildForkliftIconDataUrl(size) {
   try {
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-
     const s = size / 64;
-    ctx.save();
-    ctx.scale(s, s);
 
-    // Zaokrąglone żółte tło (EMTOR)
-    const r = 14;
-    ctx.beginPath();
-    ctx.moveTo(2 + r, 2);
-    ctx.arcTo(62, 2, 62, 62, r);
-    ctx.arcTo(62, 62, 2, 62, r);
-    ctx.arcTo(2, 62, 2, 2, r);
-    ctx.arcTo(2, 2, 62, 2, r);
-    ctx.closePath();
     ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.roundRect(2 * s, 2 * s, 60 * s, 60 * s, 14 * s);
     ctx.fill();
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3 * s;
     ctx.strokeStyle = '#0f172a';
     ctx.stroke();
 
-    // Maszt i widły
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(46, 14, 4, 34);
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(50, 42, 10, 4);
+    ctx.fillRect(46 * s, 14 * s, 4 * s, 34 * s);
 
-    // Korpus wózka widłowego
-    ctx.beginPath();
-    ctx.moveTo(16, 42);
-    ctx.lineTo(16, 22);
-    ctx.lineTo(38, 22);
-    ctx.lineTo(45, 33);
-    ctx.lineTo(45, 42);
-    ctx.closePath();
     ctx.fillStyle = '#dc2626';
-    ctx.fill();
-    ctx.lineWidth = 2.2;
+    ctx.fillRect(50 * s, 42 * s, 10 * s, 4 * s);
+
+    ctx.fillStyle = '#dc2626';
     ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(16 * s, 42 * s);
+    ctx.lineTo(16 * s, 22 * s);
+    ctx.lineTo(38 * s, 22 * s);
+    ctx.lineTo(45 * s, 33 * s);
+    ctx.lineTo(45 * s, 42 * s);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // Klatka operatora i okienko
-    ctx.beginPath();
-    ctx.moveTo(21, 22);
-    ctx.lineTo(21, 15);
-    ctx.lineTo(36, 15);
-    ctx.lineTo(36, 22);
-    ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(21 * s, 22 * s);
+    ctx.lineTo(21 * s, 15 * s);
+    ctx.lineTo(36 * s, 15 * s);
+    ctx.lineTo(36 * s, 22 * s);
     ctx.stroke();
 
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(25, 26, 10, 7);
+    ctx.fillRect(25 * s, 26 * s, 10 * s, 7 * s);
 
-    // Koła
     [21, 41].forEach(cx => {
-      ctx.beginPath();
-      ctx.arc(cx, 45, 6.5, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx * s, 45 * s, 6.5 * s, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.beginPath();
-      ctx.arc(cx, 45, 2.8, 0, Math.PI * 2);
       ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(cx * s, 45 * s, 2.8 * s, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    ctx.restore();
     return canvas.toDataURL('image/png');
   } catch (e) {
-    return '';
+    return null;
   }
 }
 
-function initAppIconsAndPWA() {
-  generatedIconDataUrl = createEmtorIconDataUrl(192);
+function initAppIconsAndManifest() {
+  generatedIconDataUrl = buildForkliftIconDataUrl(512);
   if (generatedIconDataUrl) {
     const fav = document.getElementById('dynamic-favicon');
     const apple = document.getElementById('dynamic-apple-icon');
@@ -5855,16 +6028,14 @@ function initAppIconsAndPWA() {
     if (box) box.style.display = 'block';
   });
 
-  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
 
 function openInstallModal() {
-  if (generatedIconDataUrl) {
-    const prev = document.getElementById('install-icon-preview');
-    if (prev) prev.src = generatedIconDataUrl;
-  }
+  const box = document.getElementById('pwa-native-install-box');
+  if (box) box.style.display = deferredInstallPrompt ? 'block' : 'none';
   openModal('install-modal');
 }
 
@@ -5878,11 +6049,11 @@ async function triggerNativeInstall() {
 }
 
 function downloadAppIconPNG() {
-  const icon512 = createEmtorIconDataUrl(512) || generatedIconDataUrl;
-  if (!icon512) return;
+  const url = generatedIconDataUrl || buildForkliftIconDataUrl(512);
+  if (!url) return;
   const a = document.createElement('a');
-  a.href = icon512;
-  a.download = 'emtor-ikona-512.png';
+  a.href = url;
+  a.download = 'icon-512.png';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -5890,11 +6061,10 @@ function downloadAppIconPNG() {
 
 /* --- INIT --- */
 loadState();
-updateClockAndOnDuty();
-setInterval(updateClockAndOnDuty, 1000);
 renderAll();
-initAppIconsAndPWA();
-setTimeout(checkMonthlyBackupNudge, 2500);
+updateClockAndOnDuty();
+initAppIconsAndManifest();
+setInterval(updateClockAndOnDuty, 1000);
 </script>
 </body>
 </html>
