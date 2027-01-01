@@ -378,8 +378,8 @@
   .segmented button {
     border: none;
     background: transparent;
-    padding: 5px 12px;
-    font-size: 12.5px;
+    padding: 5px 10px;
+    font-size: 12px;
     font-weight: 600;
     border-radius: 7px;
     color: var(--text-muted);
@@ -542,11 +542,35 @@
     justify-content: space-between;
     gap: 6px;
   }
-  .quick-week-btn {
-    padding: 3px 7px;
-    font-size: 11px;
+  .emp-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .emp-fixed-tag {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-size: 10px;
     font-weight: 800;
-    border-radius: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    line-height: 1.25;
+  }
+  .emp-fixed-s1 { background: var(--s1-bg); color: var(--s1-text); border: 1px solid var(--s1-border); }
+  .emp-fixed-s2 { background: var(--s2-bg); color: var(--s2-text); border: 1px solid var(--s2-border); }
+  .emp-fixed-sat { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+
+  .quick-week-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
     border: 1px solid #c7d2fe;
     background: #eef2ff;
     color: #3730a3;
@@ -563,7 +587,7 @@
     display: none;
   }
 
-  /* YELLOW HIGHLIGHT FOR WOJTEK (NO TEXT BADGE) */
+  /* YELLOW HIGHLIGHT FOR WOJTEK */
   tr.row-highlight td.col-emp {
     background: #fef08a;
     border-left: 4px solid #eab308;
@@ -839,12 +863,12 @@
     background: #fff;
     border-radius: 16px;
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     box-shadow: var(--shadow-lg);
     overflow: hidden;
     animation: modalIn 0.16s ease-out;
   }
-  .modal.modal-sm { max-width: 430px; }
+  .modal.modal-sm { max-width: 450px; }
   .modal.modal-wide { max-width: 1120px; }
   @keyframes modalIn {
     from { opacity: 0; transform: scale(0.96) translateY(6px); }
@@ -911,6 +935,7 @@
   .team-list { display: flex; flex-direction: column; gap: 8px; }
   .team-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -922,6 +947,20 @@
   .team-row.is-sup {
     background: #fef9c3;
     border-color: #eab308;
+  }
+  .team-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .team-fixed-select {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    font-weight: 600;
   }
 
   .rotate-emp-details {
@@ -1207,7 +1246,7 @@
     .brand-title { font-size: 16px; }
     .clock-time { font-size: 16px; }
     .schedule-table th.col-emp, .schedule-table td.col-emp {
-      min-width: 155px;
+      min-width: 165px;
       padding: 8px;
     }
     .source-target-grid { grid-template-columns: 1fr; }
@@ -1308,6 +1347,7 @@
       <div class="toolbar-group">
         <button id="btn-open-team" class="btn" onclick="openTeamModal()" disabled>&#128101; Zespół (<span id="team-count">5</span>)</button>
         <button id="btn-open-rotate" class="btn" onclick="openRotateModal()" disabled>&#128260; Kopiuj / Rotacja</button>
+        <button id="btn-open-clear-period" class="btn btn-danger" onclick="openClearPeriodModal()" disabled>&#128465; Wyczyść okres</button>
         <button class="btn" type="button" onclick="openModal('backup-modal')" id="btn-open-backup">&#128190; Eksport / Import <span id="backup-warn-dot" class="backup-dot" title="Warto pobrać aktualną kopię JSON"></span></button>
         <button class="btn btn-emerald" onclick="openPrintPreview('week')">&#128424; Drukuj Tydzień A4</button>
         <button class="btn btn-primary" onclick="openPrintPreview('month')">&#128424; Drukuj Miesiąc A4</button>
@@ -1348,9 +1388,6 @@
         <span>&#128221; Notatki i uwagi do grafiku (<span id="notes-period-name">—</span>)</span>
         <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="openCellNotesModal()">
           &#128203; Uwagi z komórek (<span id="cell-notes-count">0</span>)
-        </button>
-        <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="copySummaryToClipboard()">
-          &#128203; Kopiuj obsadę (SMS/WhatsApp)
         </button>
       </div>
       <div class="notes-hint" id="notes-hint">Edycja notatek dostępna po odblokowaniu hasłem. Pojawiają się na wydruku A4 pod tabelą.</div>
@@ -1439,20 +1476,51 @@
   </div>
 </div>
 
-<!-- QUICK WEEK (PN-PT) MODAL NEXT TO EMPLOYEE NAME -->
+<!-- QUICK WEEK / ALTERNATING MONTH / FIXED SHIFT MODAL (ICON ⚡) -->
 <div class="modal-backdrop no-print" id="quick-week-modal" onclick="closeModalOnBackdrop(event, 'quick-week-modal')">
   <div class="modal modal-sm">
     <div class="modal-head">
-      <div class="modal-title" id="qw-modal-title">Szybki tydzień (Pn–Pt)</div>
+      <div class="modal-title" id="qw-modal-title">&#9889; Szybki układ</div>
       <button class="btn btn-icon" onclick="closeModal('quick-week-modal')">&#10005;</button>
     </div>
     <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label" for="qw-week-select">Wybierz tydzień (dotyczy tylko Pn–Pt, sobota bez zmian):</label>
+      <div class="segmented" style="width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;">
+        <button type="button" id="qw-tab-week" class="active" onclick="setQuickWeekMode('week')">Tydzień</button>
+        <button type="button" id="qw-tab-alt-month" onclick="setQuickWeekMode('alt-month')">Rotacja m-ca</button>
+        <button type="button" id="qw-tab-fixed-month" onclick="setQuickWeekMode('fixed-month')">Stała zmiana</button>
+      </div>
+
+      <div id="qw-week-section" class="form-group">
+        <label class="form-label" for="qw-week-select">Wybierz tydzień (tylko Pn–Pt, sobota bez zmian):</label>
         <select id="qw-week-select" class="form-select" onchange="updateQuickWeekGuardPreview()"></select>
       </div>
 
-      <div class="form-group">
+      <div id="qw-alt-section" class="form-group" style="display:none;">
+        <label class="form-label" for="qw-alt-start">Start w 1. tygodniu miesiąca (kolejne zamieniają się 6–14 &harr; 14–22):</label>
+        <select id="qw-alt-start" class="form-select" onchange="updateQuickWeekGuardPreview()">
+          <option value="S1">Tydzień 1: I zmiana (06–14) &rarr; Tydzień 2: II zmiana (14–22)</option>
+          <option value="S2">Tydzień 1: II zmiana (14–22) &rarr; Tydzień 2: I zmiana (06–14)</option>
+        </select>
+      </div>
+
+      <div id="qw-fixed-section" class="form-group" style="display:none;">
+        <label class="form-label" for="qw-fixed-shift">Stała zmiana dla tej osoby (na cały miesiąc):</label>
+        <select id="qw-fixed-shift" class="form-select" onchange="updateQuickWeekGuardPreview()">
+          <option value="S1">Stała I zmiana (06:00–14:00, Pn–Pt)</option>
+          <option value="S2">Stała II zmiana (14:00–22:00, Pn–Pt)</option>
+          <option value="SAT_ONLY">Tylko soboty (06:00–14:00)</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:6px;cursor:pointer;">
+          <input type="checkbox" id="qw-fixed-include-sat" style="width:15px;height:15px;accent-color:#4f46e5;" onchange="updateQuickWeekGuardPreview()">
+          Wypełnij też soboty w tym miesiącu (06:00–14:00)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:4px;cursor:pointer;">
+          <input type="checkbox" id="qw-fixed-save-profile" checked style="width:15px;height:15px;accent-color:#4f46e5;">
+          Zapisz jako stały profil pracownika (chroni przy rotacji)
+        </label>
+      </div>
+
+      <div id="qw-action-section" class="form-group">
         <label class="form-label">Wybierz układ na Pn–Pt:</label>
         <div class="quick-grid" id="qw-action-grid">
           <button type="button" class="quick-option is-selected" data-qw-action="S1" style="background:var(--s1-bg);color:var(--s1-text);border-color:var(--s1-border)" onclick="selectQuickWeekAction('S1')">
@@ -1471,26 +1539,69 @@
       </div>
 
       <div id="qw-guard-box" style="display:none;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;flex-direction:column;gap:8px;">
-        <div style="font-size:12.5px;font-weight:800;color:#92400e;" id="qw-guard-title">Wykryto istniejące wpisy w tym tygodniu:</div>
+        <div style="font-size:12.5px;font-weight:800;color:#92400e;" id="qw-guard-title">Wykryto istniejące wpisy:</div>
         <div style="font-size:12px;color:#78350f;line-height:1.4;" id="qw-guard-details"></div>
         <div class="form-group" style="margin-top:2px;">
-          <label class="form-label" style="font-size:11.5px;color:#92400e;">Jak zastosować szablon Pn–Pt?</label>
+          <label class="form-label" style="font-size:11.5px;color:#92400e;">Jak zastosować zmiany?</label>
           <select id="qw-conflict-mode" class="form-select">
             <option value="PROTECT_ABSENCE" selected>Pomiń UW / L4 / W (nadpisz inne zmiany)</option>
             <option value="ONLY_EMPTY">Wypełnij tylko puste dni (nie ruszaj żadnych wpisów)</option>
-            <option value="OVERWRITE_ALL">Nadpisz wszystkie dni Pn–Pt (łącznie z UW/L4)</option>
+            <option value="OVERWRITE_ALL">Nadpisz wszystkie dni w zakresie (łącznie z UW/L4)</option>
           </select>
         </div>
       </div>
 
       <div style="font-size:11.5px;color:var(--text-muted);background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-        Sobota (06:00–14:00) oraz święta ustawowe w Pn–Pt są pomijane automatycznie — sobotę ustawiasz osobno dla 1 osoby.
+        Święta ustawowe w Polsce są pomijane automatycznie.
       </div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" onclick="closeModal('quick-week-modal')">Anuluj</button>
-      <button type="button" class="btn btn-emerald" onclick="applyQuickWeekTemplate()">&#10003; Zastosuj Pn–Pt</button>
+      <button type="button" class="btn btn-emerald" onclick="applyQuickWeekTemplate()">&#10003; Zastosuj</button>
     </div>
+  </div>
+</div>
+
+<!-- CLEAR PERIOD MODAL WITH DOUBLE WARNING -->
+<div class="modal-backdrop no-print" id="clear-period-modal" onclick="closeModalOnBackdrop(event, 'clear-period-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div class="modal-title" style="color:#b91c1c;">&#9888; Wyczyść grafik (Tydzień / Miesiąc)</div>
+      <button class="btn btn-icon" onclick="closeModal('clear-period-modal')">&#10005;</button>
+    </div>
+    <form onsubmit="submitClearPeriodForm(event)">
+      <div class="modal-body">
+        <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#991b1b;font-weight:600;">
+          Uwaga: operacja usuwa wpisane zmiany z wybranego okresu (przed zapisaniem zmian działa przycisk <strong>Cofnij</strong>).
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="clear-scope-select">Zakres czyszczenia:</label>
+          <select id="clear-scope-select" class="form-select">
+            <option value="week">Bieżący tydzień (Pn–Nd)</option>
+            <option value="month">Cały bieżący miesiąc</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="clear-target-select">Kogo wyczyścić:</label>
+          <select id="clear-target-select" class="form-select">
+            <option value="FILTERED">Zgodnie z aktywnym filtrem zespołu</option>
+            <option value="ALL">Wszyscy pracownicy</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="clear-keep-absences" checked style="width:16px;height:16px;accent-color:#4f46e5;">
+          Zachowaj nieobecności (UW / L4 / W)
+        </label>
+        <div class="form-group">
+          <label class="form-label" for="clear-confirm-input">Aby potwierdzić, wpisz słowo <code>WYCZYSC</code>:</label>
+          <input type="text" id="clear-confirm-input" class="form-input" placeholder="WYCZYSC" required>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('clear-period-modal')">Anuluj</button>
+        <button type="submit" class="btn btn-danger">Wyczyść wybrany okres</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1575,7 +1686,7 @@
 <div class="modal-backdrop no-print" id="team-modal" onclick="closeModalOnBackdrop(event, 'team-modal')">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">Zarządzanie zespołem</div>
+      <div class="modal-title">Zarządzanie zespołem i stałymi zmianami</div>
       <button class="btn btn-icon" onclick="closeModal('team-modal')">&#10005;</button>
     </div>
     <div class="modal-body">
@@ -1586,9 +1697,17 @@
       <div class="form-group">
         <label class="form-label">Dodaj nowego pracownika:</label>
         <input type="text" id="new-emp-name" class="form-input" placeholder="Nazwisko i Imię">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:4px;cursor:pointer;">
-          <input type="checkbox" id="new-emp-sup"> Wyróżnij żółtym kolorem na górze listy
-        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+            <input type="checkbox" id="new-emp-sup"> Wyróżnij żółtym kolorem na górze listy
+          </label>
+          <select id="new-emp-fixed" class="team-fixed-select">
+            <option value="NONE">Tryb: rotacja</option>
+            <option value="S1">Stała I zm. (06–14)</option>
+            <option value="S2">Stała II zm. (14–22)</option>
+            <option value="SAT_ONLY">Tylko soboty (06–14)</option>
+          </select>
+        </div>
       </div>
     </div>
     <div class="modal-foot" style="justify-content:space-between;">
@@ -1670,6 +1789,11 @@
           <option value="invert-only">Tylko odwróć zmiany w okresie źródłowym (6–14 &harr; 14–22)</option>
         </select>
       </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="rotate-skip-fixed" checked style="width:16px;height:16px;accent-color:#4f46e5;">
+        Pomiń osoby ze stałą zmianą przy odwracaniu (6–14 &harr; 14–22)
+      </label>
 
       <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
         <strong>Ochrona nieobecności i sobót:</strong> Soboty zachowują zmianę 06:00–14:00 (nie są odwracane na II zmianę). Jeśli ktoś miał <strong>UW / L4 / W</strong>, przed wykonaniem zobaczysz ostrzeżenie z wyborem zmiany.
@@ -1782,11 +1906,11 @@ const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 const BACKUP_REMINDER_DAYS = 14;
 
 const DEFAULT_EMPLOYEES = [
-  { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true },
-  { id: 'emp_2', name: 'Deryło Grzegorz', isHighlight: false },
-  { id: 'emp_3', name: 'Marczewski Piotrek', isHighlight: false },
-  { id: 'emp_4', name: 'Mikrut Artur', isHighlight: false },
-  { id: 'emp_5', name: 'Pyrcz Damian', isHighlight: false }
+  { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true, fixedShift: 'NONE' },
+  { id: 'emp_2', name: 'Deryło Grzegorz', isHighlight: false, fixedShift: 'NONE' },
+  { id: 'emp_3', name: 'Marczewski Piotrek', isHighlight: false, fixedShift: 'NONE' },
+  { id: 'emp_4', name: 'Mikrut Artur', isHighlight: false, fixedShift: 'NONE' },
+  { id: 'emp_5', name: 'Pyrcz Damian', isHighlight: false, fixedShift: 'NONE' }
 ];
 
 const MONTHS_PL = [
@@ -1817,10 +1941,18 @@ let ui = {
   printScope: 'month',
   rotateScope: 'week',
   quickWeekEmpId: null,
+  quickWeekMode: 'week',
   quickWeekAction: 'S1'
 };
 
 let pendingRotatePlan = null;
+
+function getFixedBadgeHTML(fixedShift) {
+  if (fixedShift === 'S1') return `<span class="emp-fixed-tag emp-fixed-s1">Stała: 6–14</span>`;
+  if (fixedShift === 'S2') return `<span class="emp-fixed-tag emp-fixed-s2">Stała: 14–22</span>`;
+  if (fixedShift === 'SAT_ONLY') return `<span class="emp-fixed-tag emp-fixed-sat">Stała: Sob. 6–14</span>`;
+  return '';
+}
 
 /* --- TRYB EDYCJI, ZAMRAŻANIE SZKICU (5 MIN) I ZMIANA HASŁA --- */
 let isEditUnlocked = false;
@@ -2008,6 +2140,7 @@ function freezeEditMode(isAuto) {
   hasFrozenDraft = dirty;
   closeModal('cell-modal');
   closeModal('quick-week-modal');
+  closeModal('clear-period-modal');
   closeModal('team-modal');
   closeModal('rotate-modal');
   closeModal('rotate-guard-modal');
@@ -2077,8 +2210,10 @@ function updateWorkspaceModeUI() {
 
   const teamBtn = document.getElementById('btn-open-team');
   const rotBtn = document.getElementById('btn-open-rotate');
+  const clearBtn = document.getElementById('btn-open-clear-period');
   if (teamBtn) teamBtn.disabled = !isEditUnlocked;
   if (rotBtn) rotBtn.disabled = !isEditUnlocked;
+  if (clearBtn) clearBtn.disabled = !isEditUnlocked;
 
   document.querySelectorAll('.sub-toolbar .brush-btn').forEach(btn => {
     btn.disabled = !isEditUnlocked;
@@ -2338,7 +2473,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       state.employees = Array.isArray(parsed.employees) && parsed.employees.length
-        ? parsed.employees
+        ? parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp }))
         : JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
       state.shifts = parsed.shifts || {};
       state.notes = parsed.notes || {};
@@ -2589,8 +2724,11 @@ function renderScheduleTable() {
     tbody += `<tr class="${emp.isHighlight ? 'row-highlight' : ''}">`;
     tbody += `<td class="col-emp">
       <div class="emp-cell-inner">
-        <div class="emp-name">${escapeHtml(emp.name)}</div>
-        <button type="button" class="quick-week-btn" onclick="openQuickWeekModal('${emp.id}')" title="Szybko wypełnij tydzień Pn–Pt dla tej osoby">Pn–Pt</button>
+        <div class="emp-meta">
+          <div class="emp-name">${escapeHtml(emp.name)}</div>
+          ${getFixedBadgeHTML(emp.fixedShift)}
+        </div>
+        <button type="button" class="quick-week-btn" onclick="openQuickWeekModal('${emp.id}')" title="Szybki układ / rotacja / stała zmiana">&#9889;</button>
       </div>
     </td>`;
 
@@ -2764,7 +2902,7 @@ function renderShiftPill(shift, warn) {
   </div>`;
 }
 
-/* --- QUICK WEEK (PN-PT) MODAL NEXT TO EMPLOYEE NAME --- */
+/* --- QUICK WEEK / ALTERNATING MONTH / FIXED SHIFT MODAL (ICON ⚡) --- */
 function getWeeksOptionsForCurrentView() {
   const options = [];
   if (ui.viewMode === 'week') {
@@ -2820,9 +2958,57 @@ function getQuickWeekTargetDates(monISO) {
     const y = d.getFullYear();
     if (!holCache[y]) holCache[y] = getPolishHolidaysMap(y);
     if (holCache[y][iso]) continue;
-    result.push({ date: d, iso });
+    result.push({ date: d, iso, type: ui.quickWeekAction });
   }
   return result;
+}
+
+function getAlternatingMonthPlan() {
+  const start = document.getElementById('qw-alt-start').value || 'S1';
+  const mDays = getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
+  const holMap = getPolishHolidaysMap(ui.currentDate.getFullYear());
+  const weekOrder = [];
+  const plan = [];
+
+  mDays.forEach(d => {
+    const dow = d.getDay();
+    if (dow < 1 || dow > 5) return;
+    const iso = formatDateISO(d);
+    if (holMap[iso]) return;
+    const monISO = formatDateISO(getWeekDays(d)[0]);
+    let wi = weekOrder.indexOf(monISO);
+    if (wi === -1) {
+      weekOrder.push(monISO);
+      wi = weekOrder.length - 1;
+    }
+    plan.push({
+      date: d,
+      iso,
+      type: (wi % 2 === 0) ? start : (start === 'S1' ? 'S2' : 'S1')
+    });
+  });
+  return plan;
+}
+
+function getFixedMonthPlan() {
+  const mode = document.getElementById('qw-fixed-shift').value || 'S1';
+  const incSat = document.getElementById('qw-fixed-include-sat').checked;
+  const mDays = getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
+  const holMap = getPolishHolidaysMap(ui.currentDate.getFullYear());
+  const plan = [];
+
+  mDays.forEach(d => {
+    const dow = d.getDay();
+    const iso = formatDateISO(d);
+    if (holMap[iso]) return;
+    if (mode === 'SAT_ONLY') {
+      if (dow === 6) plan.push({ date: d, iso, type: 'S1' });
+    } else {
+      if (dow >= 1 && dow <= 5) plan.push({ date: d, iso, type: mode });
+      if (dow === 6 && incSat) plan.push({ date: d, iso, type: 'S1' });
+    }
+  });
+  return plan;
 }
 
 function openQuickWeekModal(empId) {
@@ -2832,14 +3018,37 @@ function openQuickWeekModal(empId) {
   if (!emp) return;
 
   ui.quickWeekEmpId = empId;
-  document.getElementById('qw-modal-title').textContent = `Szybki tydzień (Pn–Pt) • ${emp.name}`;
+  document.getElementById('qw-modal-title').textContent = `⚡ ${emp.name}`;
 
   const sel = document.getElementById('qw-week-select');
   const opts = getWeeksOptionsForCurrentView();
   sel.innerHTML = opts.map(o => `<option value="${o.monISO}" ${o.isDefault ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
 
+  if (emp.fixedShift && emp.fixedShift !== 'NONE') {
+    document.getElementById('qw-fixed-shift').value = emp.fixedShift;
+    document.getElementById('qw-fixed-include-sat').checked = emp.fixedShift === 'SAT_ONLY';
+    setQuickWeekMode('fixed-month');
+  } else {
+    document.getElementById('qw-fixed-shift').value = 'S1';
+    document.getElementById('qw-fixed-include-sat').checked = false;
+    setQuickWeekMode('week');
+  }
+
   selectQuickWeekAction('S1');
   openModal('quick-week-modal');
+}
+
+function setQuickWeekMode(mode) {
+  ui.quickWeekMode = mode;
+  document.getElementById('qw-tab-week').classList.toggle('active', mode === 'week');
+  document.getElementById('qw-tab-alt-month').classList.toggle('active', mode === 'alt-month');
+  document.getElementById('qw-tab-fixed-month').classList.toggle('active', mode === 'fixed-month');
+
+  document.getElementById('qw-week-section').style.display = mode === 'week' ? '' : 'none';
+  document.getElementById('qw-alt-section').style.display = mode === 'alt-month' ? '' : 'none';
+  document.getElementById('qw-fixed-section').style.display = mode === 'fixed-month' ? '' : 'none';
+  document.getElementById('qw-action-section').style.display = mode === 'week' ? '' : 'none';
+  updateQuickWeekGuardPreview();
 }
 
 function selectQuickWeekAction(action) {
@@ -2856,7 +3065,12 @@ function updateQuickWeekGuardPreview() {
   const guardBox = document.getElementById('qw-guard-box');
   if (!empId || !sel || !guardBox) return;
 
-  const targetDays = getQuickWeekTargetDates(sel.value);
+  const targetDays = ui.quickWeekMode === 'fixed-month'
+    ? getFixedMonthPlan()
+    : (ui.quickWeekMode === 'alt-month'
+      ? getAlternatingMonthPlan()
+      : getQuickWeekTargetDates(sel.value));
+
   const existingItems = [];
   let hasAbsences = false;
 
@@ -2875,9 +3089,10 @@ function updateQuickWeekGuardPreview() {
 
   guardBox.style.display = 'flex';
   document.getElementById('qw-guard-title').textContent = hasAbsences
-    ? 'Bezpiecznik: wykryto urlop / L4 / wolne lub inne wpisy w Pn–Pt:'
-    : 'Wykryto już wpisane zmiany w dniach Pn–Pt:';
-  document.getElementById('qw-guard-details').textContent = existingItems.join(', ');
+    ? 'Bezpiecznik: wykryto urlop / L4 / wolne lub inne wpisy:'
+    : 'Wykryto już wpisane zmiany w wybranym zakresie:';
+  document.getElementById('qw-guard-details').textContent =
+    existingItems.slice(0, 12).join(', ') + (existingItems.length > 12 ? ` (+${existingItems.length - 12} więcej)` : '');
 
   const modeSel = document.getElementById('qw-conflict-mode');
   if (modeSel) {
@@ -2890,12 +3105,17 @@ function applyQuickWeekTemplate() {
   recordActivity();
 
   const empId = ui.quickWeekEmpId;
+  const emp = state.employees.find(e => e.id === empId);
   const monISO = document.getElementById('qw-week-select').value;
-  const action = ui.quickWeekAction;
-  const targetDays = getQuickWeekTargetDates(monISO);
+  const mode = ui.quickWeekMode;
+  const targetDays = mode === 'fixed-month'
+    ? getFixedMonthPlan()
+    : (mode === 'alt-month'
+      ? getAlternatingMonthPlan()
+      : getQuickWeekTargetDates(monISO));
 
   if (!targetDays.length) {
-    alert('W wybranym tygodniu brak dni roboczych Pn–Pt do uzupełnienia.');
+    alert('W wybranym zakresie brak dni roboczych do uzupełnienia.');
     return;
   }
 
@@ -2907,7 +3127,15 @@ function applyQuickWeekTemplate() {
   pushUndoSnapshot();
   let changed = 0;
 
-  targetDays.forEach(({ iso }) => {
+  if (mode === 'fixed-month' && emp && document.getElementById('qw-fixed-save-profile').checked) {
+    const newFixed = document.getElementById('qw-fixed-shift').value || 'NONE';
+    if (emp.fixedShift !== newFixed) {
+      emp.fixedShift = newFixed;
+      changed++;
+    }
+  }
+
+  targetDays.forEach(({ iso, type }) => {
     const key = `${empId}_${iso}`;
     const existing = state.shifts[key];
 
@@ -2916,14 +3144,14 @@ function applyQuickWeekTemplate() {
       if (conflictMode === 'PROTECT_ABSENCE' && isAbsenceType(existing.type)) return;
     }
 
-    if (action === 'CLEAR') {
+    if (type === 'CLEAR') {
       if (existing) {
         delete state.shifts[key];
         changed++;
       }
     } else {
       const preservedNote = existing && existing.note ? existing.note : '';
-      state.shifts[key] = buildShiftObject(action, preservedNote);
+      state.shifts[key] = buildShiftObject(type, preservedNote);
       changed++;
     }
   });
@@ -2937,7 +3165,69 @@ function applyQuickWeekTemplate() {
   renderAll();
 }
 
-/* --- MONTHLY & CELL NOTES + QUICK COPY TO CLIPBOARD --- */
+/* --- CLEAR PERIOD MODAL --- */
+function openClearPeriodModal() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  document.getElementById('clear-scope-select').value = ui.viewMode === 'week' ? 'week' : 'month';
+  document.getElementById('clear-target-select').value = ui.filterEmpId !== 'ALL' ? 'FILTERED' : 'ALL';
+  document.getElementById('clear-keep-absences').checked = true;
+  document.getElementById('clear-confirm-input').value = '';
+  openModal('clear-period-modal');
+  setTimeout(() => {
+    const inp = document.getElementById('clear-confirm-input');
+    if (inp) inp.focus();
+  }, 60);
+}
+
+function submitClearPeriodForm(e) {
+  e.preventDefault();
+  if (!isEditUnlocked) return;
+  recordActivity();
+
+  const confirmText = (document.getElementById('clear-confirm-input').value || '').trim().toUpperCase();
+  if (confirmText !== 'WYCZYSC') {
+    alert('Wpisz dokładnie słowo WYCZYSC, aby potwierdzić wyczyszczenie okresu.');
+    return;
+  }
+
+  const scope = document.getElementById('clear-scope-select').value;
+  const target = document.getElementById('clear-target-select').value;
+  const keepAbsences = document.getElementById('clear-keep-absences').checked;
+
+  const days = scope === 'week'
+    ? getWeekDays(ui.currentDate)
+    : getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
+
+  const targetEmps = (target === 'FILTERED' && ui.filterEmpId !== 'ALL')
+    ? state.employees.filter(emp => emp.id === ui.filterEmpId)
+    : state.employees;
+
+  pushUndoSnapshot();
+  let removed = 0;
+
+  days.forEach(d => {
+    const iso = formatDateISO(d);
+    targetEmps.forEach(emp => {
+      const key = `${emp.id}_${iso}`;
+      const s = state.shifts[key];
+      if (!s) return;
+      if (keepAbsences && isAbsenceType(s.type)) return;
+      delete state.shifts[key];
+      removed++;
+    });
+  });
+
+  if (removed === 0 && undoStack.length) {
+    undoStack.pop();
+  }
+
+  saveState();
+  closeModal('clear-period-modal');
+  renderAll();
+}
+
+/* --- MONTHLY & CELL NOTES --- */
 function getMonthCellNotes() {
   const mKey = getMonthKey(ui.currentDate);
   const items = [];
@@ -2971,48 +3261,6 @@ function renderNotesBox() {
   const textarea = document.getElementById('schedule-notes');
   if (document.activeElement !== textarea) {
     textarea.value = state.notes[mKey] || '';
-  }
-}
-
-function copySummaryToClipboard() {
-  const days = ui.viewMode === 'week'
-    ? getWeekDays(ui.currentDate)
-    : [new Date(), addDays(new Date(), 1)];
-
-  const lines = ['Grafik EMTOR Sokołów Małopolski:'];
-  days.forEach(d => {
-    const iso = formatDateISO(d);
-    const dow = d.getDay();
-    const dayLabel = `${DAYS_SHORT_PL[dow]} ${d.getDate()}.${pad2(d.getMonth() + 1)}`;
-    const s1 = [], s2 = [], other = [];
-    state.employees.forEach(emp => {
-      const s = state.shifts[`${emp.id}_${iso}`];
-      if (!s) return;
-      if (s.type === 'S1') s1.push(emp.name);
-      else if (s.type === 'S2') s2.push(emp.name);
-      else if (s.type === 'CUSTOM') other.push(`${emp.name} (${s.label})`);
-    });
-    if (dow === 6) {
-      const satCrew = [...s1, ...other];
-      lines.push(`• ${dayLabel}: ${satCrew.length ? satCrew.join(', ') + ' (06–14)' : 'BRAK OBSADY'}`);
-    } else if (dow === 0) {
-      if (s1.length || s2.length || other.length) {
-        lines.push(`• ${dayLabel}: ${[...s1, ...s2, ...other].join(', ')}`);
-      }
-    } else {
-      lines.push(`• ${dayLabel} | 6–14: ${s1.join(', ') || '—'} | 14–22: ${s2.join(', ') || '—'}${other.length ? ' | Inne: ' + other.join(', ') : ''}`);
-    }
-  });
-
-  const text = lines.join('\n');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      alert('Skopiowano obsadę do schowka — możesz wkleić w SMS lub WhatsApp.');
-    }).catch(() => {
-      prompt('Skopiuj tekst (Ctrl+C):', text);
-    });
-  } else {
-    prompt('Skopiuj tekst (Ctrl+C):', text);
   }
 }
 
@@ -3181,7 +3429,13 @@ function renderTeamList() {
   container.innerHTML = state.employees.map(emp => `
     <div class="team-row ${emp.isHighlight ? 'is-sup' : ''}">
       <div style="font-weight:700;font-size:13.5px;">${escapeHtml(emp.name)}</div>
-      <div style="display:flex;gap:6px;">
+      <div class="team-controls">
+        <select class="team-fixed-select" onchange="setEmployeeFixedShift('${emp.id}', this.value)" title="Profil stałej zmiany">
+          <option value="NONE" ${(!emp.fixedShift || emp.fixedShift === 'NONE') ? 'selected' : ''}>Tryb: rotacja</option>
+          <option value="S1" ${emp.fixedShift === 'S1' ? 'selected' : ''}>Stała I zm. (06–14)</option>
+          <option value="S2" ${emp.fixedShift === 'S2' ? 'selected' : ''}>Stała II zm. (14–22)</option>
+          <option value="SAT_ONLY" ${emp.fixedShift === 'SAT_ONLY' ? 'selected' : ''}>Tylko soboty (06–14)</option>
+        </select>
         <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="toggleHighlight('${emp.id}')">
           ${emp.isHighlight ? 'Usuń żółty' : 'Żółty kolor'}
         </button>
@@ -3191,11 +3445,24 @@ function renderTeamList() {
   `).join('');
 }
 
+function setEmployeeFixedShift(id, val) {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  const emp = state.employees.find(e => e.id === id);
+  if (emp) {
+    pushUndoSnapshot();
+    emp.fixedShift = val;
+    saveState();
+    renderAll();
+  }
+}
+
 function addEmployee() {
   if (!isEditUnlocked) return;
   recordActivity();
   const nameInput = document.getElementById('new-emp-name');
   const supCheck = document.getElementById('new-emp-sup');
+  const fixedSel = document.getElementById('new-emp-fixed');
   const name = nameInput.value.trim();
   if (!name) return;
 
@@ -3203,10 +3470,12 @@ function addEmployee() {
   state.employees.push({
     id: 'emp_' + Date.now(),
     name,
-    isHighlight: supCheck.checked
+    isHighlight: supCheck.checked,
+    fixedShift: fixedSel ? fixedSel.value : 'NONE'
   });
   nameInput.value = '';
   supCheck.checked = false;
+  if (fixedSel) fixedSel.value = 'NONE';
 
   saveState();
   renderTeamList();
@@ -3309,7 +3578,7 @@ function openRotateModal() {
   empList.innerHTML = state.employees.map(e => `
     <label class="rotate-employee-row">
       <input type="checkbox" class="rotate-employee-checkbox" value="${escapeHtml(String(e.id))}" checked onchange="updateRotateEmployeeCount()">
-      <span>${escapeHtml(e.name)}</span>
+      <span>${escapeHtml(e.name)}${e.fixedShift && e.fixedShift !== 'NONE' ? ' <strong>(stała)</strong>' : ''}</span>
     </label>`).join('');
   updateRotateEmployeeCount();
 
@@ -3366,9 +3635,13 @@ function isAbsenceType(type) {
   return type === 'UW' || type === 'L4' || type === 'W';
 }
 
-function buildRotationOperations(scope, transform, targetEmployees) {
+function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
   const ops = [];
   let nextCurrentDate = null;
+
+  const activeEmployees = (skipFixed && transform !== 'copy')
+    ? targetEmployees.filter(emp => !emp.fixedShift || emp.fixedShift === 'NONE')
+    : targetEmployees;
 
   if (scope === 'week') {
     const srcMon = parseISODateLocal(document.getElementById('rot-src-week').value);
@@ -3379,7 +3652,7 @@ function buildRotationOperations(scope, transform, targetEmployees) {
         const d = addDays(srcMon, i);
         const iso = formatDateISO(d);
         const isSat = d.getDay() === 6;
-        targetEmployees.forEach(emp => {
+        activeEmployees.forEach(emp => {
           const s = state.shifts[`${emp.id}_${iso}`];
           if (!s) return;
           ops.push({
@@ -3405,7 +3678,7 @@ function buildRotationOperations(scope, transform, targetEmployees) {
         if (!holCache[y]) holCache[y] = getPolishHolidaysMap(y);
         if (holCache[y][dstISO]) continue;
 
-        targetEmployees.forEach(emp => {
+        activeEmployees.forEach(emp => {
           const s = state.shifts[`${emp.id}_${srcISO}`];
           if (!s) return;
           const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
@@ -3432,7 +3705,7 @@ function buildRotationOperations(scope, transform, targetEmployees) {
       srcDays.forEach(d => {
         const iso = formatDateISO(d);
         const isSat = d.getDay() === 6;
-        targetEmployees.forEach(emp => {
+        activeEmployees.forEach(emp => {
           const s = state.shifts[`${emp.id}_${iso}`];
           if (!s) return;
           ops.push({
@@ -3450,7 +3723,7 @@ function buildRotationOperations(scope, transform, targetEmployees) {
       const srcSnapshot = srcDays.map(d => {
         const iso = formatDateISO(d);
         const empMap = {};
-        targetEmployees.forEach(emp => {
+        activeEmployees.forEach(emp => {
           const s = state.shifts[`${emp.id}_${iso}`];
           if (s) empMap[emp.id] = { ...s };
         });
@@ -3468,7 +3741,7 @@ function buildRotationOperations(scope, transform, targetEmployees) {
         if (!candidates.length) return;
         const chosen = candidates[Math.min(weekIdx, candidates.length - 1)];
 
-        targetEmployees.forEach(emp => {
+        activeEmployees.forEach(emp => {
           const srcShift = chosen.empMap[emp.id];
           if (!srcShift) return;
           const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
@@ -3511,14 +3784,16 @@ function prepareCopyOrRotate() {
   recordActivity();
   const transform = document.getElementById('rotate-transform-select').value;
   const targetEmployees = getSelectedRotateEmployees();
+  const skipFixed = document.getElementById('rotate-skip-fixed').checked;
+
   if (!targetEmployees.length) {
     alert('Zaznacz przynajmniej jednego pracownika, którego zmiany mają być kopiowane lub rotowane.');
     return;
   }
 
-  const plan = buildRotationOperations(ui.rotateScope, transform, targetEmployees);
+  const plan = buildRotationOperations(ui.rotateScope, transform, targetEmployees, skipFixed);
   if (!plan.ops.length) {
-    alert('Wybrany okres źródłowy nie zawierał żadnych wpisanych zmian do przeniesienia.');
+    alert('Wybrany okres źródłowy nie zawierał żadnych wpisanych zmian do przeniesienia (lub wybrano wyłącznie osoby ze stałą zmianą).');
     return;
   }
 
@@ -3798,7 +4073,8 @@ function applyImportedObject(parsed) {
   state.employees = data.employees.map(emp => ({
     id: emp.id,
     name: emp.name.trim(),
-    isHighlight: !!emp.isHighlight
+    isHighlight: !!emp.isHighlight,
+    fixedShift: emp.fixedShift || 'NONE'
   }));
   state.shifts = data.shifts;
   state.notes = data.notes || {};
