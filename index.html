@@ -182,6 +182,11 @@
     background: #fef2f2;
     border-color: #fca5a5;
   }
+  .mode-bar.is-frozen {
+    border-left-color: #0284c7;
+    background: #f0f9ff;
+    border-color: #7dd3fc;
+  }
   .mode-info {
     display: flex;
     align-items: center;
@@ -209,6 +214,11 @@
     background: #fee2e2;
     color: #991b1b;
     border: 1px solid #ef4444;
+  }
+  .mode-bar.is-frozen .mode-pill {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #0284c7;
   }
   .mode-desc {
     color: var(--text-muted);
@@ -727,7 +737,7 @@
     overflow: hidden;
     animation: modalIn 0.16s ease-out;
   }
-  .modal.modal-sm { max-width: 390px; }
+  .modal.modal-sm { max-width: 400px; }
   .modal.modal-wide { max-width: 1120px; }
   @keyframes modalIn {
     from { opacity: 0; transform: scale(0.96) translateY(6px); }
@@ -1064,7 +1074,7 @@
 </header>
 
 <main class="container no-print">
-  <!-- ACCESS & WORKSPACE DRAFT BAR (EXCEL-LIKE SAVE / UNDO / DISCARD) -->
+  <!-- ACCESS & WORKSPACE DRAFT BAR (FROZEN DRAFT + 5 MIN AUTO-LOCK + PASSWORD CHANGE) -->
   <section class="card mode-bar" id="mode-bar">
     <div class="mode-info">
       <span class="mode-pill" id="mode-pill">&#128274; Tylko podgląd</span>
@@ -1072,10 +1082,11 @@
     </div>
     <div class="mode-actions">
       <button id="btn-unlock-edit" class="btn btn-amber" type="button" onclick="openUnlockModal()">&#128274; Odblokuj edycję</button>
+      <button id="btn-change-pass" class="btn" type="button" style="display:none;" onclick="openChangePasswordModal()">&#128273; Zmień hasło</button>
       <button id="btn-undo-step" class="btn" type="button" style="display:none;" onclick="undoLastStep()" disabled>&#8630; Cofnij (0)</button>
       <button id="btn-discard-draft" class="btn btn-danger" type="button" style="display:none;" onclick="discardDraftChanges()" disabled>&#10005; Odrzuć wszystko</button>
       <button id="btn-save-draft" class="btn btn-emerald" type="button" style="display:none;" onclick="saveDraftChanges()">&#128190; Zapisz zmiany</button>
-      <button id="btn-lock-edit" class="btn" type="button" style="display:none;" onclick="lockEditMode()">&#128275; Zablokuj</button>
+      <button id="btn-lock-edit" class="btn" type="button" style="display:none;" onclick="freezeEditMode(false)">&#10052; Zamroź / Zablokuj</button>
     </div>
   </section>
 
@@ -1167,13 +1178,50 @@
           <input type="password" id="unlock-password-input" class="form-input" placeholder="Wpisz hasło..." autocomplete="current-password" required>
           <span id="unlock-error-msg" style="display:none;color:#dc2626;font-size:12px;font-weight:700;">Nieprawidłowe hasło. Spróbuj ponownie.</span>
         </div>
+        <div id="unlock-frozen-note" style="display:none;font-size:12px;color:#075985;background:#f0f9ff;padding:9px 11px;border-radius:8px;border:1px solid #7dd3fc;">
+          Masz <strong>zamrożony szkic</strong>. Po wpisaniu hasła wrócisz bezpośrednio do niezapisanych zmian.
+        </div>
         <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
-          Po odblokowaniu wejdziesz w <strong>tryb roboczy</strong> — możesz testować zmiany, cofać kroki i zatwierdzić je przyciskiem <strong>Zapisz zmiany</strong>.
+          Po <strong>5 minutach bezczynności</strong> edycja zamraża się automatycznie, zachowując niezapisany szkic do ponownego wpisania hasła.
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" onclick="closeModal('unlock-modal')">Anuluj</button>
         <button type="submit" class="btn btn-primary">Odblokuj</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-backdrop no-print" id="change-pass-modal" onclick="closeModalOnBackdrop(event, 'change-pass-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div class="modal-title">&#128273; Zmień hasło (to urządzenie)</div>
+      <button class="btn btn-icon" onclick="closeModal('change-pass-modal')">&#10005;</button>
+    </div>
+    <form onsubmit="submitChangePasswordForm(event)">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="old-pass-input">Obecne hasło:</label>
+          <input type="password" id="old-pass-input" class="form-input" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-pass-input">Nowe hasło (min. 4 znaki):</label>
+          <input type="password" id="new-pass-input" class="form-input" minlength="4" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-pass-confirm-input">Powtórz nowe hasło:</label>
+          <input type="password" id="new-pass-confirm-input" class="form-input" minlength="4" autocomplete="new-password" required>
+        </div>
+        <span id="change-pass-error" style="display:none;color:#dc2626;font-size:12px;font-weight:700;"></span>
+        <div style="font-size:11.5px;color:var(--text-muted);background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+          Nowe hasło zapisze się lokalnie w pamięci przeglądarki na tym urządzeniu (nie zmienia hasła na innych urządzeniach).
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('change-pass-modal')">Anuluj</button>
+        <button type="submit" class="btn btn-emerald">Zapisz nowe hasło</button>
       </div>
     </form>
   </div>
@@ -1364,7 +1412,7 @@
           <button class="btn btn-emerald" onclick="exportCSV()">&#128202; Pobierz arkusz CSV (Excel)</button>
           <button class="btn btn-primary" onclick="exportJSON()">&#128230; Pobierz kopię JSON</button>
         </div>
-        <span style="font-size:11.5px;color:var(--text-muted)">Jeśli przeglądarka zablokuje pobieranie pliku, użyj poniższego pola tekstowego (Kopiuj / Wklej).</span>
+        <span style="font-size:11.5px;color:var(--text-muted)">Jeśli przeglądarka zablokuje pobieranie pliku, użyj pola tekstowego poniżej (Kopiuj / Wklej).</span>
       </div>
 
       <hr style="border:none;border-top:1px solid var(--border)">
@@ -1425,8 +1473,10 @@
 
 <script>
 const STORAGE_KEY = 'emtor_grafik_v6';
+const PASS_STORAGE_KEY = 'emtor_admin_pass_hash_v1';
 // SHA-256 dla hasla: emtor2027
 const ADMIN_PASS_HASH = '7e8c9e0b1644a428340099985a82394127b1ac99b1793a8955d0d508a22f343e';
+const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 
 const DEFAULT_EMPLOYEES = [
   { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true },
@@ -1465,11 +1515,17 @@ let ui = {
   rotateScope: 'week'
 };
 
-/* --- TRYB EDYCJI I ROBOCZY SZKIC (JAK W EXCELU) --- */
+/* --- TRYB EDYCJI, ZAMRAŻANIE SZKICU (5 MIN) I ZMIANA HASŁA --- */
 let isEditUnlocked = false;
+let hasFrozenDraft = false;
 let baselineSnapshotStr = '';
 let undoStack = [];
 const MAX_UNDO_STEPS = 40;
+let lastActivityAt = Date.now();
+
+function getActivePassHash() {
+  return safeGetStorage(PASS_STORAGE_KEY) || ADMIN_PASS_HASH;
+}
 
 async function sha256Hex(text) {
   if (window.crypto && window.crypto.subtle) {
@@ -1479,11 +1535,24 @@ async function sha256Hex(text) {
   return text === 'emtor2027' ? ADMIN_PASS_HASH : '';
 }
 
+function recordActivity() {
+  lastActivityAt = Date.now();
+}
+
+function checkInactivityFreeze() {
+  if (!isEditUnlocked) return;
+  if (Date.now() - lastActivityAt >= INACTIVITY_TIMEOUT_MS) {
+    freezeEditMode(true);
+  }
+}
+
 function openUnlockModal() {
   const input = document.getElementById('unlock-password-input');
   const err = document.getElementById('unlock-error-msg');
+  const frozenNote = document.getElementById('unlock-frozen-note');
   if (input) input.value = '';
   if (err) err.style.display = 'none';
+  if (frozenNote) frozenNote.style.display = (hasFrozenDraft && hasUnsavedDraftChanges()) ? 'block' : 'none';
   openModal('unlock-modal');
   setTimeout(() => { if (input) input.focus(); }, 60);
 }
@@ -1494,23 +1563,91 @@ async function submitUnlockForm(e) {
   const err = document.getElementById('unlock-error-msg');
   const val = (input ? input.value : '').trim();
   const hash = await sha256Hex(val);
+  const customSaved = Boolean(safeGetStorage(PASS_STORAGE_KEY));
+  const expectedHash = getActivePassHash();
 
-  if (hash !== ADMIN_PASS_HASH && val !== 'emtor2027') {
+  const isValid = customSaved
+    ? hash === expectedHash
+    : (hash === expectedHash || val === 'emtor2027');
+
+  if (!isValid) {
     if (err) err.style.display = 'block';
     if (input) { input.select(); input.focus(); }
     return;
   }
 
+  if (!baselineSnapshotStr) {
+    baselineSnapshotStr = JSON.stringify(state);
+  }
   isEditUnlocked = true;
-  baselineSnapshotStr = JSON.stringify(state);
-  undoStack = [];
+  hasFrozenDraft = false;
+  recordActivity();
   closeModal('unlock-modal');
   updateWorkspaceModeUI();
   renderAll();
 }
 
+function openChangePasswordModal() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  ['old-pass-input', 'new-pass-input', 'new-pass-confirm-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const err = document.getElementById('change-pass-error');
+  if (err) err.style.display = 'none';
+  openModal('change-pass-modal');
+  setTimeout(() => {
+    const oldInp = document.getElementById('old-pass-input');
+    if (oldInp) oldInp.focus();
+  }, 60);
+}
+
+async function submitChangePasswordForm(e) {
+  e.preventDefault();
+  recordActivity();
+  const err = document.getElementById('change-pass-error');
+  const oldVal = (document.getElementById('old-pass-input').value || '').trim();
+  const newVal = (document.getElementById('new-pass-input').value || '').trim();
+  const confirmVal = (document.getElementById('new-pass-confirm-input').value || '').trim();
+
+  const oldHash = await sha256Hex(oldVal);
+  const customSaved = Boolean(safeGetStorage(PASS_STORAGE_KEY));
+  const expectedHash = getActivePassHash();
+  const oldOk = customSaved
+    ? oldHash === expectedHash
+    : (oldHash === expectedHash || oldVal === 'emtor2027');
+
+  if (!oldOk) {
+    err.textContent = 'Obecne hasło jest nieprawidłowe.';
+    err.style.display = 'block';
+    return;
+  }
+  if (newVal.length < 4) {
+    err.textContent = 'Nowe hasło musi mieć co najmniej 4 znaki.';
+    err.style.display = 'block';
+    return;
+  }
+  if (newVal !== confirmVal) {
+    err.textContent = 'Nowe hasła nie są takie same.';
+    err.style.display = 'block';
+    return;
+  }
+
+  const newHash = await sha256Hex(newVal);
+  if (!newHash) {
+    err.textContent = 'Przeglądarka nie obsługuje szyfrowania SHA-256 w tym trybie.';
+    err.style.display = 'block';
+    return;
+  }
+
+  safeSetStorage(PASS_STORAGE_KEY, newHash);
+  closeModal('change-pass-modal');
+  alert('Hasło administratora zostało zmienione na tym urządzeniu.');
+}
+
 function hasUnsavedDraftChanges() {
-  if (!isEditUnlocked) return false;
+  if (!baselineSnapshotStr) return false;
   return JSON.stringify(state) !== baselineSnapshotStr;
 }
 
@@ -1524,6 +1661,7 @@ function pushUndoSnapshot() {
 
 function undoLastStep() {
   if (!isEditUnlocked || !undoStack.length) return;
+  recordActivity();
   const prevStr = undoStack.pop();
   state = JSON.parse(prevStr);
   updateWorkspaceModeUI();
@@ -1532,39 +1670,44 @@ function undoLastStep() {
 
 function discardDraftChanges() {
   if (!isEditUnlocked || !hasUnsavedDraftChanges()) return;
+  recordActivity();
   if (!confirm('Odrzucić wszystkie niezapisane zmiany i wrócić do ostatniego zapisanego grafiku?')) return;
   state = JSON.parse(baselineSnapshotStr);
   undoStack = [];
+  hasFrozenDraft = false;
+  lastNoteUndoMonth = '';
   updateWorkspaceModeUI();
   renderAll();
 }
 
 function saveDraftChanges() {
   if (!isEditUnlocked) return;
+  recordActivity();
   safeSetStorage(STORAGE_KEY, JSON.stringify(state));
   baselineSnapshotStr = JSON.stringify(state);
   undoStack = [];
+  hasFrozenDraft = false;
+  lastNoteUndoMonth = '';
   isEditUnlocked = false;
   updateWorkspaceModeUI();
   renderAll();
   alert('Zmiany zostały zapisane, a grafik zablokowany do podglądu.');
 }
 
-function lockEditMode() {
+function freezeEditMode(isAuto) {
   if (!isEditUnlocked) return;
-  if (hasUnsavedDraftChanges()) {
-    const saveFirst = confirm('Masz niezapisane zmiany!\n\nKliknij OK, aby ZAPISAĆ zmiany przed zablokowaniem.\nKliknij Anuluj, jeśli chcesz je ODRZUCIĆ.');
-    if (saveFirst) {
-      saveDraftChanges();
-      return;
-    } else {
-      state = JSON.parse(baselineSnapshotStr);
-    }
-  }
+  const dirty = hasUnsavedDraftChanges();
   isEditUnlocked = false;
-  undoStack = [];
+  hasFrozenDraft = dirty;
+  closeModal('cell-modal');
+  closeModal('team-modal');
+  closeModal('rotate-modal');
+  closeModal('change-pass-modal');
   updateWorkspaceModeUI();
   renderAll();
+  if (isAuto && dirty) {
+    console.info('Auto-blokada po 5 minutach bezczynności — szkic zamrożony do ponownego wpisania hasła.');
+  }
 }
 
 function updateWorkspaceModeUI() {
@@ -1572,35 +1715,42 @@ function updateWorkspaceModeUI() {
   const pill = document.getElementById('mode-pill');
   const desc = document.getElementById('mode-desc');
   const btnUnlock = document.getElementById('btn-unlock-edit');
+  const btnChangePass = document.getElementById('btn-change-pass');
   const btnUndo = document.getElementById('btn-undo-step');
   const btnDiscard = document.getElementById('btn-discard-draft');
   const btnSave = document.getElementById('btn-save-draft');
   const btnLock = document.getElementById('btn-lock-edit');
 
   const dirty = hasUnsavedDraftChanges();
+  const frozen = !isEditUnlocked && dirty;
 
   document.body.classList.toggle('view-only', !isEditUnlocked);
 
   if (bar) {
     bar.classList.toggle('is-editing', isEditUnlocked && !dirty);
     bar.classList.toggle('has-changes', isEditUnlocked && dirty);
+    bar.classList.toggle('is-frozen', frozen);
   }
   if (pill) {
-    if (!isEditUnlocked) pill.innerHTML = '&#128274; Tylko podgląd';
+    if (frozen) pill.innerHTML = '&#10052; Zamrożony szkic';
+    else if (!isEditUnlocked) pill.innerHTML = '&#128274; Tylko podgląd';
     else if (dirty) pill.innerHTML = '&#9998; Niezapisane zmiany (Szkic)';
     else pill.innerHTML = '&#128275; Tryb roboczy (Edycja)';
   }
   if (desc) {
-    if (!isEditUnlocked) {
+    if (frozen) {
+      desc.textContent = 'Niezapisane zmiany są zamrożone (zablokowano edycję). Odblokuj hasłem, aby wrócić do szkicu i kliknąć „Zapisz zmiany”.';
+    } else if (!isEditUnlocked) {
       desc.textContent = 'Przeglądanie i wydruk dostępne dla wszystkich. Kliknij „Odblokuj edycję”, aby wprowadzać zmiany.';
     } else if (dirty) {
-      desc.textContent = 'Zmiany nie są jeszcze zapisane na stałe. Możesz cofnąć kroki, odrzucić całość albo kliknąć „Zapisz zmiany”.';
+      desc.textContent = 'Szkic nie jest jeszcze zapisany. Auto-zamrożenie po 5 min bezczynności. Wyjście bez kliknięcia „Zapisz zmiany” odrzuci szkic.';
     } else {
-      desc.textContent = 'Edycja odblokowana. Wprowadzane zmiany działają w trybie roboczym do momentu kliknięcia „Zapisz zmiany”.';
+      desc.textContent = 'Edycja odblokowana (auto-zamrożenie po 5 min bezczynności). Zmiany utrwalisz przyciskiem „Zapisz zmiany”.';
     }
   }
 
   if (btnUnlock) btnUnlock.style.display = isEditUnlocked ? 'none' : '';
+  if (btnChangePass) btnChangePass.style.display = isEditUnlocked ? '' : 'none';
   if (btnUndo) {
     btnUndo.style.display = isEditUnlocked ? '' : 'none';
     btnUndo.disabled = undoStack.length === 0;
@@ -1648,9 +1798,19 @@ function updateWorkspaceModeUI() {
 window.addEventListener('beforeunload', function(e) {
   if (hasUnsavedDraftChanges()) {
     e.preventDefault();
-    e.returnValue = '';
+    e.returnValue = 'Masz niezapisane zmiany w grafiku. Czy na pewno chcesz wyjść bez zapisywania?';
   }
 });
+
+['pointerdown', 'keydown', 'wheel', 'input', 'focus'].forEach(ev => {
+  window.addEventListener(ev, recordActivity, { passive: true });
+});
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) {
+    checkInactivityFreeze();
+  }
+});
+setInterval(checkInactivityFreeze, 15000);
 
 /* --- SAFE STORAGE WRAPPER --- */
 const memoryFallback = {};
@@ -1791,6 +1951,7 @@ function loadState() {
     seedInitialWeek();
   }
   sortEmployeesHighlightFirst();
+  baselineSnapshotStr = JSON.stringify(state);
 }
 
 function saveState() {
@@ -1800,6 +1961,7 @@ function saveState() {
   }
   try {
     safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    baselineSnapshotStr = JSON.stringify(state);
   } catch (e) {}
 }
 
@@ -1887,6 +2049,7 @@ function goToday() {
 
 function selectBrush(brush) {
   if (!isEditUnlocked) return;
+  recordActivity();
   ui.selectedBrush = brush;
   document.querySelectorAll('.brush-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.brush === brush);
@@ -2144,6 +2307,7 @@ function renderNotesBox() {
 let lastNoteUndoMonth = '';
 function saveMonthlyNote(val) {
   if (!isEditUnlocked) return;
+  recordActivity();
   const mKey = getMonthKey(ui.currentDate);
   if (lastNoteUndoMonth !== mKey) {
     pushUndoSnapshot();
@@ -2157,6 +2321,7 @@ function saveMonthlyNote(val) {
 function handleCellClick(empId, dateStr) {
   hideCustomTooltip();
   if (!isEditUnlocked) return;
+  recordActivity();
 
   const key = `${empId}_${dateStr}`;
   const brush = ui.selectedBrush;
@@ -2210,6 +2375,7 @@ function buildShiftObject(type, note) {
 
 function applyQuickShift(type) {
   if (!isEditUnlocked || !ui.editingCell) return;
+  recordActivity();
   pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
@@ -2227,6 +2393,7 @@ function applyQuickShift(type) {
 
 function saveCustomShift() {
   if (!isEditUnlocked || !ui.editingCell) return;
+  recordActivity();
   pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
@@ -2254,6 +2421,7 @@ function saveCustomShift() {
 /* --- TEAM MANAGEMENT --- */
 function openTeamModal() {
   if (!isEditUnlocked) return;
+  recordActivity();
   renderTeamList();
   openModal('team-modal');
 }
@@ -2275,6 +2443,7 @@ function renderTeamList() {
 
 function addEmployee() {
   if (!isEditUnlocked) return;
+  recordActivity();
   const nameInput = document.getElementById('new-emp-name');
   const supCheck = document.getElementById('new-emp-sup');
   const name = nameInput.value.trim();
@@ -2296,6 +2465,7 @@ function addEmployee() {
 
 function toggleHighlight(id) {
   if (!isEditUnlocked) return;
+  recordActivity();
   const emp = state.employees.find(e => e.id === id);
   if (emp) {
     pushUndoSnapshot();
@@ -2308,6 +2478,7 @@ function toggleHighlight(id) {
 
 function removeEmployee(id) {
   if (!isEditUnlocked) return;
+  recordActivity();
   if (state.employees.length <= 1) {
     alert('W grafiku musi pozostać co najmniej jeden pracownik.');
     return;
@@ -2322,6 +2493,7 @@ function removeEmployee(id) {
 
 function resetDefaultTeam() {
   if (!isEditUnlocked) return;
+  recordActivity();
   pushUndoSnapshot();
   state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
   ui.filterEmpId = 'ALL';
@@ -2367,6 +2539,7 @@ function setRotateScope(scope) {
 
 function openRotateModal() {
   if (!isEditUnlocked) return;
+  recordActivity();
   const mondays = getRollingMondays();
   const srcWeekSel = document.getElementById('rot-src-week');
   const dstWeekSel = document.getElementById('rot-dst-week');
@@ -2440,6 +2613,7 @@ function invertShift(shift) {
 
 function executeCopyOrRotate() {
   if (!isEditUnlocked) return;
+  recordActivity();
   const transform = document.getElementById('rotate-transform-select').value;
   const targetEmployees = getSelectedRotateEmployees();
   if (!targetEmployees.length) {
@@ -2632,6 +2806,7 @@ function applyImportedObject(parsed) {
     alert('Odblokuj edycję hasłem przed wczytaniem kopii zapasowej.');
     return false;
   }
+  recordActivity();
   const data = parsed && parsed.data && parsed.data.employees ? parsed.data : parsed;
   if (!data || !Array.isArray(data.employees) || !data.employees.length ||
       !data.employees.every(emp => emp && typeof emp.id === 'string' && typeof emp.name === 'string') ||
