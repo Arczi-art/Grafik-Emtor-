@@ -547,6 +547,15 @@
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+    cursor: pointer;
+    flex: 1;
+    border-radius: 6px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    transition: background 0.12s;
+  }
+  .emp-meta:hover {
+    background: rgba(79, 70, 229, 0.08);
   }
   .emp-fixed-tag {
     display: inline-flex;
@@ -595,6 +604,24 @@
   tr.row-highlight td.day-cell {
     background-color: rgba(254, 240, 138, 0.28);
   }
+
+  /* CLICKED EMPLOYEE ROW FOCUS */
+  body.has-row-focus tbody tr:not(.row-focused) td {
+    opacity: 0.42;
+    transition: opacity 0.14s ease;
+  }
+  tr.row-focused td.col-emp {
+    background: #e0e7ff !important;
+    border-left: 4px solid var(--primary) !important;
+    box-shadow: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+  }
+  tr.row-focused td.day-cell,
+  tr.row-focused td.sum-td,
+  tr.row-focused td.sum-total {
+    background-color: rgba(79, 70, 229, 0.11) !important;
+    box-shadow: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+  }
+
   .emp-name {
     font-weight: 700;
     font-size: 13px;
@@ -680,6 +707,10 @@
   td.day-cell.is-sat { background: rgba(239, 246, 255, 0.55); }
   td.day-cell.is-sun { background: rgba(254, 242, 242, 0.55); }
   td.day-cell.is-holiday { background: rgba(254, 226, 226, 0.65); }
+  td.day-cell.is-locked {
+    outline: 1.5px solid #0f172a;
+    outline-offset: -2px;
+  }
 
   /* SHIFT PILLS */
   .shift-pill {
@@ -725,6 +756,21 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  }
+  .lock-badge {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #fef08a;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.28);
   }
   .note-dot {
     position: absolute;
@@ -930,6 +976,38 @@
   .quick-option.is-selected {
     outline: 2.5px solid var(--primary);
     outline-offset: 1px;
+  }
+
+  .swap-preview-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .swap-warn-box {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+    line-height: 1.4;
+  }
+  .lock-toggle-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
   }
 
   .team-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1346,6 +1424,7 @@
 
       <div class="toolbar-group">
         <button id="btn-open-team" class="btn" onclick="openTeamModal()" disabled>&#128101; Zespół (<span id="team-count">5</span>)</button>
+        <button id="btn-open-swap" class="btn btn-amber" onclick="openSwapModal()" disabled>&#8644; Zamień osoby</button>
         <button id="btn-open-rotate" class="btn" onclick="openRotateModal()" disabled>&#128260; Kopiuj / Rotacja</button>
         <button id="btn-open-clear-period" class="btn btn-danger" onclick="openClearPeriodModal()" disabled>&#128465; Wyczyść okres</button>
         <button class="btn" type="button" onclick="openModal('backup-modal')" id="btn-open-backup">&#128190; Eksport / Import <span id="backup-warn-dot" class="backup-dot" title="Warto pobrać aktualną kopię JSON"></span></button>
@@ -1408,6 +1487,8 @@
     <div class="legend-item"><span class="legend-swatch" style="background:var(--uw-bg);border-color:var(--uw-border)"></span> UW – Urlop wypoczynkowy</div>
     <div class="legend-item"><span class="legend-swatch" style="background:var(--l4-bg);border-color:var(--l4-border)"></span> L4 – Zwolnienie lekarskie</div>
     <div class="legend-item"><span class="legend-swatch" style="background:var(--custom-bg);border-color:var(--custom-border)"></span> Wpis własny (inne godziny)</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#0f172a;border-color:#0f172a"></span> &#128274; Zatwierdzony / zablokowany dzień</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#e0e7ff;border-color:#4f46e5"></span> Wyróżniony wiersz osoby (kliknij nazwisko)</div>
     <div class="legend-item"><span class="legend-swatch" style="background:#fee2e2;border-color:#fca5a5"></span> Święto ustawowe w Polsce (łagodniejsze ostrzeżenie o braku obsady)</div>
     <div class="legend-item"><span style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center;">!</span> Ostrzeżenie: brak 11h odpoczynku (14–22 &rarr; 6–14)</div>
   </div>
@@ -1473,6 +1554,51 @@
         <button type="submit" class="btn btn-emerald">Zapisz nowe hasło</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- SWAP TWO EMPLOYEES MODAL -->
+<div class="modal-backdrop no-print" id="swap-modal" onclick="closeModalOnBackdrop(event, 'swap-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div class="modal-title">&#8644; Zamień dwie osoby miejscami</div>
+      <button class="btn btn-icon" onclick="closeModal('swap-modal')">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="swap-scope">Zakres zamiany:</label>
+        <select id="swap-scope" class="form-select" onchange="updateSwapPreview()">
+          <option value="day">Wybrany dzień</option>
+          <option value="week">Cały tydzień (Pn–Nd)</option>
+        </select>
+      </div>
+      <div class="form-group" id="swap-day-group">
+        <label class="form-label" for="swap-date">Dzień:</label>
+        <input type="date" id="swap-date" class="form-input" onchange="updateSwapPreview()">
+      </div>
+      <div class="form-group" id="swap-week-group" style="display:none;">
+        <label class="form-label" for="swap-week">Tydzień (Pn–Nd):</label>
+        <select id="swap-week" class="form-select" onchange="updateSwapPreview()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="swap-emp-a">Osoba A:</label>
+        <select id="swap-emp-a" class="form-select" onchange="updateSwapPreview()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="swap-emp-b">Osoba B:</label>
+        <select id="swap-emp-b" class="form-select" onchange="updateSwapPreview()"></select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="swap-skip-locked" checked style="width:16px;height:16px;accent-color:#4f46e5;" onchange="updateSwapPreview()">
+        Pomiń zablokowane (zatwierdzone) dni &#128274;
+      </label>
+      <div id="swap-preview" class="swap-preview-box"></div>
+      <div id="swap-warn" class="swap-warn-box"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closeModal('swap-modal')">Anuluj</button>
+      <button type="button" id="btn-apply-swap" class="btn btn-emerald" onclick="applySwapEmployees()">&#8644; Zamień miejscami</button>
+    </div>
   </div>
 </div>
 
@@ -1552,7 +1678,7 @@
       </div>
 
       <div style="font-size:11.5px;color:var(--text-muted);background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-        Święta ustawowe w Polsce są pomijane automatycznie.
+        Święta ustawowe w Polsce oraz zablokowane dni (&#128274;) są pomijane automatycznie.
       </div>
     </div>
     <div class="modal-foot">
@@ -1592,6 +1718,10 @@
           <input type="checkbox" id="clear-keep-absences" checked style="width:16px;height:16px;accent-color:#4f46e5;">
           Zachowaj nieobecności (UW / L4 / W)
         </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="clear-skip-locked" checked style="width:16px;height:16px;accent-color:#4f46e5;">
+          Pomiń zablokowane (zatwierdzone) dni &#128274;
+        </label>
         <div class="form-group">
           <label class="form-label" for="clear-confirm-input">Aby potwierdzić, wpisz słowo <code>WYCZYSC</code>:</label>
           <input type="text" id="clear-confirm-input" class="form-input" placeholder="WYCZYSC" required>
@@ -1613,57 +1743,71 @@
       <button class="btn btn-icon" onclick="closeModal('cell-modal')">&#10005;</button>
     </div>
     <div class="modal-body">
+      <div class="lock-toggle-box">
+        <div>
+          <div style="font-size:13px;font-weight:800;">Blokada dnia (zatwierdzony)</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Chroni komórkę przed pędzlem, zamianą, rotacją i czyszczeniem.</div>
+        </div>
+        <button type="button" id="btn-toggle-cell-lock" class="btn" onclick="toggleCurrentCellLock()">&#128275; Zablokuj dzień</button>
+      </div>
+
+      <div id="cell-lock-banner" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;">
+        &#128274; Ten dzień jest zatwierdzony i zablokowany. Odblokuj go powyżej, aby zmienić wpis.
+      </div>
+
       <div id="cell-holiday-banner" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;"></div>
       <div id="cell-saturday-banner" style="display:none;background:#eff6ff;color:#1e40af;border:1px solid #93c5fd;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;">
         Sobota robocza: obowiązuje tylko jedna zmiana <strong>06:00–14:00</strong> (1 osoba na warsztacie).
       </div>
 
-      <div class="form-label">Szybki wybór statusu:</div>
-      <div class="quick-grid">
-        <button class="quick-option" style="background:var(--s1-bg);color:var(--s1-text);border-color:var(--s1-border)" onclick="applyQuickShift('S1')">
-          <span id="cell-opt-s1-title">I zmiana</span><span>06:00 – 14:00</span>
-        </button>
-        <button id="cell-opt-s2" class="quick-option" style="background:var(--s2-bg);color:var(--s2-text);border-color:var(--s2-border)" onclick="applyQuickShift('S2')">
-          <span>II zmiana</span><span>14:00 – 22:00</span>
-        </button>
-        <button class="quick-option" style="background:var(--uw-bg);color:var(--uw-text);border-color:var(--uw-border)" onclick="applyQuickShift('UW')">
-          <span>Urlop (UW)</span><span>8h</span>
-        </button>
-        <button class="quick-option" style="background:var(--l4-bg);color:var(--l4-text);border-color:var(--l4-border)" onclick="applyQuickShift('L4')">
-          <span>Chorobowe (L4)</span><span>8h</span>
-        </button>
-        <button class="quick-option" style="background:var(--w-bg);color:var(--w-text);border-color:var(--w-border)" onclick="applyQuickShift('W')">
-          <span>Dzień wolny (W)</span><span>0h</span>
-        </button>
-        <button class="quick-option" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="applyQuickShift('CLEAR')">
-          <span>Wyczyść dzień</span><span>&#10005;</span>
-        </button>
-      </div>
+      <div id="cell-editable-fields" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-label">Szybki wybór statusu:</div>
+        <div class="quick-grid">
+          <button class="quick-option" style="background:var(--s1-bg);color:var(--s1-text);border-color:var(--s1-border)" onclick="applyQuickShift('S1')">
+            <span id="cell-opt-s1-title">I zmiana</span><span>06:00 – 14:00</span>
+          </button>
+          <button id="cell-opt-s2" class="quick-option" style="background:var(--s2-bg);color:var(--s2-text);border-color:var(--s2-border)" onclick="applyQuickShift('S2')">
+            <span>II zmiana</span><span>14:00 – 22:00</span>
+          </button>
+          <button class="quick-option" style="background:var(--uw-bg);color:var(--uw-text);border-color:var(--uw-border)" onclick="applyQuickShift('UW')">
+            <span>Urlop (UW)</span><span>8h</span>
+          </button>
+          <button class="quick-option" style="background:var(--l4-bg);color:var(--l4-text);border-color:var(--l4-border)" onclick="applyQuickShift('L4')">
+            <span>Chorobowe (L4)</span><span>8h</span>
+          </button>
+          <button class="quick-option" style="background:var(--w-bg);color:var(--w-text);border-color:var(--w-border)" onclick="applyQuickShift('W')">
+            <span>Dzień wolny (W)</span><span>0h</span>
+          </button>
+          <button class="quick-option" style="background:#fff;color:#dc2626;border-color:#fecaca" onclick="applyQuickShift('CLEAR')">
+            <span>Wyczyść dzień</span><span>&#10005;</span>
+          </button>
+        </div>
 
-      <hr style="border:none;border-top:1px solid var(--border)">
+        <hr style="border:none;border-top:1px solid var(--border)">
 
-      <div class="form-group">
-        <label class="form-label">Lub wpisz własne godziny (manualnie):</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div>
-            <span style="font-size:11px;color:var(--text-muted)">Od godziny:</span>
-            <input type="time" id="custom-start" class="form-input" value="08:00">
-          </div>
-          <div>
-            <span style="font-size:11px;color:var(--text-muted)">Do godziny:</span>
-            <input type="time" id="custom-end" class="form-input" value="16:00">
+        <div class="form-group">
+          <label class="form-label">Lub wpisz własne godziny (manualnie):</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Od godziny:</span>
+              <input type="time" id="custom-start" class="form-input" value="08:00">
+            </div>
+            <div>
+              <span style="font-size:11px;color:var(--text-muted)">Do godziny:</span>
+              <input type="time" id="custom-end" class="form-input" value="16:00">
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label">Notatka do dnia (opcjonalnie):</label>
-        <input type="text" id="cell-note" class="form-input" placeholder="np. szkolenie, nadgodziny, odbiór...">
+        <div class="form-group">
+          <label class="form-label">Notatka do dnia (opcjonalnie):</label>
+          <input type="text" id="cell-note" class="form-input" placeholder="np. szkolenie, nadgodziny, odbiór...">
+        </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModal('cell-modal')">Anuluj</button>
-      <button class="btn btn-primary" onclick="saveCustomShift()">Zapisz wpis własny</button>
+      <button id="btn-save-custom-shift" class="btn btn-primary" onclick="saveCustomShift()">Zapisz wpis własny</button>
     </div>
   </div>
 </div>
@@ -1796,7 +1940,7 @@
       </label>
 
       <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
-        <strong>Ochrona nieobecności i sobót:</strong> Soboty zachowują zmianę 06:00–14:00 (nie są odwracane na II zmianę). Jeśli ktoś miał <strong>UW / L4 / W</strong>, przed wykonaniem zobaczysz ostrzeżenie z wyborem zmiany.
+        <strong>Ochrona nieobecności, sobót i blokad:</strong> Soboty zachowują zmianę 06:00–14:00 (nie są odwracane na II zmianę), a zablokowane dni (&#128274;) są automatycznie pomijane. Jeśli ktoś miał <strong>UW / L4 / W</strong>, przed wykonaniem zobaczysz ostrzeżenie z wyborem zmiany.
       </div>
     </div>
     <div class="modal-foot">
@@ -1929,6 +2073,7 @@ const DAYS_SHORT_PL = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
 let state = {
   employees: [],
   shifts: {},
+  locks: {},
   notes: {}
 };
 
@@ -1937,6 +2082,7 @@ let ui = {
   currentDate: new Date(),
   selectedBrush: 'menu',
   filterEmpId: 'ALL',
+  focusedEmpId: null,
   editingCell: null,
   printScope: 'month',
   rotateScope: 'week',
@@ -2103,6 +2249,7 @@ function undoLastStep() {
   recordActivity();
   const prevStr = undoStack.pop();
   state = JSON.parse(prevStr);
+  if (!state.locks) state.locks = {};
   updateWorkspaceModeUI();
   renderAll();
 }
@@ -2112,6 +2259,7 @@ function discardDraftChanges() {
   recordActivity();
   if (!confirm('Odrzucić wszystkie niezapisane zmiany i wrócić do ostatniego zapisanego grafiku?')) return;
   state = JSON.parse(baselineSnapshotStr);
+  if (!state.locks) state.locks = {};
   undoStack = [];
   hasFrozenDraft = false;
   lastNoteUndoMonth = '';
@@ -2139,6 +2287,7 @@ function freezeEditMode(isAuto) {
   isEditUnlocked = false;
   hasFrozenDraft = dirty;
   closeModal('cell-modal');
+  closeModal('swap-modal');
   closeModal('quick-week-modal');
   closeModal('clear-period-modal');
   closeModal('team-modal');
@@ -2167,6 +2316,7 @@ function updateWorkspaceModeUI() {
   const frozen = !isEditUnlocked && dirty;
 
   document.body.classList.toggle('view-only', !isEditUnlocked);
+  document.body.classList.toggle('has-row-focus', Boolean(ui.focusedEmpId));
 
   if (bar) {
     bar.classList.toggle('is-editing', isEditUnlocked && !dirty);
@@ -2183,7 +2333,7 @@ function updateWorkspaceModeUI() {
     if (frozen) {
       desc.textContent = 'Niezapisane zmiany są zamrożone (zablokowano edycję). Odblokuj hasłem, aby wrócić do szkicu i kliknąć „Zapisz zmiany”.';
     } else if (!isEditUnlocked) {
-      desc.textContent = 'Przeglądanie i wydruk dostępne dla wszystkich. Kliknij „Odblokuj edycję”, aby wprowadzać zmiany.';
+      desc.textContent = 'Przeglądanie i wydruk dostępne dla wszystkich. Kliknij nazwisko, aby wyróżnić osobę, lub „Odblokuj edycję”.';
     } else if (dirty) {
       desc.textContent = 'Szkic nie jest jeszcze zapisany. Auto-zamrożenie po 5 min bezczynności. Wyjście bez kliknięcia „Zapisz zmiany” odrzuci szkic.';
     } else {
@@ -2209,9 +2359,11 @@ function updateWorkspaceModeUI() {
   if (btnLock) btnLock.style.display = isEditUnlocked ? '' : 'none';
 
   const teamBtn = document.getElementById('btn-open-team');
+  const swapBtn = document.getElementById('btn-open-swap');
   const rotBtn = document.getElementById('btn-open-rotate');
   const clearBtn = document.getElementById('btn-open-clear-period');
   if (teamBtn) teamBtn.disabled = !isEditUnlocked;
+  if (swapBtn) swapBtn.disabled = !isEditUnlocked;
   if (rotBtn) rotBtn.disabled = !isEditUnlocked;
   if (clearBtn) clearBtn.disabled = !isEditUnlocked;
 
@@ -2266,6 +2418,10 @@ document.addEventListener('keydown', function(e) {
     return;
   }
   let changed = false;
+  if (ui.focusedEmpId) {
+    ui.focusedEmpId = null;
+    changed = true;
+  }
   if (ui.filterEmpId !== 'ALL') {
     ui.filterEmpId = 'ALL';
     changed = true;
@@ -2476,14 +2632,17 @@ function loadState() {
         ? parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp }))
         : JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
       state.shifts = parsed.shifts || {};
+      state.locks = parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {};
       state.notes = parsed.notes || {};
     } else {
       state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+      state.locks = {};
       seedInitialWeek();
       safeSetStorage(STORAGE_KEY, JSON.stringify(state));
     }
   } catch (e) {
     state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+    state.locks = {};
     seedInitialWeek();
   }
   sortEmployeesHighlightFirst();
@@ -2597,6 +2756,11 @@ function setFilterEmp(id) {
   renderAll();
 }
 
+function toggleFocusEmployee(empId) {
+  ui.focusedEmpId = (ui.focusedEmpId === empId) ? null : empId;
+  renderAll();
+}
+
 /* --- REST VIOLATION CHECK --- */
 function hasRestViolation(empId, date) {
   const todayShift = state.shifts[`${empId}_${formatDateISO(date)}`];
@@ -2650,6 +2814,9 @@ function renderQuickFilterBar() {
   });
   if (ui.filterEmpId !== 'ALL') {
     html += `<button type="button" class="filter-clear-btn" onclick="setFilterEmp('ALL')" title="Pokaż wszystkich (lub naciśnij Esc)">&#10005; Wyczyść filtr</button>`;
+  }
+  if (ui.focusedEmpId) {
+    html += `<button type="button" class="filter-clear-btn" onclick="toggleFocusEmployee('${ui.focusedEmpId}')" title="Zdejmij wyróżnienie wiersza (lub Esc)">&#10005; Wyróżnienie</button>`;
   }
   bar.innerHTML = html;
 }
@@ -2720,12 +2887,13 @@ function renderScheduleTable() {
     let totalUW = 0;
     let totalSat = 0;
     const weekHours = weeks.map(() => 0);
+    const isFocused = ui.focusedEmpId === emp.id;
 
-    tbody += `<tr class="${emp.isHighlight ? 'row-highlight' : ''}">`;
+    tbody += `<tr class="${emp.isHighlight ? 'row-highlight' : ''} ${isFocused ? 'row-focused' : ''}">`;
     tbody += `<td class="col-emp">
       <div class="emp-cell-inner">
-        <div class="emp-meta">
-          <div class="emp-name">${escapeHtml(emp.name)}</div>
+        <div class="emp-meta" onclick="toggleFocusEmployee('${emp.id}')" title="Kliknij, aby wyróżnić wiersz osoby w tabeli">
+          <div class="emp-name">${escapeHtml(emp.name)}${isFocused ? ' &#128204;' : ''}</div>
           ${getFixedBadgeHTML(emp.fixedShift)}
         </div>
         <button type="button" class="quick-week-btn" onclick="openQuickWeekModal('${emp.id}')" title="Szybki układ / rotacja / stała zmiana">&#9889;</button>
@@ -2736,14 +2904,17 @@ function renderScheduleTable() {
       const iso = formatDateISO(d);
       const dow = d.getDay();
       const holName = holidaysCache[d.getFullYear()][iso];
-      const shift = state.shifts[`${emp.id}_${iso}`];
+      const cellKey = `${emp.id}_${iso}`;
+      const shift = state.shifts[cellKey];
+      const isLocked = Boolean(state.locks && state.locks[cellKey]);
       const warn = hasRestViolation(emp.id, d);
 
       const cellCls = [
         'day-cell',
         dow === 6 ? 'is-sat' : '',
         dow === 0 ? 'is-sun' : '',
-        holName ? 'is-holiday' : ''
+        holName ? 'is-holiday' : '',
+        isLocked ? 'is-locked' : ''
       ].filter(Boolean).join(' ');
 
       if (shift) {
@@ -2755,6 +2926,7 @@ function renderScheduleTable() {
       }
 
       const tipLines = [];
+      if (isLocked) tipLines.push('Zatwierdzony / zablokowany dzień');
       if (holName) tipLines.push('Święto: ' + holName);
       if (shift && shift.note) tipLines.push('Notatka: ' + shift.note);
       const cellTooltipAttr = tipLines.length
@@ -2763,7 +2935,9 @@ function renderScheduleTable() {
 
       tbody += `<td class="${cellCls}" ${cellTooltipAttr} onclick="handleCellClick('${emp.id}', '${iso}')">`;
       if (shift) {
-        tbody += renderShiftPill(shift, warn);
+        tbody += renderShiftPill(shift, warn, isLocked);
+      } else if (isLocked) {
+        tbody += `<div class="shift-pill pill-w"><span class="lock-badge" title="Dzień zatwierdzony i zablokowany">&#128274;</span></div>`;
       }
       tbody += `</td>`;
     });
@@ -2867,7 +3041,7 @@ function updateSaturdayAlertBanner(emptySaturdays) {
   `;
 }
 
-function renderShiftPill(shift, warn) {
+function renderShiftPill(shift, warn, isLocked) {
   let cls = 'pill-custom';
   let mainText = shift.label;
   let subText = `${shift.hours}h`;
@@ -2897,9 +3071,192 @@ function renderShiftPill(shift, warn) {
   return `<div class="shift-pill ${cls}">
     <span>${escapeHtml(mainText)}</span>
     <span class="pill-sub">${escapeHtml(subText)}</span>
+    ${isLocked ? `<span class="lock-badge" title="Dzień zatwierdzony i zablokowany">&#128274;</span>` : ''}
     ${warn ? `<span class="rest-warn" title="Uwaga: mniej niż 11h odpoczynku po zmianie 14–22!">!</span>` : ''}
     ${shift.note ? `<span class="note-dot"></span>` : ''}
   </div>`;
+}
+
+/* --- SWAP TWO EMPLOYEES MODAL --- */
+function openSwapModal() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  if (state.employees.length < 2) {
+    alert('Do zamiany potrzebne są co najmniej dwie osoby na liście zespołu.');
+    return;
+  }
+
+  const opts = state.employees.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+  const selA = document.getElementById('swap-emp-a');
+  const selB = document.getElementById('swap-emp-b');
+  selA.innerHTML = opts;
+  selB.innerHTML = opts;
+  selB.selectedIndex = 1;
+
+  document.getElementById('swap-scope').value = ui.viewMode === 'week' ? 'week' : 'day';
+  document.getElementById('swap-date').value = formatDateISO(ui.currentDate);
+
+  const mondays = getRollingMondays();
+  document.getElementById('swap-week').innerHTML = mondays
+    .map(w => `<option value="${w.iso}" ${w.offset === 0 ? 'selected' : ''}>${w.label}</option>`)
+    .join('');
+
+  document.getElementById('swap-skip-locked').checked = true;
+  updateSwapPreview();
+  openModal('swap-modal');
+}
+
+function getSwapDates() {
+  const scope = document.getElementById('swap-scope').value;
+  document.getElementById('swap-day-group').style.display = scope === 'day' ? '' : 'none';
+  document.getElementById('swap-week-group').style.display = scope === 'week' ? '' : 'none';
+
+  if (scope === 'day') {
+    const val = document.getElementById('swap-date').value;
+    return val ? [val] : [];
+  }
+  const monVal = document.getElementById('swap-week').value;
+  if (!monVal) return [];
+  const mon = parseISODateLocal(monVal);
+  return Array.from({ length: 7 }, (_, i) => formatDateISO(addDays(mon, i)));
+}
+
+function countConsecutiveWorkdaysAround(empId, centerISO, overrideShifts) {
+  const base = parseISODateLocal(centerISO);
+  let maxStreak = 0;
+  let currentStreak = 0;
+  for (let offset = -7; offset <= 7; offset++) {
+    const iso = formatDateISO(addDays(base, offset));
+    const key = `${empId}_${iso}`;
+    const s = Object.prototype.hasOwnProperty.call(overrideShifts, key) ? overrideShifts[key] : state.shifts[key];
+    if (isWorkingShift(s)) {
+      currentStreak++;
+      if (currentStreak > maxStreak) maxStreak = currentStreak;
+    } else {
+      currentStreak = 0;
+    }
+  }
+  return maxStreak;
+}
+
+function formatShiftShort(s) {
+  if (!s) return 'brak';
+  if (s.type === 'S1') return '6–14';
+  if (s.type === 'S2') return '14–22';
+  return s.label || s.type;
+}
+
+function updateSwapPreview() {
+  const idA = document.getElementById('swap-emp-a').value;
+  const idB = document.getElementById('swap-emp-b').value;
+  const skipLocked = document.getElementById('swap-skip-locked').checked;
+  const dates = getSwapDates();
+  const prevBox = document.getElementById('swap-preview');
+  const warnBox = document.getElementById('swap-warn');
+  const applyBtn = document.getElementById('btn-apply-swap');
+
+  if (!idA || !idB || idA === idB || !dates.length) {
+    prevBox.textContent = 'Wybierz dwie różne osoby oraz poprawny termin.';
+    warnBox.style.display = 'none';
+    if (applyBtn) applyBtn.disabled = true;
+    return;
+  }
+  if (applyBtn) applyBtn.disabled = false;
+
+  const empA = state.employees.find(e => e.id === idA);
+  const empB = state.employees.find(e => e.id === idB);
+  const overrideShifts = {};
+  let absenceCount = 0;
+  let lockedSkippedCount = 0;
+  let streak6Employees = new Set();
+
+  const dayRows = [];
+  dates.forEach(iso => {
+    const ka = `${idA}_${iso}`;
+    const kb = `${idB}_${iso}`;
+    const locked = Boolean((state.locks && state.locks[ka]) || (state.locks && state.locks[kb]));
+    const sa = state.shifts[ka] || null;
+    const sb = state.shifts[kb] || null;
+
+    if (skipLocked && locked) {
+      lockedSkippedCount++;
+      dayRows.push(`${iso.slice(5)}: pominięto (🔒)`);
+      return;
+    }
+
+    if ((sa && isAbsenceType(sa.type)) || (sb && isAbsenceType(sb.type))) {
+      absenceCount++;
+    }
+    overrideShifts[ka] = sb;
+    overrideShifts[kb] = sa;
+    dayRows.push(`${iso.slice(5)}: ${formatShiftShort(sa)} ⇄ ${formatShiftShort(sb)}`);
+  });
+
+  dates.forEach(iso => {
+    if (countConsecutiveWorkdaysAround(idA, iso, overrideShifts) >= 6 && empA) streak6Employees.add(empA.name);
+    if (countConsecutiveWorkdaysAround(idB, iso, overrideShifts) >= 6 && empB) streak6Employees.add(empB.name);
+  });
+
+  prevBox.innerHTML = `
+    <div><strong>${escapeHtml(empA ? empA.name : '')}</strong> &#8644; <strong>${escapeHtml(empB ? empB.name : '')}</strong></div>
+    <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(dayRows.join(' • '))}</div>
+  `;
+
+  const warnings = [];
+  if (lockedSkippedCount > 0) {
+    warnings.push(`Zablokowane dni (${lockedSkippedCount}×) zostaną pominięte.`);
+  }
+  if (absenceCount > 0) {
+    warnings.push(`Wykryto UW / L4 / W (${absenceCount}×) w zamienianym zakresie.`);
+  }
+  if (streak6Employees.size > 0) {
+    warnings.push(`Po zamianie wystąpi ciąg ≥ 6 dni pracy pod rząd u: ${Array.from(streak6Employees).join(', ')}.`);
+  }
+
+  if (warnings.length) {
+    warnBox.textContent = warnings.join(' ');
+    warnBox.style.display = 'block';
+  } else {
+    warnBox.style.display = 'none';
+  }
+}
+
+function applySwapEmployees() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+
+  const idA = document.getElementById('swap-emp-a').value;
+  const idB = document.getElementById('swap-emp-b').value;
+  const skipLocked = document.getElementById('swap-skip-locked').checked;
+  const dates = getSwapDates();
+
+  if (!idA || !idB || idA === idB || !dates.length) return;
+
+  pushUndoSnapshot();
+  let changed = 0;
+
+  dates.forEach(iso => {
+    const ka = `${idA}_${iso}`;
+    const kb = `${idB}_${iso}`;
+    if (skipLocked && ((state.locks && state.locks[ka]) || (state.locks && state.locks[kb]))) {
+      return;
+    }
+    const sa = state.shifts[ka] ? { ...state.shifts[ka] } : null;
+    const sb = state.shifts[kb] ? { ...state.shifts[kb] } : null;
+    if (!sa && !sb) return;
+
+    if (sb) state.shifts[ka] = sb; else delete state.shifts[ka];
+    if (sa) state.shifts[kb] = sa; else delete state.shifts[kb];
+    changed++;
+  });
+
+  if (changed === 0 && undoStack.length) {
+    undoStack.pop();
+  }
+
+  saveState();
+  closeModal('swap-modal');
+  renderAll();
 }
 
 /* --- QUICK WEEK / ALTERNATING MONTH / FIXED SHIFT MODAL (ICON ⚡) --- */
@@ -3075,7 +3432,9 @@ function updateQuickWeekGuardPreview() {
   let hasAbsences = false;
 
   targetDays.forEach(({ date, iso }) => {
-    const s = state.shifts[`${empId}_${iso}`];
+    const key = `${empId}_${iso}`;
+    if (state.locks && state.locks[key]) return;
+    const s = state.shifts[key];
     if (s) {
       if (isAbsenceType(s.type)) hasAbsences = true;
       existingItems.push(`${DAYS_SHORT_PL[date.getDay()]} ${date.getDate()}.${pad2(date.getMonth() + 1)} (${s.label})`);
@@ -3137,6 +3496,7 @@ function applyQuickWeekTemplate() {
 
   targetDays.forEach(({ iso, type }) => {
     const key = `${empId}_${iso}`;
+    if (state.locks && state.locks[key]) return;
     const existing = state.shifts[key];
 
     if (existing) {
@@ -3172,6 +3532,7 @@ function openClearPeriodModal() {
   document.getElementById('clear-scope-select').value = ui.viewMode === 'week' ? 'week' : 'month';
   document.getElementById('clear-target-select').value = ui.filterEmpId !== 'ALL' ? 'FILTERED' : 'ALL';
   document.getElementById('clear-keep-absences').checked = true;
+  document.getElementById('clear-skip-locked').checked = true;
   document.getElementById('clear-confirm-input').value = '';
   openModal('clear-period-modal');
   setTimeout(() => {
@@ -3194,6 +3555,7 @@ function submitClearPeriodForm(e) {
   const scope = document.getElementById('clear-scope-select').value;
   const target = document.getElementById('clear-target-select').value;
   const keepAbsences = document.getElementById('clear-keep-absences').checked;
+  const skipLocked = document.getElementById('clear-skip-locked').checked;
 
   const days = scope === 'week'
     ? getWeekDays(ui.currentDate)
@@ -3210,6 +3572,7 @@ function submitClearPeriodForm(e) {
     const iso = formatDateISO(d);
     targetEmps.forEach(emp => {
       const key = `${emp.id}_${iso}`;
+      if (skipLocked && state.locks && state.locks[key]) return;
       const s = state.shifts[key];
       if (!s) return;
       if (keepAbsences && isAbsenceType(s.type)) return;
@@ -3306,16 +3669,48 @@ function saveMonthlyNote(val) {
   saveState();
 }
 
-/* --- CELL INTERACTION --- */
+/* --- CELL INTERACTION + LOCK --- */
+function syncCellLockUI(isLocked) {
+  const lockBtn = document.getElementById('btn-toggle-cell-lock');
+  const lockBanner = document.getElementById('cell-lock-banner');
+  const fieldsBox = document.getElementById('cell-editable-fields');
+  const saveBtn = document.getElementById('btn-save-custom-shift');
+
+  if (lockBtn) {
+    lockBtn.innerHTML = isLocked ? '&#128274; Odblokuj dzień' : '&#128275; Zablokuj dzień';
+    lockBtn.className = isLocked ? 'btn btn-amber' : 'btn';
+  }
+  if (lockBanner) lockBanner.style.display = isLocked ? 'block' : 'none';
+  if (fieldsBox) fieldsBox.style.display = isLocked ? 'none' : 'flex';
+  if (saveBtn) saveBtn.style.display = isLocked ? 'none' : '';
+}
+
+function toggleCurrentCellLock() {
+  if (!isEditUnlocked || !ui.editingCell) return;
+  recordActivity();
+  pushUndoSnapshot();
+  if (!state.locks) state.locks = {};
+  const key = `${ui.editingCell.empId}_${ui.editingCell.dateStr}`;
+  if (state.locks[key]) {
+    delete state.locks[key];
+  } else {
+    state.locks[key] = true;
+  }
+  syncCellLockUI(Boolean(state.locks[key]));
+  saveState();
+  renderAll();
+}
+
 function handleCellClick(empId, dateStr) {
   hideCustomTooltip();
   if (!isEditUnlocked) return;
   recordActivity();
 
   const key = `${empId}_${dateStr}`;
+  const isLocked = Boolean(state.locks && state.locks[key]);
   const brush = ui.selectedBrush;
 
-  if (brush === 'menu') {
+  if (brush === 'menu' || isLocked) {
     ui.editingCell = { empId, dateStr };
     const emp = state.employees.find(e => e.id === empId);
     const existing = state.shifts[key];
@@ -3346,6 +3741,7 @@ function handleCellClick(empId, dateStr) {
       document.getElementById('custom-start').value = s.trim();
       document.getElementById('custom-end').value = e.trim();
     }
+    syncCellLockUI(isLocked);
     openModal('cell-modal');
     return;
   }
@@ -3373,10 +3769,11 @@ function buildShiftObject(type, note) {
 
 function applyQuickShift(type) {
   if (!isEditUnlocked || !ui.editingCell) return;
-  recordActivity();
-  pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
+  if (state.locks && state.locks[key]) return;
+  recordActivity();
+  pushUndoSnapshot();
   const note = document.getElementById('cell-note').value.trim();
 
   if (type === 'CLEAR') {
@@ -3391,10 +3788,11 @@ function applyQuickShift(type) {
 
 function saveCustomShift() {
   if (!isEditUnlocked || !ui.editingCell) return;
-  recordActivity();
-  pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
+  if (state.locks && state.locks[key]) return;
+  recordActivity();
+  pushUndoSnapshot();
   const start = document.getElementById('custom-start').value || '08:00';
   const end = document.getElementById('custom-end').value || '16:00';
   const note = document.getElementById('cell-note').value.trim();
@@ -3505,6 +3903,7 @@ function removeEmployee(id) {
   pushUndoSnapshot();
   state.employees = state.employees.filter(e => e.id !== id);
   if (ui.filterEmpId === id) ui.filterEmpId = 'ALL';
+  if (ui.focusedEmpId === id) ui.focusedEmpId = null;
   saveState();
   renderTeamList();
   renderAll();
@@ -3516,6 +3915,7 @@ function resetDefaultTeam() {
   pushUndoSnapshot();
   state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
   ui.filterEmpId = 'ALL';
+  ui.focusedEmpId = null;
   saveState();
   renderTeamList();
   renderAll();
@@ -3653,7 +4053,9 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
         const iso = formatDateISO(d);
         const isSat = d.getDay() === 6;
         activeEmployees.forEach(emp => {
-          const s = state.shifts[`${emp.id}_${iso}`];
+          const dstKey = `${emp.id}_${iso}`;
+          if (state.locks && state.locks[dstKey]) return;
+          const s = state.shifts[dstKey];
           if (!s) return;
           ops.push({
             empId: emp.id,
@@ -3679,9 +4081,11 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
         if (holCache[y][dstISO]) continue;
 
         activeEmployees.forEach(emp => {
+          const dstKey = `${emp.id}_${dstISO}`;
+          if (state.locks && state.locks[dstKey]) return;
           const s = state.shifts[`${emp.id}_${srcISO}`];
           if (!s) return;
-          const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
+          const existing = state.shifts[dstKey] ? { ...state.shifts[dstKey] } : null;
           ops.push({
             empId: emp.id,
             empName: emp.name,
@@ -3706,7 +4110,9 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
         const iso = formatDateISO(d);
         const isSat = d.getDay() === 6;
         activeEmployees.forEach(emp => {
-          const s = state.shifts[`${emp.id}_${iso}`];
+          const dstKey = `${emp.id}_${iso}`;
+          if (state.locks && state.locks[dstKey]) return;
+          const s = state.shifts[dstKey];
           if (!s) return;
           ops.push({
             empId: emp.id,
@@ -3742,9 +4148,11 @@ function buildRotationOperations(scope, transform, targetEmployees, skipFixed) {
         const chosen = candidates[Math.min(weekIdx, candidates.length - 1)];
 
         activeEmployees.forEach(emp => {
+          const dstKey = `${emp.id}_${dstISO}`;
+          if (state.locks && state.locks[dstKey]) return;
           const srcShift = chosen.empMap[emp.id];
           if (!srcShift) return;
-          const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
+          const existing = state.shifts[dstKey] ? { ...state.shifts[dstKey] } : null;
           ops.push({
             empId: emp.id,
             empName: emp.name,
@@ -3793,7 +4201,7 @@ function prepareCopyOrRotate() {
 
   const plan = buildRotationOperations(ui.rotateScope, transform, targetEmployees, skipFixed);
   if (!plan.ops.length) {
-    alert('Wybrany okres źródłowy nie zawierał żadnych wpisanych zmian do przeniesienia (lub wybrano wyłącznie osoby ze stałą zmianą).');
+    alert('Wybrany okres źródłowy nie zawierał żadnych niezablokowanych wpisów do przeniesienia (lub wybrano wyłącznie osoby ze stałą zmianą).');
     return;
   }
 
@@ -3904,6 +4312,8 @@ function applyRotationPlan(plan, empChoices, protectDstAbsences) {
   let changedCount = 0;
 
   plan.ops.forEach(op => {
+    const dstKey = `${op.empId}_${op.dstISO}`;
+    if (state.locks && state.locks[dstKey]) return;
     if (protectDstAbsences && op.existingDstShift && isAbsenceType(op.existingDstShift.type)) {
       return;
     }
@@ -3912,18 +4322,18 @@ function applyRotationPlan(plan, empChoices, protectDstAbsences) {
       const choice = empChoices[op.empId] || 'KEEP';
       if (choice === 'SKIP') return;
       if (choice === 'S1') {
-        state.shifts[`${op.empId}_${op.dstISO}`] = { type: 'S1', label: '06:00-14:00', hours: 8, note: op.srcShift.note || '' };
+        state.shifts[dstKey] = { type: 'S1', label: '06:00-14:00', hours: 8, note: op.srcShift.note || '' };
         changedCount++;
         return;
       }
       if (choice === 'S2') {
-        state.shifts[`${op.empId}_${op.dstISO}`] = { type: 'S2', label: '14:00-22:00', hours: 8, note: op.srcShift.note || '' };
+        state.shifts[dstKey] = { type: 'S2', label: '14:00-22:00', hours: 8, note: op.srcShift.note || '' };
         changedCount++;
         return;
       }
     }
 
-    state.shifts[`${op.empId}_${op.dstISO}`] = { ...op.proposedShift };
+    state.shifts[dstKey] = { ...op.proposedShift };
     changedCount++;
   });
 
@@ -4077,6 +4487,7 @@ function applyImportedObject(parsed) {
     fixedShift: emp.fixedShift || 'NONE'
   }));
   state.shifts = data.shifts;
+  state.locks = data.locks && typeof data.locks === 'object' ? data.locks : {};
   state.notes = data.notes || {};
   saveState();
   closeModal('backup-modal');
