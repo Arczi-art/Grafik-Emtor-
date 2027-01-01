@@ -2157,6 +2157,11 @@
               <input type="time" id="custom-end" class="form-input" value="16:00">
             </div>
           </div>
+          <div style="margin-top:6px;">
+            <span style="font-size:11px;color:var(--text-muted)">Kolor kafelka wpisu własnego (paleta 32 kolorów):</span>
+            <input type="hidden" id="custom-shift-color" value="purple">
+            <div id="custom-shift-color-picker" style="margin-top:3px;"></div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -2327,7 +2332,7 @@
       <div id="backup-status-box" class="backup-status-box">Sprawdzanie statusu kopii zapasowej...</div>
 
       <div style="font-size:12px;color:#0f172a;background:#eef2ff;padding:9px 11px;border-radius:8px;border:1px solid #c7d2fe;line-height:1.45;">
-        <strong>Pełny zrzut urządzenia (JSON):</strong> zapisuje absolutnie wszystkie wpisy w grafiku, ustawienia sobót (liczba osób i zmiany), godziny, kolory, kolejność i definicje statusów, zespół, profile stałych zmian, blokady dni, notatki oraz hasło administratora.
+        <strong>Pełny zrzut urządzenia (JSON):</strong> zapisuje absolutnie wszystkie wpisy w grafiku (wraz z kolorami wpisów własnych), ustawienia sobót (liczba osób i zmiany), godziny, kolory, kolejność i definicje statusów, zespół, profile stałych zmian, blokady dni, notatki oraz hasło administratora.
       </div>
 
       <div class="form-group">
@@ -2569,7 +2574,7 @@ function getSaturdaySummaryText() {
   return `Sobota: ${satRange} (${formatPeoplePl(satCfg.requiredCount)})`;
 }
 
-/* --- SHIFT TYPES HELPERS --- */
+/* --- SHIFT TYPES & COLOR HELPERS --- */
 function getShiftTypes() {
   if (!Array.isArray(state.shiftTypes) || !state.shiftTypes.length) {
     state.shiftTypes = JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
@@ -2590,14 +2595,6 @@ function getWorkShiftShortTag(st, idx) {
   const m = String(st.name || '').trim().match(/^([IVX]+|\d+)/i);
   if (m) return m[1].toUpperCase();
   return ROMAN_NUMERALS[idx] || st.code || String(idx + 1);
-}
-
-function getPrimaryShiftTypes() {
-  const works = getWorkShiftTypes();
-  return {
-    first: works[0] || getShiftTypes()[0],
-    second: works[1] || works[0] || getShiftTypes()[0]
-  };
 }
 
 function isAbsenceType(type) {
@@ -2622,6 +2619,16 @@ function getColorStyleInline(colorKey) {
 
 function getColorObj(colorKey) {
   return COLOR_PRESETS[colorKey] || COLOR_PRESETS.purple;
+}
+
+function getShiftColors(shift) {
+  if (!shift) return COLOR_PRESETS.slate;
+  if (shift.type === 'CUSTOM') {
+    return getColorObj(shift.color || 'purple');
+  }
+  const st = getShiftTypeById(shift.type);
+  if (st) return getColorObj(st.color);
+  return getColorObj(shift.color || 'purple');
 }
 
 /* --- CUSTOM VISUAL COLOR DROPDOWN --- */
@@ -2699,6 +2706,22 @@ function renderNewShiftColorPicker() {
   wrap.innerHTML = buildVisualColorPickerHTML('new-st-picker-box', currentKey, 'selectNewShiftColor');
 }
 
+function selectCustomShiftColor(colorKey) {
+  const hidden = document.getElementById('custom-shift-color');
+  if (hidden) hidden.value = colorKey;
+  closeAllVisualColorPickers();
+  renderCustomShiftColorPicker();
+}
+
+function renderCustomShiftColorPicker() {
+  const wrap = document.getElementById('custom-shift-color-picker');
+  const hidden = document.getElementById('custom-shift-color');
+  if (!wrap) return;
+  const currentKey = (hidden && COLOR_PRESETS[hidden.value]) ? hidden.value : 'purple';
+  if (hidden) hidden.value = currentKey;
+  wrap.innerHTML = buildVisualColorPickerHTML('custom-shift-picker-box', currentKey, 'selectCustomShiftColor');
+}
+
 function computeHoursFromRange(start, end) {
   const [sh, sm] = normalizeTimeStr(start, '08:00').split(':').map(Number);
   const [eh, em] = normalizeTimeStr(end, '16:00').split(':').map(Number);
@@ -2720,7 +2743,6 @@ function formatCompactHoursRange(start, end) {
 function syncDynamicShiftControls() {
   const types = getShiftTypes();
   const workTypes = getWorkShiftTypes();
-  const satPrimary = getSaturdayPrimaryShiftType();
 
   // 1. Header subtitle
   const subEl = document.getElementById('brand-sub-text');
@@ -2761,7 +2783,7 @@ function syncDynamicShiftControls() {
       lHtml += `<div class="legend-item"><span class="legend-swatch" style="background:${c.bg};border-color:${c.border}"></span> ${escapeHtml(desc)}</div>`;
     });
     lHtml += `
-      <div class="legend-item"><span class="legend-swatch" style="background:var(--custom-bg);border-color:var(--custom-border)"></span> Wpis własny (inne godziny)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--custom-bg);border-color:var(--custom-border)"></span> Wpis własny (inne godziny / własny kolor)</div>
       <div class="legend-item"><span class="legend-swatch" style="background:#0f172a;border-color:#0f172a"></span> &#128274; Zatwierdzony / zablokowany dzień</div>
       <div class="legend-item"><span class="legend-swatch" style="background:#e0e7ff;border-color:#4f46e5"></span> Wyróżniony wiersz osoby (kliknij nazwisko)</div>
       <div class="legend-item"><span class="legend-swatch" style="background:#fee2e2;border-color:#fca5a5"></span> Święto ustawowe w Polsce</div>
@@ -3112,6 +3134,7 @@ function deleteShiftType(id) {
     const s = state.shifts[k];
     if (s && s.type === id) {
       s.type = 'CUSTOM';
+      s.color = st.color || 'purple';
       s.label = st.start && st.end ? `${st.start}-${st.end}` : st.code;
     }
   });
@@ -3148,6 +3171,7 @@ function resetDefaultShiftTypes() {
       s.label = def.category === 'WORK' ? `${def.start}-${def.end}` : def.code;
     } else {
       s.type = 'CUSTOM';
+      if (!s.color) s.color = 'purple';
     }
   });
   saveState();
@@ -4231,7 +4255,7 @@ function renderScheduleTable() {
   });
   tbody += `</tbody>`;
 
-  // OBSADA DZIENNA — Z UWZGLĘDNIENIEM RUCHOMEJ OBSADY SOBÓT
+  // OBSADA DZIENNA — Z UWZGLĘDNIENIEM RUCHOMEJ OBSADY SOBÓT I KOLORÓW WPISÓW WŁASNYCH
   const understaffedSaturdays = [];
   let tfoot = `<tfoot><tr><td class="col-emp">Obsada dzienna</td>`;
   days.forEach(d => {
@@ -4241,7 +4265,7 @@ function renderScheduleTable() {
 
     const countsByType = {};
     workTypes.forEach(st => { countsByType[st.id] = 0; });
-    let customCount = 0;
+    const customShiftsToday = [];
     let totalWorking = 0;
 
     state.employees.forEach(emp => {
@@ -4251,7 +4275,7 @@ function renderScheduleTable() {
       if (Object.prototype.hasOwnProperty.call(countsByType, s.type)) {
         countsByType[s.type]++;
       } else {
-        customCount++;
+        customShiftsToday.push(s);
       }
     });
 
@@ -4275,8 +4299,9 @@ function renderScheduleTable() {
           }
           return `<span class="cov-badge" style="background:${c.bg};color:${c.text};" title="${escapeHtml(tip)}">${escapeHtml(shortTag)}: ${count}</span>`;
         }).join('');
-        if (customCount > 0) {
-          badgesHtml += `<span class="cov-badge" style="background:var(--custom-bg);color:var(--custom-text);" title="Wpis własny${escapeHtml(holSuffix)}">Inne: ${customCount}</span>`;
+        if (customShiftsToday.length > 0) {
+          const cColor = getShiftColors(customShiftsToday[0]);
+          badgesHtml += `<span class="cov-badge" style="background:${cColor.bg};color:${cColor.text};" title="Wpis własny${escapeHtml(holSuffix)}">Inne: ${customShiftsToday.length}</span>`;
         }
         const totCls = isUnderstaffed ? 'cov-zero' : (req === 0 && totalWorking === 0 ? '' : 'cov-sat-ok');
         const totTip = `Sobota łącznie: ${totalWorking}/${req} os.${holSuffix}`;
@@ -4321,8 +4346,9 @@ function renderScheduleTable() {
         return `<span class="cov-badge" style="background:${c.bg};color:${c.text};" title="${escapeHtml(tip)}">${escapeHtml(shortTag)}: ${count}</span>`;
       }).join('');
 
-      if (customCount > 0) {
-        badgesHtml += `<span class="cov-badge" style="background:var(--custom-bg);color:var(--custom-text);" title="Wpis własny${escapeHtml(holSuffix)}">Inne: ${customCount}</span>`;
+      if (customShiftsToday.length > 0) {
+        const cColor = getShiftColors(customShiftsToday[0]);
+        badgesHtml += `<span class="cov-badge" style="background:${cColor.bg};color:${cColor.text};" title="Wpis własny${escapeHtml(holSuffix)}">Inne: ${customShiftsToday.length}</span>`;
       }
 
       tfoot += `<td>${badgesHtml}</td>`;
@@ -4355,17 +4381,14 @@ function updateSaturdayAlertBanner(understaffedSaturdays) {
 
 function renderShiftPill(shift, warn, isLocked, isImplicitSunday) {
   const st = shift.type !== 'CUSTOM' ? getShiftTypeById(shift.type) : null;
-  let styleStr = '';
+  const c = getShiftColors(shift);
+  const styleStr = `background:${c.bg};color:${c.text};border-color:${c.border};`;
   let mainText = shift.label;
   let subText = `${shift.hours}h`;
 
   if (st) {
-    const c = getColorObj(st.color);
-    styleStr = `background:${c.bg};color:${c.text};border-color:${c.border};`;
     mainText = st.code;
     subText = st.subLabel || (st.category === 'WORK' ? st.name : `${st.hours}h`);
-  } else {
-    styleStr = 'background:var(--custom-bg);color:var(--custom-text);border-color:var(--custom-border);';
   }
 
   return `<div class="shift-pill ${isImplicitSunday ? 'pill-default-sun' : ''}" style="${styleStr}">
@@ -5145,14 +5168,20 @@ function handleCellClick(empId, dateStr) {
     renderCellQuickOptions(isSat);
 
     document.getElementById('cell-note').value = existing && existing.note ? existing.note : '';
+    const customColorHidden = document.getElementById('custom-shift-color');
     if (existing && existing.type === 'CUSTOM' && existing.label.includes('-')) {
       const [s, e] = existing.label.split('-');
       document.getElementById('custom-start').value = normalizeTimeStr(s, '08:00');
       document.getElementById('custom-end').value = normalizeTimeStr(e, '16:00');
+      if (customColorHidden) {
+        customColorHidden.value = (existing.color && COLOR_PRESETS[existing.color]) ? existing.color : 'purple';
+      }
     } else {
       document.getElementById('custom-start').value = '08:00';
       document.getElementById('custom-end').value = '16:00';
+      if (customColorHidden) customColorHidden.value = 'purple';
     }
+    renderCustomShiftColorPicker();
     syncCellLockUI(isLocked);
     openModal('cell-modal');
     return;
@@ -5210,18 +5239,25 @@ function saveCustomShift() {
   const start = document.getElementById('custom-start').value;
   const end = document.getElementById('custom-end').value;
   const note = document.getElementById('cell-note').value.trim();
+  const colorHidden = document.getElementById('custom-shift-color');
+  const chosenColor = (colorHidden && COLOR_PRESETS[colorHidden.value]) ? colorHidden.value : 'purple';
 
   if (!start || !end) {
     alert('Podaj godzinę rozpoczęcia i zakończenia.');
     return;
   }
-  const hours = computeHoursFromRange(start, end);
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  let diffMins = (eh * 60 + em) - (sh * 60 + sm);
+  if (diffMins <= 0) diffMins += 24 * 60;
+  const hours = Math.round((diffMins / 60) * 10) / 10;
 
   pushUndoSnapshot();
   state.shifts[key] = {
     type: 'CUSTOM',
     label: `${start}-${end}`,
     hours,
+    color: chosenColor,
     note
   };
   saveState();
@@ -5229,7 +5265,7 @@ function saveCustomShift() {
   renderAll();
 }
 
-/* --- TEAM MANAGEMENT --- */
+/* --- TEAM MANAGEMENT + FIXED SHIFT PROFILE --- */
 function openTeamModal() {
   if (!isEditUnlocked) return;
   recordActivity();
@@ -5239,86 +5275,68 @@ function openTeamModal() {
 
 function renderTeamList() {
   const container = document.getElementById('team-list-container');
-  container.innerHTML = state.employees.map((emp) => `
-    <div class="team-row ${emp.isHighlight ? 'is-sup' : ''}">
-      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:165px;">
-        <input type="text" class="form-input" style="font-weight:700;padding:5px 8px;" value="${escapeHtml(emp.name)}" onchange="renameEmployee('${emp.id}', this.value)">
+  container.innerHTML = state.employees.map((emp) => {
+    const fixed = emp.fixedShift || 'NONE';
+    return `
+      <div class="team-row ${emp.isHighlight ? 'is-sup' : ''}">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" ${emp.isHighlight ? 'checked' : ''} onchange="toggleHighlight('${emp.id}')" title="Wyróżnij żółtym kolorem na górze listy">
+          <strong>${escapeHtml(emp.name)}</strong>
+        </div>
+        <div class="team-controls">
+          <select class="team-fixed-select" onchange="setEmployeeFixedShift('${emp.id}', this.value)" title="Stały profil zmiany dla tej osoby">
+            ${buildFixedShiftOptionsHTML(fixed)}
+          </select>
+          <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;" onclick="removeEmployee('${emp.id}')">Usuń</button>
+        </div>
       </div>
-      <div class="team-controls">
-        <select class="team-fixed-select" onchange="setEmployeeFixedShift('${emp.id}', this.value)" title="Stała zmiana przy rotacji">
-          ${buildFixedShiftOptionsHTML(emp.fixedShift)}
-        </select>
-        <button class="btn ${emp.isHighlight ? 'btn-amber' : ''}" style="padding:5px 9px;font-size:12px;" onclick="toggleHighlight('${emp.id}')" title="Wyróżnij żółtym kolorem na górze listy">
-          ${emp.isHighlight ? '&#9733; Wyróżniony' : '&#9734; Zwykły'}
-        </button>
-        <button class="btn btn-danger" style="padding:5px 9px;font-size:12px;" onclick="removeEmployee('${emp.id}')">Usuń</button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-function setEmployeeFixedShift(id, val) {
+function setEmployeeFixedShift(id, fixedVal) {
   if (!isEditUnlocked) return;
   recordActivity();
-  const emp = state.employees.find(e => e.id === id);
-  if (!emp) return;
   pushUndoSnapshot();
-  emp.fixedShift = val || 'NONE';
+  const emp = state.employees.find(e => e.id === id);
+  if (emp) emp.fixedShift = fixedVal || 'NONE';
   saveState();
   renderTeamList();
   renderAll();
 }
 
-function renameEmployee(id, newName) {
-  if (!isEditUnlocked) return;
-  recordActivity();
-  const trimmed = newName.trim();
-  if (!trimmed) return;
-  const emp = state.employees.find(e => e.id === id);
-  if (emp) {
-    pushUndoSnapshot();
-    emp.name = trimmed;
-    saveState();
-    renderAll();
-  }
-}
-
 function toggleHighlight(id) {
   if (!isEditUnlocked) return;
   recordActivity();
+  pushUndoSnapshot();
   const emp = state.employees.find(e => e.id === id);
-  if (emp) {
-    pushUndoSnapshot();
-    emp.isHighlight = !emp.isHighlight;
-    sortEmployeesHighlightFirst();
-    saveState();
-    renderTeamList();
-    renderAll();
-  }
+  if (emp) emp.isHighlight = !emp.isHighlight;
+  sortEmployeesHighlightFirst();
+  saveState();
+  renderTeamList();
+  renderAll();
 }
 
 function addEmployee() {
   if (!isEditUnlocked) return;
   recordActivity();
   const nameInput = document.getElementById('new-emp-name');
-  const supCheck = document.getElementById('new-emp-sup');
-  const fixedSel = document.getElementById('new-emp-fixed');
+  const supInput = document.getElementById('new-emp-sup');
+  const fixedInput = document.getElementById('new-emp-fixed');
   const name = nameInput.value.trim();
-  if (!name) {
-    alert('Wpisz nazwisko i imię pracownika.');
-    return;
-  }
+  if (!name) return;
+
   pushUndoSnapshot();
   state.employees.push({
     id: 'emp_' + Date.now(),
     name,
-    isHighlight: supCheck.checked,
-    fixedShift: fixedSel ? fixedSel.value : 'NONE'
+    isHighlight: supInput.checked,
+    fixedShift: fixedInput ? fixedInput.value : 'NONE'
   });
-  sortEmployeesHighlightFirst();
   nameInput.value = '';
-  supCheck.checked = false;
-  if (fixedSel) fixedSel.value = 'NONE';
+  supInput.checked = false;
+  if (fixedInput) fixedInput.value = 'NONE';
+  sortEmployeesHighlightFirst();
   saveState();
   renderTeamList();
   renderAll();
@@ -5331,8 +5349,7 @@ function removeEmployee(id) {
     alert('Musi pozostać co najmniej jeden pracownik.');
     return;
   }
-  const emp = state.employees.find(e => e.id === id);
-  if (!confirm(`Usunąć pracownika "${emp ? emp.name : ''}" z grafiku?`)) return;
+  if (!confirm('Usunąć tego pracownika z listy?')) return;
   pushUndoSnapshot();
   state.employees = state.employees.filter(e => e.id !== id);
   if (ui.filterEmpId === id) ui.filterEmpId = 'ALL';
@@ -5345,7 +5362,7 @@ function removeEmployee(id) {
 function resetDefaultTeam() {
   if (!isEditUnlocked) return;
   recordActivity();
-  if (!confirm('Przywrócić domyślną listę 5 pracowników (Walewski Wojtek, Deryło Grzegorz, Marczewski Piotrek, Mikrut Artur, Pyrcz Damian)?')) return;
+  if (!confirm('Przywrócić domyślny 5-osobowy skład zespołu (Walewski Wojtek, Deryło Grzegorz, Marczewski Piotrek, Mikrut Artur, Pyrcz Damian)?')) return;
   pushUndoSnapshot();
   state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
   ui.filterEmpId = 'ALL';
@@ -5355,39 +5372,7 @@ function resetDefaultTeam() {
   renderAll();
 }
 
-/* --- ROTATE & COPY --- */
-function parseISODateLocal(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function getRollingMondays() {
-  const baseMon = getWeekDays(ui.currentDate)[0];
-  const list = [];
-  for (let offset = -8; offset <= 12; offset++) {
-    const mon = addDays(baseMon, offset * 7);
-    const sun = addDays(mon, 6);
-    const label = `${mon.getDate()}.${pad2(mon.getMonth() + 1)} – ${sun.getDate()}.${pad2(sun.getMonth() + 1)}.${sun.getFullYear()}` +
-      (offset === 0 ? ' (bieżący)' : offset === 1 ? ' (następny)' : offset === -1 ? ' (poprzedni)' : '');
-    list.push({ iso: formatDateISO(mon), label, offset });
-  }
-  return list;
-}
-
-function getRollingMonths() {
-  const baseY = ui.currentDate.getFullYear();
-  const baseM = ui.currentDate.getMonth();
-  const list = [];
-  for (let offset = -6; offset <= 8; offset++) {
-    const d = new Date(baseY, baseM + offset, 1);
-    const val = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
-    const label = `${MONTHS_PL[d.getMonth()]} ${d.getFullYear()}` +
-      (offset === 0 ? ' (bieżący)' : offset === 1 ? ' (następny)' : offset === -1 ? ' (poprzedni)' : '');
-    list.push({ val, label, offset });
-  }
-  return list;
-}
-
+/* --- ROTATE & COPY (SOURCE -> TARGET, WEEK & MONTH) + ABSENCE & OVERWRITE GUARD --- */
 function setRotateScope(scope) {
   ui.rotateScope = scope;
   document.getElementById('rot-mode-week').classList.toggle('active', scope === 'week');
@@ -5396,385 +5381,296 @@ function setRotateScope(scope) {
   document.getElementById('rot-month-fields').style.display = scope === 'month' ? 'grid' : 'none';
 }
 
+function getRollingMondays() {
+  const baseMonday = getWeekDays(ui.currentDate)[0];
+  const list = [];
+  for (let offset = -8; offset <= 12; offset++) {
+    const mon = addDays(baseMonday, offset * 7);
+    const sun = addDays(mon, 6);
+    const tag = offset === 0 ? ' (bieżący)' : (offset === 1 ? ' (następny)' : (offset === -1 ? ' (poprzedni)' : ''));
+    list.push({
+      iso: formatDateISO(mon),
+      offset,
+      label: `${mon.getDate()}.${pad2(mon.getMonth() + 1)} – ${sun.getDate()}.${pad2(sun.getMonth() + 1)}.${sun.getFullYear()}${tag}`
+    });
+  }
+  return list;
+}
+
+function getRollingMonths() {
+  const y = ui.currentDate.getFullYear();
+  const m = ui.currentDate.getMonth();
+  const list = [];
+  for (let offset = -4; offset <= 6; offset++) {
+    const d = new Date(y, m + offset, 1);
+    const key = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    const tag = offset === 0 ? ' (bieżący)' : (offset === 1 ? ' (następny)' : (offset === -1 ? ' (poprzedni)' : ''));
+    list.push({
+      key,
+      offset,
+      label: `${MONTHS_PL[d.getMonth()]} ${d.getFullYear()}${tag}`
+    });
+  }
+  return list;
+}
+
 function openRotateModal() {
   if (!isEditUnlocked) return;
   recordActivity();
+
   const mondays = getRollingMondays();
-  const srcWeekEl = document.getElementById('rot-src-week');
-  const dstWeekEl = document.getElementById('rot-dst-week');
-  srcWeekEl.innerHTML = mondays.map(w => `<option value="${w.iso}" ${w.offset === 0 ? 'selected' : ''}>${w.label}</option>`).join('');
-  dstWeekEl.innerHTML = mondays.map(w => `<option value="${w.iso}" ${w.offset === 1 ? 'selected' : ''}>${w.label}</option>`).join('');
+  const srcWeekSel = document.getElementById('rot-src-week');
+  const dstWeekSel = document.getElementById('rot-dst-week');
+  srcWeekSel.innerHTML = mondays.map(w => `<option value="${w.iso}" ${w.offset === 0 ? 'selected' : ''}>${w.label}</option>`).join('');
+  dstWeekSel.innerHTML = mondays.map(w => `<option value="${w.iso}" ${w.offset === 1 ? 'selected' : ''}>${w.label}</option>`).join('');
 
   const months = getRollingMonths();
-  const srcMonthEl = document.getElementById('rot-src-month');
-  const dstMonthEl = document.getElementById('rot-dst-month');
-  srcMonthEl.innerHTML = months.map(m => `<option value="${m.val}" ${m.offset === 0 ? 'selected' : ''}>${m.label}</option>`).join('');
-  dstMonthEl.innerHTML = months.map(m => `<option value="${m.val}" ${m.offset === 1 ? 'selected' : ''}>${m.label}</option>`).join('');
+  const srcMonthSel = document.getElementById('rot-src-month');
+  const dstMonthSel = document.getElementById('rot-dst-month');
+  srcMonthSel.innerHTML = months.map(m => `<option value="${m.key}" ${m.offset === 0 ? 'selected' : ''}>${m.label}</option>`).join('');
+  dstMonthSel.innerHTML = months.map(m => `<option value="${m.key}" ${m.offset === 1 ? 'selected' : ''}>${m.label}</option>`).join('');
 
-  setRotateScope(ui.viewMode === 'month' ? 'month' : 'week');
-
-  const detailsEl = document.getElementById('rotate-emp-details');
-  if (detailsEl) detailsEl.open = false;
+  const rotDetails = document.getElementById('rotate-emp-details');
+  if (rotDetails) rotDetails.open = false;
 
   const listEl = document.getElementById('rotate-employee-list');
   listEl.innerHTML = state.employees.map(emp => `
     <label class="rotate-employee-row">
-      <input type="checkbox" class="rot-emp-check" value="${emp.id}" checked onchange="updateRotateEmployeeCount()">
-      <span style="font-weight:700;">${escapeHtml(emp.name)}</span>
+      <input type="checkbox" class="rot-emp-cb" value="${emp.id}" checked onchange="updateRotateEmployeeCount()">
+      <span>${escapeHtml(emp.name)}</span>
       ${getFixedBadgeHTML(emp.fixedShift)}
     </label>
   `).join('');
   updateRotateEmployeeCount();
+
+  setRotateScope(ui.viewMode === 'month' ? 'month' : 'week');
   openModal('rotate-modal');
 }
 
 function setRotateEmployeesChecked(checked) {
-  document.querySelectorAll('.rot-emp-check').forEach(cb => { cb.checked = checked; });
+  document.querySelectorAll('.rot-emp-cb').forEach(cb => { cb.checked = checked; });
   updateRotateEmployeeCount();
 }
 
 function updateRotateEmployeeCount() {
-  const all = document.querySelectorAll('.rot-emp-check').length;
-  const checked = document.querySelectorAll('.rot-emp-check:checked').length;
-  const el = document.getElementById('rotate-employee-count');
-  if (el) el.textContent = `Zaznaczono: ${checked} z ${all} pracowników`;
-
-  const badge = document.getElementById('rotate-emp-summary-status');
-  if (badge) {
-    badge.classList.toggle('is-none', checked === 0);
+  const all = document.querySelectorAll('.rot-emp-cb').length;
+  const checked = document.querySelectorAll('.rot-emp-cb:checked').length;
+  const countEl = document.getElementById('rotate-employee-count');
+  if (countEl) {
+    countEl.textContent = `Zaznaczono: ${checked} z ${all} osób`;
+  }
+  const summaryBadge = document.getElementById('rotate-emp-summary-status');
+  if (summaryBadge) {
+    summaryBadge.classList.toggle('is-none', checked === 0);
     if (checked === all && all > 0) {
-      badge.textContent = `Wszyscy (${all})`;
+      summaryBadge.textContent = `Wszyscy (${all})`;
     } else if (checked === 0) {
-      badge.textContent = `Brak (0 z ${all})`;
+      summaryBadge.textContent = 'Brak zaznaczonych';
     } else {
-      badge.textContent = `Wybrani: ${checked} z ${all}`;
+      summaryBadge.textContent = `Wybrano: ${checked} z ${all}`;
     }
   }
 }
 
-function rotateWorkShift(shiftObj, transformMode) {
-  if (!shiftObj) return null;
-  const copy = { ...shiftObj };
-  if (transformMode !== 'copy-rotate' && transformMode !== 'invert-only') return copy;
-
-  const workTypes = getWorkShiftTypes();
-  if (workTypes.length <= 1) return copy;
-
-  const idx = workTypes.findIndex(w => w.id === copy.type);
-  if (idx !== -1) {
-    const nextSt = workTypes[(idx + 1) % workTypes.length];
-    copy.type = nextSt.id;
-    copy.label = nextSt.start && nextSt.end ? `${nextSt.start}-${nextSt.end}` : nextSt.code;
-    copy.hours = Number(nextSt.hours || 0);
-  }
-  return copy;
+function parseISODateLocal(isoStr) {
+  const [y, m, d] = isoStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
-function buildDatePairsForRotation(scope, srcVal, dstVal) {
-  const pairs = [];
-  if (scope === 'week') {
-    const srcMon = parseISODateLocal(srcVal);
-    const dstMon = parseISODateLocal(dstVal);
-    for (let i = 0; i < 7; i++) {
-      pairs.push({
-        srcDate: addDays(srcMon, i),
-        dstDate: addDays(dstMon, i)
-      });
-    }
-    return pairs;
-  }
-
-  const [sy, sm] = srcVal.split('-').map(Number);
-  const [dy, dm] = dstVal.split('-').map(Number);
-  const srcDays = getMonthDays(sy, sm - 1);
-  const dstDays = getMonthDays(dy, dm - 1);
-  const srcFirstDow = srcDays[0].getDay() === 0 ? 6 : srcDays[0].getDay() - 1;
-
-  dstDays.forEach(dstDate => {
-    const dstDow = dstDate.getDay() === 0 ? 6 : dstDate.getDay() - 1;
-    const dstWeekIdx = Math.floor((dstDate.getDate() - 1 + (dstDays[0].getDay() === 0 ? 6 : dstDays[0].getDay() - 1)) / 7);
-    let candidateDayNum = dstWeekIdx * 7 + dstDow - srcFirstDow + 1;
-    while (candidateDayNum < 1) candidateDayNum += 7;
-    while (candidateDayNum > srcDays.length) candidateDayNum -= 7;
-    const srcDate = new Date(sy, sm - 1, candidateDayNum);
-    pairs.push({ srcDate, dstDate });
-  });
-
-  return pairs;
-}
-
-function suggestShiftForEmployeeOnDate(emp, dstDate, dstHolidays, proposedMap) {
-  const dstISO = formatDateISO(dstDate);
-  const dow = dstDate.getDay();
+function rotateShiftObject(srcShift, mode, isTargetSaturday, skipFixed, empFixedShift) {
+  const copy = { ...srcShift };
   const satCfg = getSaturdayConfig();
   const satPrimary = getSaturdayPrimaryShiftType();
-  const satPrimId = satPrimary ? satPrimary.id : 'S1';
 
-  if (dow === 0 || dstHolidays[dstISO]) {
-    return buildShiftObject('W', '');
-  }
+  if (mode === 'copy') return copy;
 
-  if (dow === 6) {
-    if (satCfg.requiredCount <= 0) {
-      return buildShiftObject('W', '');
-    }
-    let satWorkingCount = 0;
-    state.employees.forEach(other => {
-      if (other.id === emp.id) return;
-      const k = `${other.id}_${dstISO}`;
-      const existing = Object.prototype.hasOwnProperty.call(proposedMap, k) ? proposedMap[k] : state.shifts[k];
-      if (isWorkingShift(existing)) satWorkingCount++;
-    });
-    if (satWorkingCount >= satCfg.requiredCount) {
-      return buildShiftObject('W', '');
-    }
-    if (satCfg.shiftMode === 'ALL_WORK' && emp.fixedShift && emp.fixedShift !== 'NONE' && emp.fixedShift !== 'SAT_ONLY') {
-      return buildShiftObject(emp.fixedShift, '');
-    }
-    return buildShiftObject(satPrimId, '');
-  }
+  const isFixed = skipFixed && empFixedShift && empFixedShift !== 'NONE';
+  if (isFixed) return copy;
 
-  if (emp.fixedShift === 'SAT_ONLY') {
-    return buildShiftObject('W', '');
-  }
-  if (emp.fixedShift && emp.fixedShift !== 'NONE') {
-    return buildShiftObject(emp.fixedShift, '');
+  if (isTargetSaturday && satCfg.shiftMode === 'SINGLE' && isWorkingShift(copy) && satPrimary) {
+    return buildShiftObject(satPrimary.id, copy.note);
   }
 
   const workTypes = getWorkShiftTypes();
-  const counts = {};
-  workTypes.forEach(w => { counts[w.id] = 0; });
-
-  state.employees.forEach(other => {
-    if (other.id === emp.id) return;
-    const k = `${other.id}_${dstISO}`;
-    const existing = Object.prototype.hasOwnProperty.call(proposedMap, k) ? proposedMap[k] : state.shifts[k];
-    if (existing && Object.prototype.hasOwnProperty.call(counts, existing.type)) {
-      counts[existing.type]++;
+  if (workTypes.length > 1) {
+    const idx = workTypes.findIndex(w => w.id === copy.type);
+    if (idx !== -1) {
+      const nextSt = workTypes[(idx + 1) % workTypes.length];
+      return buildShiftObject(nextSt.id, copy.note);
     }
-  });
-
-  let bestType = satPrimId;
-  let minCount = Infinity;
-  workTypes.forEach(w => {
-    if (counts[w.id] < minCount) {
-      minCount = counts[w.id];
-      bestType = w.id;
-    }
-  });
-  return buildShiftObject(bestType, '');
+  }
+  return copy;
 }
 
 function prepareCopyOrRotate() {
   if (!isEditUnlocked) return;
   recordActivity();
 
-  const scope = ui.rotateScope;
-  const transformMode = document.getElementById('rotate-transform-select').value;
-  const skipFixed = document.getElementById('rotate-skip-fixed').checked;
-  const satCfg = getSaturdayConfig();
-  const satPrimary = getSaturdayPrimaryShiftType();
-
-  const selectedIds = Array.from(document.querySelectorAll('.rot-emp-check:checked')).map(cb => cb.value);
+  const selectedIds = Array.from(document.querySelectorAll('.rot-emp-cb:checked')).map(cb => cb.value);
   if (!selectedIds.length) {
-    alert('Zaznacz przynajmniej jednego pracownika.');
+    alert('Zaznacz co najmniej jednego pracownika.');
     return;
   }
 
-  let srcVal = scope === 'week'
-    ? document.getElementById('rot-src-week').value
-    : document.getElementById('rot-src-month').value;
-  let dstVal = scope === 'week'
-    ? document.getElementById('rot-dst-week').value
-    : document.getElementById('rot-dst-month').value;
+  const mode = document.getElementById('rotate-transform-select').value;
+  const skipFixed = document.getElementById('rotate-skip-fixed').checked;
+  const pairs = [];
 
-  if (transformMode === 'invert-only') {
-    dstVal = srcVal;
-  } else if (srcVal === dstVal) {
-    alert('Okres docelowy (DOKĄD) musi być inny niż źródłowy (SKĄD). Wybierz inny tydzień/miesiąc docelowy lub opcję „Tylko przesuń zmiany”.');
-    return;
+  if (ui.rotateScope === 'week') {
+    const srcMon = parseISODateLocal(document.getElementById('rot-src-week').value);
+    const dstMon = mode === 'invert-only'
+      ? srcMon
+      : parseISODateLocal(document.getElementById('rot-dst-week').value);
+
+    for (let i = 0; i < 7; i++) {
+      pairs.push({
+        srcDate: addDays(srcMon, i),
+        dstDate: addDays(dstMon, i)
+      });
+    }
+  } else {
+    const srcKey = document.getElementById('rot-src-month').value;
+    const dstKey = mode === 'invert-only'
+      ? srcKey
+      : document.getElementById('rot-dst-month').value;
+
+    const [sy, sm] = srcKey.split('-').map(Number);
+    const [dy, dm] = dstKey.split('-').map(Number);
+    const srcDays = getMonthDays(sy, sm - 1);
+    const dstDays = getMonthDays(dy, dm - 1);
+
+    const srcFirstDow = srcDays[0].getDay() === 0 ? 7 : srcDays[0].getDay();
+    const dstFirstDow = dstDays[0].getDay() === 0 ? 7 : dstDays[0].getDay();
+    const offset = srcFirstDow - dstFirstDow;
+
+    dstDays.forEach((dstD, idx) => {
+      const srcIdx = idx + offset;
+      if (srcIdx >= 0 && srcIdx < srcDays.length) {
+        pairs.push({
+          srcDate: srcDays[srcIdx],
+          dstDate: dstD
+        });
+      }
+    });
   }
 
-  const pairs = buildDatePairsForRotation(scope, srcVal, dstVal);
-  const srcSnapshot = {};
-  pairs.forEach(({ srcDate }) => {
-    const sISO = formatDateISO(srcDate);
+  const sourceSnapshot = {};
+  pairs.forEach(p => {
+    const sIso = formatDateISO(p.srcDate);
     selectedIds.forEach(empId => {
-      const k = `${empId}_${sISO}`;
-      if (state.shifts[k]) srcSnapshot[k] = { ...state.shifts[k] };
+      const k = `${empId}_${sIso}`;
+      if (state.shifts[k]) {
+        sourceSnapshot[k] = { ...state.shifts[k] };
+      }
     });
   });
 
-  const dstHolidays = {};
-  pairs.forEach(({ dstDate }) => {
-    const y = dstDate.getFullYear();
-    Object.assign(dstHolidays, getPolishHolidaysMap(y));
-  });
-
-  const entries = [];
-  const absenceGuards = [];
-  const overwriteWarnings = [];
-  const proposedMap = {};
-  let lockedSkippedCount = 0;
+  const plan = {
+    mode,
+    skipFixed,
+    selectedIds,
+    pairs,
+    sourceSnapshot,
+    conflictsByEmp: {}
+  };
 
   selectedIds.forEach(empId => {
     const emp = state.employees.find(e => e.id === empId);
-    if (!emp) return;
-    const isFixedEmp = Boolean(emp.fixedShift && emp.fixedShift !== 'NONE');
-    const empTransform = (skipFixed && isFixedEmp && transformMode === 'copy-rotate')
-      ? 'copy'
-      : transformMode;
+    const empConflicts = [];
 
-    const empAbsences = [];
-    const empOverwrites = [];
+    pairs.forEach(p => {
+      const sIso = formatDateISO(p.srcDate);
+      const dIso = formatDateISO(p.dstDate);
+      const dstKey = `${empId}_${dIso}`;
+      if (state.locks && state.locks[dstKey]) return;
 
-    pairs.forEach(({ srcDate, dstDate }) => {
-      const sISO = formatDateISO(srcDate);
-      const dISO = formatDateISO(dstDate);
-      const dstKey = `${empId}_${dISO}`;
+      const srcShift = sourceSnapshot[`${empId}_${sIso}`];
+      const dstExisting = state.shifts[dstKey];
 
-      if (state.locks && state.locks[dstKey]) {
-        lockedSkippedCount++;
-        return;
-      }
-
-      const rawSrc = srcSnapshot[`${empId}_${sISO}`];
-      const existingDst = state.shifts[dstKey];
-
-      if (existingDst && transformMode !== 'invert-only') {
-        empOverwrites.push({
-          dateLabel: `${DAYS_SHORT_PL[dstDate.getDay()]} ${dstDate.getDate()}.${pad2(dstDate.getMonth() + 1)}`,
-          shiftLabel: existingDst.label
+      if (srcShift && isAbsenceType(srcShift.type)) {
+        empConflicts.push({
+          kind: 'SOURCE_ABSENCE',
+          dateObj: p.dstDate,
+          dIso,
+          label: srcShift.label
         });
       }
 
-      if (!rawSrc) {
-        entries.push({
-          empId,
-          dstDate,
-          dstISO: dISO,
-          mode: 'EMPTY',
-          proposedShift: null
+      if (mode !== 'invert-only' && dstExisting) {
+        empConflicts.push({
+          kind: 'TARGET_EXISTING',
+          dateObj: p.dstDate,
+          dIso,
+          label: dstExisting.label,
+          isAbsence: isAbsenceType(dstExisting.type)
         });
-        return;
       }
-
-      if (isAbsenceType(rawSrc.type)) {
-        empAbsences.push({
-          srcLabel: `${DAYS_SHORT_PL[srcDate.getDay()]} ${srcDate.getDate()}.${pad2(srcDate.getMonth() + 1)} (${rawSrc.label})`,
-          dstLabel: `${DAYS_SHORT_PL[dstDate.getDay()]} ${dstDate.getDate()}.${pad2(dstDate.getMonth() + 1)}`
-        });
-        entries.push({
-          empId,
-          dstDate,
-          dstISO: dISO,
-          mode: 'ABSENCE_SOURCE',
-          rawSrc: { ...rawSrc },
-          proposedShift: null
-        });
-        return;
-      }
-
-      let nextShift;
-      if (dstDate.getDay() === 6 && isWorkingShift(rawSrc)) {
-        if (satCfg.shiftMode === 'ALL_WORK') {
-          nextShift = rotateWorkShift(rawSrc, empTransform);
-        } else {
-          const satPrimId = satPrimary ? satPrimary.id : 'S1';
-          nextShift = buildShiftObject(satPrimId, rawSrc.note || '');
-        }
-      } else {
-        nextShift = rotateWorkShift(rawSrc, empTransform);
-      }
-
-      proposedMap[dstKey] = nextShift;
-      entries.push({
-        empId,
-        dstDate,
-        dstISO: dISO,
-        mode: 'NORMAL',
-        proposedShift: nextShift
-      });
     });
 
-    if (empAbsences.length) {
-      absenceGuards.push({ emp, items: empAbsences });
-    }
-    if (empOverwrites.length) {
-      overwriteWarnings.push({ emp, items: empOverwrites });
+    if (empConflicts.length > 0) {
+      plan.conflictsByEmp[empId] = {
+        emp,
+        items: empConflicts,
+        hasAbsence: empConflicts.some(c => c.kind === 'SOURCE_ABSENCE' || c.isAbsence)
+      };
     }
   });
 
-  pendingRotatePlan = {
-    dstVal,
-    entries,
-    absenceGuards,
-    overwriteWarnings,
-    dstHolidays,
-    proposedMap
-  };
-
-  if (absenceGuards.length || overwriteWarnings.length || lockedSkippedCount > 0) {
-    renderRotateGuardModal(lockedSkippedCount);
-    closeModal('rotate-modal');
-    openModal('rotate-guard-modal');
-  } else {
-    executeRotatePlan({});
-    closeModal('rotate-modal');
+  const conflictEmpIds = Object.keys(plan.conflictsByEmp);
+  if (conflictEmpIds.length === 0) {
+    executeRotatePlan(plan, {});
+    return;
   }
+
+  pendingRotatePlan = plan;
+  renderRotateGuardModal(plan);
+  closeModal('rotate-modal');
+  openModal('rotate-guard-modal');
 }
 
-function renderRotateGuardModal(lockedSkippedCount) {
+function renderRotateGuardModal(plan) {
   const body = document.getElementById('rotate-guard-body');
-  const { absenceGuards, overwriteWarnings } = pendingRotatePlan;
-  let html = '';
+  const conflictEmpIds = Object.keys(plan.conflictsByEmp);
+  const anyAbsence = conflictEmpIds.some(id => plan.conflictsByEmp[id].hasAbsence);
 
-  if (lockedSkippedCount > 0) {
-    html += `<div style="background:#f0f9ff;border:1px solid #7dd3fc;color:#075985;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;">
-      &#128274; Wykryto <strong>${lockedSkippedCount}</strong> zablokowanych dni w okresie docelowym — zostaną one automatycznie zachowane bez zmian.
-    </div>`;
-  }
+  let html = `
+    <div style="font-size:13px;color:var(--text);">
+      ${anyAbsence
+        ? 'Wykryto <strong>nieobecności (UW / L4 / W)</strong> lub istniejące wpisy w okresie objętym zmianą. Wybierz sposób postępowania dla każdej osoby:'
+        : 'W okresie docelowym istnieją już wpisane zmiany (<strong>nadpisanie danych</strong>). Potwierdź, czy je zastąpić:'}
+    </div>
+  `;
 
-  if (absenceGuards.length) {
+  conflictEmpIds.forEach(empId => {
+    const group = plan.conflictsByEmp[empId];
+    const itemsText = group.items.map(it => {
+      const dTxt = `${DAYS_SHORT_PL[it.dateObj.getDay()]} ${it.dateObj.getDate()}.${pad2(it.dateObj.getMonth() + 1)}`;
+      if (it.kind === 'SOURCE_ABSENCE') {
+        return `${dTxt} (w źródle: ${it.label})`;
+      }
+      return `${dTxt} (w docelowym wpisane: ${it.label})`;
+    }).join(', ');
+
     html += `
-      <div style="font-size:13px;color:var(--text);">
-        W okresie źródłowym wykryto <strong>nieobecności (UW / L4 / W)</strong>. Wybierz, co ma się wpisać w te dni w okresie docelowym:
+      <div class="guard-card">
+        <div class="guard-card-head">
+          <span class="guard-emp-name">${escapeHtml(group.emp.name)}</span>
+          <span class="guard-badge">${group.hasAbsence ? 'Nieobecność / wpis' : 'Istniejące zmiany'}</span>
+        </div>
+        <div class="guard-days-list">${escapeHtml(itemsText)}</div>
+        <select class="form-select guard-emp-policy" data-emp-id="${empId}">
+          ${group.hasAbsence ? `
+            <option value="PROTECT_ABSENCE" selected>Zachowaj nieobecności (UW/L4/W) — rotuj tylko dni robocze</option>
+            <option value="KEEP_TARGET">Nie nadpisuj żadnych istniejących wpisów tej osoby</option>
+            <option value="OVERWRITE_ALL">Nadpisz wszystko zgodnie z kopią/rotacją</option>
+          ` : `
+            <option value="OVERWRITE_ALL" selected>Nadpisz istniejące zmiany w okresie docelowym</option>
+            <option value="KEEP_TARGET">Zachowaj istniejące zmiany (wypełnij tylko puste dni)</option>
+          `}
+        </select>
       </div>
     `;
-    absenceGuards.forEach(({ emp, items }) => {
-      const daysText = items.map(it => `${it.srcLabel} &rarr; ${it.dstLabel}`).join(', ');
-      html += `
-        <div class="guard-card">
-          <div class="guard-card-head">
-            <span class="guard-emp-name">${escapeHtml(emp.name)}</span>
-            <span class="guard-badge">Nieobecności: ${items.length} dni</span>
-          </div>
-          <div class="guard-days-list">${daysText}</div>
-          <div class="form-group" style="margin-top:2px;">
-            <label class="form-label" style="font-size:11.5px;">Decyzja dla tych dni:</label>
-            <select class="form-select rot-guard-decision" data-emp-id="${emp.id}">
-              <option value="AUTO_FILL" selected>Uzupełnij zmianą roboczą wg profilu / obsady (nie kopiuj UW/L4)</option>
-              <option value="LEAVE_EMPTY">Zostaw puste do ręcznego uzupełnienia</option>
-              <option value="COPY_ABSENCE">Przenieś nieobecność (UW / L4 / W) również na nowy okres</option>
-            </select>
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  if (overwriteWarnings.length) {
-    html += `
-      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:11px 12px;">
-        <div style="font-size:13px;font-weight:800;color:#991b1b;margin-bottom:4px;">
-          Uwaga: w okresie docelowym istnieją już wpisane zmiany:
-        </div>
-        <div style="font-size:12px;color:#7f1d1d;line-height:1.45;">
-          ${overwriteWarnings.map(w => `<strong>${escapeHtml(w.emp.name)}</strong>: ${w.items.map(i => `${i.dateLabel} (${escapeHtml(i.shiftLabel)})`).join(', ')}`).join('<br>')}
-        </div>
-      </div>
-    `;
-  }
+  });
 
   body.innerHTML = html;
 }
@@ -5782,304 +5678,160 @@ function renderRotateGuardModal(lockedSkippedCount) {
 function confirmRotateGuard() {
   if (!isEditUnlocked || !pendingRotatePlan) return;
   recordActivity();
-  const decisions = {};
-  document.querySelectorAll('.rot-guard-decision').forEach(sel => {
-    decisions[sel.dataset.empId] = sel.value;
+  const policies = {};
+  document.querySelectorAll('.guard-emp-policy').forEach(sel => {
+    policies[sel.dataset.empId] = sel.value;
   });
-  executeRotatePlan(decisions);
+  const plan = pendingRotatePlan;
+  pendingRotatePlan = null;
+  executeRotatePlan(plan, policies);
   closeModal('rotate-guard-modal');
 }
 
-function executeRotatePlan(decisions) {
-  if (!isEditUnlocked || !pendingRotatePlan) return;
+function executeRotatePlan(plan, policies) {
+  if (!isEditUnlocked) return;
   recordActivity();
   pushUndoSnapshot();
-  const { dstVal, entries, dstHolidays, proposedMap } = pendingRotatePlan;
+  const { mode, skipFixed, selectedIds, pairs, sourceSnapshot } = plan;
 
-  entries.forEach(entry => {
-    const dstKey = `${entry.empId}_${entry.dstISO}`;
-    if (state.locks && state.locks[dstKey]) return;
+  pairs.forEach(p => {
+    const sIso = formatDateISO(p.srcDate);
+    const dIso = formatDateISO(p.dstDate);
+    const isTargetSat = p.dstDate.getDay() === 6;
 
-    if (entry.mode === 'EMPTY') {
-      delete state.shifts[dstKey];
-      return;
-    }
+    selectedIds.forEach(empId => {
+      const dstKey = `${empId}_${dIso}`;
+      if (state.locks && state.locks[dstKey]) return;
 
-    if (entry.mode === 'NORMAL') {
-      state.shifts[dstKey] = entry.proposedShift;
-      return;
-    }
+      const emp = state.employees.find(e => e.id === empId);
+      const empFixedShift = emp ? (emp.fixedShift || 'NONE') : 'NONE';
+      const policy = policies[empId] || 'OVERWRITE_ALL';
+      const srcShift = sourceSnapshot[`${empId}_${sIso}`];
+      const dstExisting = state.shifts[dstKey];
 
-    if (entry.mode === 'ABSENCE_SOURCE') {
-      const action = decisions[entry.empId] || 'AUTO_FILL';
-      if (action === 'LEAVE_EMPTY') {
-        delete state.shifts[dstKey];
-      } else if (action === 'COPY_ABSENCE') {
-        state.shifts[dstKey] = entry.rawSrc;
-      } else {
-        const emp = state.employees.find(e => e.id === entry.empId);
-        const suggested = emp ? suggestShiftForEmployeeOnDate(emp, entry.dstDate, dstHolidays, proposedMap) : null;
-        if (suggested) {
-          state.shifts[dstKey] = suggested;
-          proposedMap[dstKey] = suggested;
-        } else {
-          delete state.shifts[dstKey];
+      if (mode === 'invert-only') {
+        if (!srcShift) return;
+        if (policy === 'PROTECT_ABSENCE' && isAbsenceType(srcShift.type)) return;
+        if (policy === 'KEEP_TARGET') return;
+        state.shifts[dstKey] = rotateShiftObject(srcShift, mode, isTargetSat, skipFixed, empFixedShift);
+        return;
+      }
+
+      if (policy === 'KEEP_TARGET' && dstExisting) {
+        return;
+      }
+      if (policy === 'PROTECT_ABSENCE') {
+        if (dstExisting && isAbsenceType(dstExisting.type)) {
+          return;
+        }
+        if (srcShift && isAbsenceType(srcShift.type)) {
+          return;
         }
       }
-    }
+
+      if (srcShift) {
+        state.shifts[dstKey] = rotateShiftObject(srcShift, mode, isTargetSat, skipFixed, empFixedShift);
+      } else if (policy === 'OVERWRITE_ALL') {
+        delete state.shifts[dstKey];
+      }
+    });
   });
 
-  if (dstVal.length === 7) {
-    const [dy, dm] = dstVal.split('-').map(Number);
-    ui.currentDate = new Date(dy, dm - 1, 1);
-    setViewMode('month');
-  } else {
-    ui.currentDate = parseISODateLocal(dstVal);
-  }
-
-  pendingRotatePlan = null;
   saveState();
+  closeModal('rotate-modal');
   renderAll();
 }
 
-/* --- EXPORT & BACKUP --- */
-function triggerFileDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.style.display = 'none';
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 1500);
+/* --- EXPORT / IMPORT + MONTHLY JSON BACKUP REMINDER --- */
+function getCurrentMonthStamp() {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
 }
 
-function getLastBackupDate() {
-  const raw = safeGetStorage(LAST_BACKUP_STORAGE_KEY);
-  if (!raw) return null;
-  const d = new Date(raw);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-function markBackupCompletedNow() {
-  safeSetStorage(LAST_BACKUP_STORAGE_KEY, new Date().toISOString());
+function recordBackupTimestamp() {
+  const nowISO = new Date().toISOString();
+  safeSetStorage(LAST_BACKUP_STORAGE_KEY, nowISO);
   updateBackupStatusUI();
-}
-
-function updateBackupStatusUI() {
-  const lastDate = getLastBackupDate();
-  const now = new Date();
-  const currentMonthStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-
-  let needsBackup = false;
-  let statusText = '';
-
-  if (!lastDate) {
-    needsBackup = true;
-    statusText = 'Nie pobrano jeszcze żadnej kopii zapasowej (.json) na tym urządzeniu.';
-  } else {
-    const lastMonthStr = `${lastDate.getFullYear()}-${pad2(lastDate.getMonth() + 1)}`;
-    const diffDays = Math.floor((now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
-    const formattedDate = `${pad2(lastDate.getDate())}.${pad2(lastDate.getMonth() + 1)}.${lastDate.getFullYear()} o ${pad2(lastDate.getHours())}:${pad2(lastDate.getMinutes())}`;
-    if (lastMonthStr !== currentMonthStr || diffDays >= BACKUP_REMINDER_DAYS) {
-      needsBackup = true;
-      statusText = `Ostatnia kopia JSON: ${formattedDate} (${diffDays} dni temu) — zalecana nowa kopia w tym miesiącu.`;
-    } else {
-      statusText = `Ostatnia kopia JSON: ${formattedDate} — aktualna.`;
-    }
-  }
-
-  const dot = document.getElementById('backup-warn-dot');
-  if (dot) dot.classList.toggle('show', needsBackup);
-
-  const box = document.getElementById('backup-status-box');
-  if (box) {
-    box.textContent = statusText;
-    box.classList.toggle('is-warn', needsBackup);
-    box.classList.toggle('is-ok', !needsBackup);
-  }
-}
-
-function maybeShowMonthlyBackupNudge() {
-  if (nudgeDismissedSession) return;
-  const lastDate = getLastBackupDate();
-  const now = new Date();
-  const currentMonthStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-  const hasShifts = Object.keys(state.shifts || {}).length > 0;
-  if (!hasShifts) return;
-
-  let shouldNudge = false;
-  if (!lastDate) {
-    shouldNudge = true;
-  } else {
-    const lastMonthStr = `${lastDate.getFullYear()}-${pad2(lastDate.getMonth() + 1)}`;
-    const diffDays = Math.floor((now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
-    if (lastMonthStr !== currentMonthStr && diffDays >= 7) {
-      shouldNudge = true;
-    }
-  }
-
-  if (shouldNudge) {
-    const nudgeEl = document.getElementById('backup-nudge');
-    const txtEl = document.getElementById('backup-nudge-text');
-    if (txtEl) {
-      txtEl.textContent = `Rozpoczął się ${MONTHS_PL[now.getMonth()]} ${now.getFullYear()}. Zapisz aktualną kopię zapasową grafiku (.json) na urządzeniu.`;
-    }
-    if (nudgeEl) nudgeEl.classList.add('show');
-  }
 }
 
 function dismissBackupNudge() {
   nudgeDismissedSession = true;
-  const nudgeEl = document.getElementById('backup-nudge');
-  if (nudgeEl) nudgeEl.classList.remove('show');
+  const nudge = document.getElementById('backup-nudge');
+  if (nudge) nudge.classList.remove('show');
 }
 
-function buildFullBackupPayload() {
-  return {
-    app: 'Grafik Emtor Sokołów Małopolski',
-    version: 7,
-    exportedAt: new Date().toISOString(),
-    employees: state.employees,
-    shiftTypes: getShiftTypes(),
-    saturdayConfig: getSaturdayConfig(),
-    shifts: state.shifts,
-    locks: state.locks || {},
-    notes: state.notes || {},
-    viewState: {
-      viewMode: ui.viewMode,
-      currentDateISO: formatDateISO(ui.currentDate)
-    },
-    adminPassHash: safeGetStorage(PASS_STORAGE_KEY) || null
-  };
-}
+function updateBackupStatusUI() {
+  const box = document.getElementById('backup-status-box');
+  const dot = document.getElementById('backup-warn-dot');
+  const nudge = document.getElementById('backup-nudge');
+  const nudgeText = document.getElementById('backup-nudge-text');
+  const rawTs = safeGetStorage(LAST_BACKUP_STORAGE_KEY);
+  const currentMonth = getCurrentMonthStamp();
 
-function exportJSON() {
-  const payload = buildFullBackupPayload();
-  const str = JSON.stringify(payload, null, 2);
-  document.getElementById('backup-json-text').value = str;
-  const blob = new Blob([str], { type: 'application/json;charset=utf-8' });
-  triggerFileDownload(blob, `grafik_emtor_${formatDateISO(new Date())}.json`);
-  markBackupCompletedNow();
-  showToast('Pobrano pełną kopię zapasową JSON (wszystkie zmiany i ustawienia).');
-}
+  if (!rawTs) {
+    if (dot) dot.classList.add('show');
+    if (box) {
+      box.className = 'backup-status-box is-warn';
+      box.textContent = 'Nie pobrano jeszcze żadnej kopii zapasowej (.json) na tym urządzeniu.';
+    }
+    if (nudge && nudgeText && !nudgeDismissedSession) {
+      nudgeText.textContent = `W miesiącu ${MONTHS_PL[new Date().getMonth()]} ${new Date().getFullYear()} nie pobrano jeszcze kopii zapasowej grafiku (.json). Warto zapisać plik na urządzeniu.`;
+      nudge.classList.add('show');
+    }
+    return;
+  }
 
-function generateBackupText() {
-  const payload = buildFullBackupPayload();
-  const area = document.getElementById('backup-json-text');
-  area.value = JSON.stringify(payload, null, 2);
-  area.focus();
-  area.select();
-}
+  const dt = new Date(rawTs);
+  const backupMonth = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}`;
+  const daysAgo = Math.floor((Date.now() - dt.getTime()) / (1000 * 60 * 60 * 24));
+  const formatted = `${pad2(dt.getDate())}.${pad2(dt.getMonth() + 1)}.${dt.getFullYear()} ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
+  const isNewMonthWithoutBackup = backupMonth !== currentMonth;
+  const isStale = isNewMonthWithoutBackup || daysAgo >= BACKUP_REMINDER_DAYS;
 
-function copyBackupText() {
-  const area = document.getElementById('backup-json-text');
-  if (!area.value.trim()) generateBackupText();
-  area.focus();
-  area.select();
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(area.value);
+  if (dot) dot.classList.toggle('show', isStale);
+
+  if (box) {
+    box.className = isStale ? 'backup-status-box is-warn' : 'backup-status-box is-ok';
+    box.textContent = isNewMonthWithoutBackup
+      ? `Ostatnia kopia JSON: ${formatted} (poprzedni miesiąc). Pobierz aktualną kopię na bieżący miesiąc.`
+      : (daysAgo >= BACKUP_REMINDER_DAYS
+        ? `Ostatnia kopia JSON: ${formatted} (${daysAgo} dni temu). Warto pobrać świeżą kopię.`
+        : `Ostatnia kopia JSON: ${formatted} (aktualna w tym miesiącu).`);
+  }
+
+  if (nudge && nudgeText) {
+    if (isNewMonthWithoutBackup && !nudgeDismissedSession) {
+      nudgeText.textContent = `W miesiącu ${MONTHS_PL[new Date().getMonth()]} ${new Date().getFullYear()} nie pobrano jeszcze kopii zapasowej (.json). Ostatnia pochodzi z ${formatted}.`;
+      nudge.classList.add('show');
     } else {
-      document.execCommand('copy');
+      nudge.classList.remove('show');
     }
-    markBackupCompletedNow();
-    showToast('Skopiowano kod pełnej kopii zapasowej do schowka!');
-  } catch (e) {
-    alert('Zaznaczono tekst w polu — naciśnij Ctrl+C, aby skopiować.');
   }
 }
 
-function applyParsedBackup(parsed) {
-  if (!parsed || !Array.isArray(parsed.employees) || typeof parsed.shifts !== 'object') {
-    throw new Error('Nieprawidłowy format pliku kopii zapasowej.');
-  }
-  pushUndoSnapshot();
-  state.employees = parsed.employees.map(emp => ({ fixedShift: 'NONE', ...emp }));
-  state.shiftTypes = Array.isArray(parsed.shiftTypes) && parsed.shiftTypes.length
-    ? parsed.shiftTypes
-    : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
-  state.saturdayConfig = parsed.saturdayConfig && typeof parsed.saturdayConfig === 'object'
-    ? { ...DEFAULT_SATURDAY_CONFIG, ...parsed.saturdayConfig }
-    : { ...DEFAULT_SATURDAY_CONFIG };
-  getSaturdayConfig();
-
-  state.shifts = parsed.shifts || {};
-  state.locks = parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {};
-  state.notes = parsed.notes || {};
-
-  if (parsed.adminPassHash && typeof parsed.adminPassHash === 'string') {
-    safeSetStorage(PASS_STORAGE_KEY, parsed.adminPassHash);
-  }
-
-  if (parsed.viewState && typeof parsed.viewState === 'object') {
-    if (parsed.viewState.viewMode === 'week' || parsed.viewState.viewMode === 'month') {
-      ui.viewMode = parsed.viewState.viewMode;
-      document.getElementById('btn-view-month').classList.toggle('active', ui.viewMode === 'month');
-      document.getElementById('btn-view-week').classList.toggle('active', ui.viewMode === 'week');
-    }
-    if (parsed.viewState.currentDateISO && /^\d{4}-\d{2}-\d{2}$/.test(parsed.viewState.currentDateISO)) {
-      ui.currentDate = parseISODateLocal(parsed.viewState.currentDateISO);
-    }
-  }
-
-  sortEmployeesHighlightFirst();
-  saveState();
-  renderAll();
-}
-
-function importFromText() {
-  if (!isEditUnlocked) {
-    alert('Odblokuj edycję hasłem, aby wczytać kopię zapasową.');
-    return;
-  }
-  recordActivity();
-  const raw = document.getElementById('backup-json-text').value.trim();
-  if (!raw) {
-    alert('Wklej najpierw kod JSON do pola tekstowego.');
-    return;
-  }
+function triggerFileDownload(content, filename, mimeType) {
   try {
-    const parsed = JSON.parse(raw);
-    applyParsedBackup(parsed);
-    closeModal('backup-modal');
-    showToast('Pełny grafik i ustawienia zostały przywrócone z kodu JSON! Kliknij „Zapisz zmiany”.');
-  } catch (err) {
-    alert('Błąd podczas wczytywania kodu JSON: ' + err.message);
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 500);
+  } catch (e) {
+    alert('Twoja przeglądarka zablokowała bezpośrednie pobieranie pliku. Użyj przycisku "Generuj kod" i "Kopiuj kod" w oknie Kopii zapasowej.');
   }
-}
-
-function importJSONFile(event) {
-  if (!isEditUnlocked) {
-    alert('Odblokuj edycję hasłem, aby wczytać plik JSON.');
-    event.target.value = '';
-    return;
-  }
-  recordActivity();
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      applyParsedBackup(parsed);
-      closeModal('backup-modal');
-      showToast('Pełny grafik i ustawienia zostały wczytane z pliku JSON! Kliknij „Zapisz zmiany”.');
-    } catch (err) {
-      alert('Błąd podczas wczytywania pliku: ' + err.message);
-    }
-    event.target.value = '';
-  };
-  reader.readAsText(file);
 }
 
 function exportCSV() {
   const days = getVisibleDays();
-  const headers = ['Pracownik', ...days.map(d => `${formatDateISO(d)} (${DAYS_SHORT_PL[d.getDay()]})`), 'Suma godzin', 'Soboty', 'UW'];
-  const rows = [headers];
+  const header = ['Pracownik', ...days.map(d => `${formatDateISO(d)} (${DAYS_SHORT_PL[d.getDay()]})`), 'Suma godzin', 'Soboty', 'Urlopy (UW)'];
+  const rows = [header];
 
   state.employees.forEach(emp => {
     let totalH = 0;
@@ -6090,9 +5842,9 @@ function exportCSV() {
       const { shift: s } = getEffectiveShift(emp.id, d);
       if (s) {
         totalH += Number(s.hours || 0);
-        if (s.type === 'UW') totalUW += 1;
-        if (d.getDay() === 6 && isWorkingShift(s)) totalSat += 1;
-        row.push(s.note ? `${s.label} (${s.note})` : s.label);
+        if (s.type === 'UW') totalUW++;
+        if (d.getDay() === 6 && isWorkingShift(s)) totalSat++;
+        row.push(s.label);
       } else {
         row.push('');
       }
@@ -6102,23 +5854,152 @@ function exportCSV() {
   });
 
   const mKey = getMonthKey(ui.currentDate);
-  if (state.notes[mKey] && state.notes[mKey].trim()) {
+  if (state.notes[mKey]) {
     rows.push([]);
-    rows.push(['Notatki do grafiku:', state.notes[mKey].trim()]);
+    rows.push(['Notatki do grafiku:', state.notes[mKey]]);
   }
 
-  const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  triggerFileDownload(blob, `grafik_emtor_${getMonthKey(ui.currentDate)}.csv`);
+  const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  triggerFileDownload(csvContent, `grafik_emtor_${mKey}.csv`, 'text/csv;charset=utf-8;');
 }
 
-/* --- PRINT & PDF PREVIEW --- */
-function buildPrintableHTML(scope) {
+function buildFullBackupPayload() {
+  return {
+    app: 'Grafik Emtor Sokołów Małopolski',
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: {
+      employees: state.employees,
+      shiftTypes: getShiftTypes(),
+      saturdayConfig: getSaturdayConfig(),
+      shifts: state.shifts,
+      locks: state.locks || {},
+      notes: state.notes
+    },
+    deviceSettings: {
+      adminPassHash: safeGetStorage(PASS_STORAGE_KEY) || null
+    }
+  };
+}
+
+function exportJSON() {
+  const payload = buildFullBackupPayload();
+  const str = JSON.stringify(payload, null, 2);
+  document.getElementById('backup-json-text').value = str;
+  triggerFileDownload(str, `grafik_emtor_pelna_kopia_${formatDateISO(new Date())}.json`, 'application/json;charset=utf-8;');
+  recordBackupTimestamp();
+  showToast('Pobrano pełną kopię zapasową urządzenia (.json).');
+}
+
+function generateBackupText() {
+  const str = JSON.stringify(buildFullBackupPayload(), null, 2);
+  const ta = document.getElementById('backup-json-text');
+  ta.value = str;
+  ta.focus();
+  ta.select();
+}
+
+function copyBackupText() {
+  const ta = document.getElementById('backup-json-text');
+  if (!ta.value.trim()) {
+    generateBackupText();
+  }
+  ta.select();
+  try {
+    document.execCommand('copy');
+    recordBackupTimestamp();
+    showToast('Skopiowano pełny kod kopii zapasowej do schowka!');
+  } catch (e) {
+    alert('Zaznaczono kod w polu tekstowym — skopiuj go skrótem Ctrl+C.');
+  }
+}
+
+function applyParsedBackup(rawText) {
+  if (!isEditUnlocked) {
+    alert('Odblokuj edycję hasłem przed wczytaniem kopii zapasowej.');
+    return;
+  }
+  recordActivity();
+  const parsed = JSON.parse(rawText);
+  const incoming = parsed && parsed.data && parsed.data.employees ? parsed.data : parsed;
+
+  if (!incoming || !Array.isArray(incoming.employees) || typeof incoming.shifts !== 'object') {
+    throw new Error('Nieprawidłowa struktura kopii zapasowej.');
+  }
+
+  pushUndoSnapshot();
+  state.employees = incoming.employees.map(emp => ({ fixedShift: 'NONE', ...emp }));
+  state.shiftTypes = Array.isArray(incoming.shiftTypes) && incoming.shiftTypes.length
+    ? incoming.shiftTypes
+    : JSON.parse(JSON.stringify(DEFAULT_SHIFT_TYPES));
+  state.saturdayConfig = incoming.saturdayConfig && typeof incoming.saturdayConfig === 'object'
+    ? { ...DEFAULT_SATURDAY_CONFIG, ...incoming.saturdayConfig }
+    : { ...DEFAULT_SATURDAY_CONFIG };
+  state.shifts = incoming.shifts || {};
+  state.locks = incoming.locks && typeof incoming.locks === 'object' ? incoming.locks : {};
+  state.notes = incoming.notes || {};
+
+  if (parsed && parsed.deviceSettings && parsed.deviceSettings.adminPassHash) {
+    safeSetStorage(PASS_STORAGE_KEY, parsed.deviceSettings.adminPassHash);
+  }
+
+  getSaturdayConfig();
+  sortEmployeesHighlightFirst();
+  ui.filterEmpId = 'ALL';
+  ui.focusedEmpId = null;
+
+  // Bezpośredni zapis zaimportowanej kopii do pamięci trwałej urządzenia
+  safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+  baselineSnapshotStr = JSON.stringify(state);
+  undoStack = [];
+  hasFrozenDraft = false;
+  lastNoteUndoMonth = '';
+
+  closeModal('backup-modal');
+  renderAll();
+  showToast('Pełna kopia zapasowa została wczytana i zapisana na urządzeniu.');
+}
+
+function importFromText() {
+  if (!isEditUnlocked) return;
+  const raw = document.getElementById('backup-json-text').value.trim();
+  if (!raw) {
+    alert('Wklej najpierw kod kopii zapasowej JSON w pole tekstowe.');
+    return;
+  }
+  try {
+    applyParsedBackup(raw);
+  } catch (err) {
+    alert('Błąd podczas odczytu kodu JSON: ' + err.message);
+  }
+}
+
+function importJSONFile(event) {
+  if (!isEditUnlocked) return;
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      applyParsedBackup(e.target.result);
+    } catch (err) {
+      alert('Błąd wczytywania pliku JSON: ' + err.message);
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* --- A4 LANDSCAPE PRINT PREVIEW & RELIABLE PRINTING --- */
+function buildPrintSheetHTML(scope) {
   const days = scope === 'week'
     ? getWeekDays(ui.currentDate)
     : getMonthDays(ui.currentDate.getFullYear(), ui.currentDate.getMonth());
-  const workTypes = getWorkShiftTypes();
-  const satCfg = getSaturdayConfig();
+
+  const weeks = groupDaysIntoWeeks(days);
+  const titlePeriod = scope === 'week'
+    ? `Tydzień: ${days[0].getDate()}.${pad2(days[0].getMonth() + 1)} – ${days[6].getDate()}.${pad2(days[6].getMonth() + 1)}.${days[6].getFullYear()}`
+    : `${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
 
   const holidaysCache = {};
   days.forEach(d => {
@@ -6126,79 +6007,106 @@ function buildPrintableHTML(scope) {
     if (!holidaysCache[y]) holidaysCache[y] = getPolishHolidaysMap(y);
   });
 
-  const titleText = scope === 'week'
-    ? `Grafik pracy: ${days[0].getDate()}.${pad2(days[0].getMonth() + 1)} – ${days[6].getDate()}.${pad2(days[6].getMonth() + 1)}.${days[6].getFullYear()}`
-    : `Grafik pracy: ${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
-
   const visibleEmployees = ui.filterEmpId === 'ALL'
     ? state.employees
     : state.employees.filter(e => e.id === ui.filterEmpId);
 
-  let headCols = `<th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>`;
+  const mKey = getMonthKey(ui.currentDate);
+  const noteText = (state.notes[mKey] || '').trim();
+  const workTypes = getWorkShiftTypes();
+  const satCfg = getSaturdayConfig();
+
+  const legendItemsHtml = getShiftTypes().map(st => {
+    const c = getColorObj(st.color);
+    const labelTxt = st.category === 'WORK' && st.start && st.end
+      ? `${st.code} (${st.name}: ${st.start}–${st.end})`
+      : `${st.code} – ${st.name}`;
+    return `<span class="ps-legend-item"><span class="ps-legend-swatch" style="background:${c.bg};border-color:${c.border};"></span>${escapeHtml(labelTxt)}</span>`;
+  }).join('') + `
+    <span class="ps-legend-item"><span class="ps-legend-swatch" style="background:#f3e8ff;border-color:#d8b4fe;"></span>Wpis własny</span>
+    <span class="ps-legend-item"><span class="ps-legend-swatch" style="background:#fee2e2;border-color:#fca5a5;"></span>Święto (ŚW)</span>
+  `;
+
+  let html = `
+    <div class="ps-header">
+      <div>
+        <div class="ps-title">GRAFIK PRACY – EMTOR SOKOŁÓW MAŁOPOLSKI</div>
+        <div class="ps-sub">Okres: <strong>${escapeHtml(titlePeriod)}</strong> &bull; ${escapeHtml(getSaturdaySummaryText())} &bull; Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}</div>
+      </div>
+      <div class="ps-sub" style="text-align:right;">Dział: Serwis / Warsztat</div>
+    </div>
+    <table class="ps-table">
+      <thead>
+        <tr>
+          <th style="width:115px;text-align:left;padding-left:5px;">Pracownik</th>
+  `;
+
   days.forEach(d => {
     const iso = formatDateISO(d);
     const dow = d.getDay();
     const hol = holidaysCache[d.getFullYear()][iso];
-    const bg = hol || dow === 0 ? '#fee2e2' : (dow === 6 ? '#dbeafe' : '#e2e8f0');
-    headCols += `<th style="background:${bg};"><div>${DAYS_SHORT_PL[dow]}</div><div>${d.getDate()}</div></th>`;
+    const bg = hol ? '#fee2e2' : (dow === 0 ? '#fef2f2' : (dow === 6 ? '#eff6ff' : '#e2e8f0'));
+    html += `<th style="background:${bg};" title="${hol ? escapeHtml(hol) : ''}">
+      <div>${DAYS_SHORT_PL[dow]}</div>
+      <div>${d.getDate()}</div>
+      ${hol ? `<div style="font-size:7px;color:#b91c1c;font-weight:800;">ŚW</div>` : ''}
+    </th>`;
   });
-  headCols += `<th style="width:36px;">Suma</th><th style="width:26px;">Sob</th><th style="width:26px;">UW</th>`;
 
-  let bodyRows = '';
+  if (scope === 'month') {
+    weeks.forEach((_, i) => { html += `<th style="width:26px;">T${i + 1}</th>`; });
+  }
+  html += `<th style="width:34px;">Suma</th><th style="width:24px;">Sob</th><th style="width:24px;">UW</th></tr></thead><tbody>`;
+
   visibleEmployees.forEach(emp => {
-    let sumH = 0;
-    let sumUW = 0;
-    let sumSat = 0;
-    bodyRows += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">`;
-    bodyRows += `<td class="ps-emp">${escapeHtml(emp.name)}</td>`;
+    let totalH = 0;
+    let totalUW = 0;
+    let totalSat = 0;
+    const wHours = weeks.map(() => 0);
+
+    html += `<tr class="${emp.isHighlight ? 'ps-sup' : ''}">`;
+    html += `<td class="ps-emp">${escapeHtml(emp.name)}</td>`;
 
     days.forEach(d => {
       const iso = formatDateISO(d);
       const dow = d.getDay();
       const hol = holidaysCache[d.getFullYear()][iso];
       const { shift: s } = getEffectiveShift(emp.id, d);
-      let cellBg = '#ffffff';
-      let cellColor = '#0f172a';
-      let text = '';
+      let cellBg = hol ? '#fff1f2' : (dow === 0 ? '#fef2f2' : (dow === 6 ? '#f8fafc' : '#ffffff'));
+      let textColor = '#0f172a';
+      let txt = '';
 
       if (s) {
-        sumH += Number(s.hours || 0);
-        if (s.type === 'UW') sumUW += 1;
-        if (dow === 6 && isWorkingShift(s)) sumSat += 1;
-        if (s.type === 'CUSTOM') {
-          cellBg = '#f3e8ff';
-          cellColor = '#6b21a8';
-          text = s.label;
-        } else {
-          const st = getShiftTypeById(s.type);
-          if (st) {
-            const c = getColorObj(st.color);
-            cellBg = c.bg;
-            cellColor = c.text;
-            text = st.code;
-          } else {
-            text = s.label;
-          }
-        }
-      } else if (hol || dow === 0) {
-        cellBg = '#fef2f2';
-      } else if (dow === 6) {
-        cellBg = '#eff6ff';
+        totalH += Number(s.hours || 0);
+        if (s.type === 'UW') totalUW++;
+        if (dow === 6 && isWorkingShift(s)) totalSat++;
+        const wIdx = weeks.findIndex(w => w.some(wd => formatDateISO(wd) === iso));
+        if (wIdx >= 0) wHours[wIdx] += Number(s.hours || 0);
+
+        const c = getShiftColors(s);
+        cellBg = c.bg;
+        textColor = c.text;
+        const st = s.type !== 'CUSTOM' ? getShiftTypeById(s.type) : null;
+        txt = st ? st.code : s.label;
       }
 
-      bodyRows += `<td style="background:${cellBg};color:${cellColor};font-weight:700;">${escapeHtml(text)}</td>`;
+      html += `<td style="background:${cellBg};color:${textColor};font-weight:700;">${escapeHtml(txt)}</td>`;
     });
 
-    bodyRows += `<td style="font-weight:800;background:#eef2ff;">${sumH}h</td><td>${sumSat}</td><td>${sumUW}</td></tr>`;
+    if (scope === 'month') {
+      wHours.forEach(h => { html += `<td class="num">${h}</td>`; });
+    }
+    html += `<td class="num" style="font-weight:800;background:#eef2ff;">${totalH}h</td>`;
+    html += `<td class="num">${totalSat}</td>`;
+    html += `<td class="num">${totalUW}</td>`;
+    html += `</tr>`;
   });
 
   // OBSADA DZIENNA NA WYDRUKU A4
-  let covRow = `<tr style="background:#f1f5f9;font-weight:700;"><td class="ps-emp">Obsada dzienna</td>`;
+  html += `</tbody><tfoot><tr><td class="ps-emp" style="background:#e2e8f0;">Obsada dzienna</td>`;
   days.forEach(d => {
     const iso = formatDateISO(d);
     const dow = d.getDay();
-    const hol = holidaysCache[d.getFullYear()][iso];
-
     const countsByType = {};
     workTypes.forEach(st => { countsByType[st.id] = 0; });
     let customCnt = 0;
@@ -6217,142 +6125,140 @@ function buildPrintableHTML(scope) {
 
     if (dow === 6) {
       if (satCfg.shiftMode === 'ALL_WORK') {
-        const lines = workTypes.map((st, idx) => `${getWorkShiftShortTag(st, idx)}:${countsByType[st.id] || 0}`);
-        if (customCnt > 0) lines.push(`+${customCnt}`);
-        lines.push(`(${totalW}/${satCfg.requiredCount})`);
-        covRow += `<td style="font-size:7px;line-height:1.15;">${lines.join('<br>')}</td>`;
+        const parts = workTypes.map((st, idx) => `${getWorkShiftShortTag(st, idx)}:${countsByType[st.id] || 0}`);
+        if (customCnt > 0) parts.push(`+${customCnt}`);
+        parts.push(`Σ:${totalW}/${satCfg.requiredCount}`);
+        html += `<td style="background:#f1f5f9;font-size:7px;line-height:1.15;">${parts.join('<br>')}</td>`;
       } else {
-        const lbl = satCfg.requiredCount > 1 ? `S:${totalW}/${satCfg.requiredCount}` : `S:${totalW}`;
-        covRow += `<td>${lbl}</td>`;
+        html += `<td style="background:#f1f5f9;font-weight:700;">Sob:${totalW}/${satCfg.requiredCount}</td>`;
       }
     } else if (dow === 0) {
-      covRow += `<td>${totalW > 0 ? 'Nd:' + totalW : 'W'}</td>`;
-    } else if (hol && totalW === 0) {
-      covRow += `<td style="color:#991b1b;">ŚW</td>`;
+      html += `<td style="background:#f1f5f9;color:#64748b;">${totalW > 0 ? `Nd:${totalW}` : 'W'}</td>`;
     } else {
-      const lines = workTypes.map((st, idx) => `${getWorkShiftShortTag(st, idx)}:${countsByType[st.id] || 0}`);
-      if (customCnt > 0) lines.push(`+${customCnt}`);
-      covRow += `<td style="font-size:7px;line-height:1.15;">${lines.join('<br>')}</td>`;
+      const parts = workTypes.map((st, idx) => `${getWorkShiftShortTag(st, idx)}:${countsByType[st.id] || 0}`);
+      if (customCnt > 0) parts.push(`+${customCnt}`);
+      html += `<td style="background:#f1f5f9;font-size:7.5px;line-height:1.15;">${parts.join('<br>')}</td>`;
     }
   });
-  covRow += `<td>—</td><td>—</td><td>—</td></tr>`;
+  if (scope === 'month') {
+    weeks.forEach(() => { html += `<td style="background:#f1f5f9;">—</td>`; });
+  }
+  html += `<td style="background:#f1f5f9;">—</td><td style="background:#f1f5f9;">—</td><td style="background:#f1f5f9;">—</td></tr></tfoot></table>`;
 
-  const mKey = getMonthKey(ui.currentDate);
-  const noteText = (state.notes[mKey] || '').trim();
-  const cellNotes = getMonthCellNotes();
-  const cellNotesStr = cellNotes.length
-    ? '\nUwagi z komórek: ' + cellNotes.map(n => `${n.iso.slice(5)} ${n.empName}: ${n.note}`).join(' | ')
-    : '';
-  const combinedNote = (noteText + cellNotesStr).trim();
-
-  const legendItemsHtml = getShiftTypes().map(st => {
-    const c = getColorObj(st.color);
-    const desc = st.category === 'WORK' && st.start && st.end
-      ? `${st.code} (${st.name}: ${st.start}–${st.end})`
-      : `${st.code} (${st.name})`;
-    return `<span class="ps-legend-item">
-      <span class="ps-legend-swatch" style="background:${c.bg};border-color:${c.border};"></span>
-      <span>${escapeHtml(desc)}</span>
-    </span>`;
-  }).join('');
-
-  return `
-    <div class="ps-header">
-      <div>
-        <div class="ps-title">Emtor Sokołów Małopolski &mdash; ${escapeHtml(titleText)}</div>
-        <div class="ps-sub">Warsztat / Serwis wózków widłowych &bull; ${escapeHtml(getSaturdaySummaryText())}</div>
-      </div>
-      <div class="ps-sub">Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}</div>
-    </div>
-    <table class="ps-table">
-      <thead><tr>${headCols}</tr></thead>
-      <tbody>${bodyRows}${covRow}</tbody>
-    </table>
+  html += `
     <div class="ps-notes-box">
-      <div class="ps-notes-title">Notatki / Uwagi do grafiku:</div>
-      <div style="white-space:pre-wrap;">${combinedNote ? escapeHtml(combinedNote) : '&nbsp;'}</div>
+      <div class="ps-notes-title">Notatki i uwagi do grafiku:</div>
+      <div>${noteText ? escapeHtml(noteText).replace(/\n/g, '<br>') : '<span style="color:#94a3b8;">Brak dodatkowych uwag.</span>'}</div>
     </div>
     <div class="ps-footer">
-      <div class="ps-legend">
-        ${legendItemsHtml}
-      </div>
+      <div class="ps-legend">${legendItemsHtml}</div>
       <div class="ps-sign">Podpis kierownika / zatwierdzającego</div>
     </div>
   `;
+
+  return html;
 }
 
 function openPrintPreview(scope) {
   ui.printScope = scope;
-  const html = buildPrintableHTML(scope);
+  const sheetHTML = buildPrintSheetHTML(scope);
   document.getElementById('print-modal-title').textContent =
-    scope === 'week' ? 'Podgląd wydruku A4 — Tydzień' : 'Podgląd wydruku A4 — Miesiąc';
-  document.getElementById('print-preview-container').innerHTML = html;
-  document.getElementById('print-mount').innerHTML = html;
+    scope === 'week' ? 'Podgląd wydruku A4 – Tydzień (Poziomo)' : 'Podgląd wydruku A4 – Miesiąc (Poziomo)';
+  document.getElementById('print-preview-container').innerHTML = sheetHTML;
+  document.getElementById('print-mount').innerHTML = sheetHTML;
   openModal('print-modal');
 }
 
 function triggerDirectPrint() {
-  const html = buildPrintableHTML(ui.printScope);
-  document.getElementById('print-mount').innerHTML = html;
+  const sheetHTML = buildPrintSheetHTML(ui.printScope);
+  const mount = document.getElementById('print-mount');
+  mount.innerHTML = sheetHTML;
+  closeModal('print-modal');
   document.body.classList.add('printing-mode');
-  window.print();
   setTimeout(() => {
-    document.body.classList.remove('printing-mode');
-  }, 600);
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove('printing-mode');
+    }, 300);
+  }, 80);
 }
 
-function buildStandalonePrintDoc(innerHtml) {
-  return `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><title>Wydruk Grafiku Emtor</title>
-  <style>
-    @page { size: A4 landscape; margin: 7mm; }
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .ps-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
-    .ps-title { font-size: 16px; font-weight: 800; }
-    .ps-sub { font-size: 11px; color: #475569; }
-    .ps-table { width: 100%; border-collapse: collapse; font-size: 8.5px; table-layout: fixed; }
-    .ps-table th, .ps-table td { border: 1px solid #94a3b8; padding: 3px 1px; text-align: center; }
-    .ps-table th { background: #e2e8f0; }
-    .ps-table td.ps-emp { text-align: left; padding: 4px 5px; font-weight: 700; width: 115px; }
-    .ps-table tr.ps-sup td.ps-emp { background: #fef08a; border-left: 3px solid #eab308; }
-    .ps-notes-box { margin-top: 8px; border: 1px solid #94a3b8; border-radius: 4px; padding: 6px 8px; min-height: 44px; font-size: 9.5px; background: #f8fafc; }
-    .ps-notes-title { font-weight: 800; font-size: 9.5px; text-transform: uppercase; color: #334155; margin-bottom: 3px; }
-    .ps-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: 9.5px; color: #334155; }
-    .ps-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: 1; }
-    .ps-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-    .ps-legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #64748b; flex-shrink: 0; }
-    .ps-sign { width: 210px; border-top: 1px dashed #64748b; padding-top: 3px; text-align: center; margin-top: 16px; flex-shrink: 0; }
-  </style></head><body>${innerHtml}
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-  </body></html>`;
+function buildStandalonePrintDocument(sheetHTML) {
+  return `<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Wydruk Grafiku – Emtor Sokołów Małopolski</title>
+<style>
+  @page { size: A4 landscape; margin: 7mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #0f172a;
+    background: #fff;
+    padding: 8px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .ps-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+  .ps-title { font-size: 16px; font-weight: 800; }
+  .ps-sub { font-size: 11px; color: #475569; }
+  .ps-table { width: 100%; border-collapse: collapse; font-size: 8.5px; table-layout: fixed; }
+  .ps-table th, .ps-table td { border: 1px solid #94a3b8; padding: 3px 1px; text-align: center; overflow: hidden; word-wrap: break-word; }
+  .ps-table th { background: #e2e8f0; font-weight: 700; }
+  .ps-table td.ps-emp { text-align: left; padding: 4px 5px; font-weight: 700; width: 115px; }
+  .ps-table tr.ps-sup td.ps-emp { background: #fef08a !important; border-left: 3px solid #eab308; }
+  .ps-notes-box { margin-top: 8px; border: 1px solid #94a3b8; border-radius: 4px; padding: 6px 8px; min-height: 44px; font-size: 9.5px; background: #f8fafc; }
+  .ps-notes-title { font-weight: 800; font-size: 9.5px; text-transform: uppercase; color: #334155; margin-bottom: 3px; }
+  .ps-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: 9.5px; color: #334155; }
+  .ps-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: 1; }
+  .ps-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .ps-legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #64748b; flex-shrink: 0; }
+  .ps-sign { width: 210px; border-top: 1px dashed #64748b; padding-top: 3px; text-align: center; margin-top: 16px; flex-shrink: 0; }
+  .print-toolbar { background: #1e1b4b; color: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .print-btn { background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  @media print { .print-toolbar { display: none !important; } body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span>Podgląd wydruku A4 (Poziomo) – Emtor Sokołów Małopolski</span>
+    <button class="print-btn" onclick="window.print()">&#128424; Drukuj / Zapisz jako PDF</button>
+  </div>
+  ${sheetHTML}
+</body>
+</html>`;
 }
 
 function openPrintNewTab() {
-  const docHtml = buildStandalonePrintDoc(buildPrintableHTML(ui.printScope));
+  const sheetHTML = buildPrintSheetHTML(ui.printScope);
+  const fullDoc = buildStandalonePrintDocument(sheetHTML);
   const win = window.open('', '_blank');
-  if (!win) {
-    alert('Przeglądarka zablokowała wyskakujące okno. Użyj przycisku "Pobierz plik wydruku (.html)".');
-    return;
+  if (win) {
+    win.document.open();
+    win.document.write(fullDoc);
+    win.document.close();
+  } else {
+    downloadPrintableHTML();
   }
-  win.document.open();
-  win.document.write(docHtml);
-  win.document.close();
 }
 
 function downloadPrintableHTML() {
-  const docHtml = buildStandalonePrintDoc(buildPrintableHTML(ui.printScope));
-  const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-  triggerFileDownload(blob, `grafik_emtor_wydruk_${getMonthKey(ui.currentDate)}.html`);
+  const sheetHTML = buildPrintSheetHTML(ui.printScope);
+  const fullDoc = buildStandalonePrintDocument(sheetHTML);
+  const mKey = getMonthKey(ui.currentDate);
+  triggerFileDownload(fullDoc, `wydruk_grafik_emtor_${mKey}.html`, 'text/html;charset=utf-8;');
 }
 
-/* --- MODAL & UTILS --- */
+/* --- MODAL HELPERS & UTILS --- */
 function openModal(id) {
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
 }
-function closeModalOnBackdrop(event, id) {
-  if (event.target.id === id) closeModal(id);
+function closeModalOnBackdrop(e, id) {
+  if (e.target.id === id) closeModal(id);
 }
 function escapeHtml(str) {
   return String(str)
@@ -6362,87 +6268,101 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-/* --- PWA ICON, INSTALL PROMPT & OFFLINE SUPPORT --- */
+/* --- PWA ICON GENERATOR & INSTALL HANDLER --- */
 let deferredInstallPrompt = null;
-let generatedIconDataUrl = '';
+let cachedAppIconDataUrl = '';
 
 function createEmtorForkliftIconDataUrl(size) {
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const s = size / 64;
 
-    const s = size / 64;
-    ctx.scale(s, s);
-
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
+  function roundRectPath(x, y, w, h, r) {
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(2, 2, 60, 60, 14);
-    else ctx.rect(2, 2, 60, 60);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(46, 14, 4, 34);
-
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(50, 42, 10, 4);
-
-    ctx.beginPath();
-    ctx.moveTo(16, 42);
-    ctx.lineTo(16, 22);
-    ctx.lineTo(38, 22);
-    ctx.lineTo(45, 33);
-    ctx.lineTo(45, 42);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
-    ctx.fillStyle = '#dc2626';
-    ctx.fill();
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(21, 22);
-    ctx.lineTo(21, 15);
-    ctx.lineTo(36, 15);
-    ctx.lineTo(36, 22);
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(25, 26, 10, 7);
-
-    [21, 41].forEach(cx => {
-      ctx.beginPath();
-      ctx.arc(cx, 45, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx, 45, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fill();
-    });
-
-    return canvas.toDataURL('image/png');
-  } catch (e) {
-    return '';
   }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, size, size);
+
+  roundRectPath(3 * s, 3 * s, 58 * s, 58 * s, 13 * s);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.lineWidth = 2.5 * s;
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke();
+
+  roundRectPath(46 * s, 13 * s, 4.2 * s, 35 * s, 1.5 * s);
+  ctx.fillStyle = '#0f172a';
+  ctx.fill();
+
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(50 * s, 41 * s, 10 * s, 4 * s);
+
+  ctx.beginPath();
+  ctx.moveTo(15 * s, 41 * s);
+  ctx.lineTo(15 * s, 21 * s);
+  ctx.lineTo(37 * s, 21 * s);
+  ctx.lineTo(44.5 * s, 32 * s);
+  ctx.lineTo(44.5 * s, 41 * s);
+  ctx.closePath();
+  ctx.fillStyle = '#dc2626';
+  ctx.fill();
+  ctx.lineWidth = 2.2 * s;
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(20 * s, 21 * s);
+  ctx.lineTo(20 * s, 14 * s);
+  ctx.lineTo(35 * s, 14 * s);
+  ctx.lineTo(35 * s, 21 * s);
+  ctx.lineWidth = 2.5 * s;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke();
+
+  roundRectPath(24 * s, 25 * s, 10 * s, 7 * s, 1.5 * s);
+  ctx.fillStyle = '#fef08a';
+  ctx.fill();
+
+  [20.5, 40.5].forEach(cx => {
+    ctx.beginPath();
+    ctx.arc(cx * s, 44.5 * s, 6.5 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx * s, 44.5 * s, 2.8 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+  });
+
+  return canvas.toDataURL('image/png');
 }
 
-function initPwaIconAndManifest() {
-  generatedIconDataUrl = createEmtorForkliftIconDataUrl(192);
-  if (!generatedIconDataUrl) return;
+function initDynamicPWA() {
+  try {
+    cachedAppIconDataUrl = createEmtorForkliftIconDataUrl(512);
+    const smallIcon = createEmtorForkliftIconDataUrl(192);
 
-  const fav = document.getElementById('dynamic-favicon');
-  const apple = document.getElementById('dynamic-apple-icon');
-  const prev = document.getElementById('install-icon-preview');
-  if (fav) fav.href = generatedIconDataUrl;
-  if (apple) apple.href = generatedIconDataUrl;
-  if (prev) prev.src = generatedIconDataUrl;
+    const fav = document.getElementById('dynamic-favicon');
+    const apple = document.getElementById('dynamic-apple-icon');
+    const preview = document.getElementById('install-icon-preview');
+    if (fav) fav.href = smallIcon;
+    if (apple) apple.href = smallIcon;
+    if (preview) preview.src = smallIcon;
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  } catch (e) {}
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -6453,8 +6373,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 function openInstallModal() {
-  const prev = document.getElementById('install-icon-preview');
-  if (prev && generatedIconDataUrl) prev.src = generatedIconDataUrl;
   const box = document.getElementById('pwa-native-install-box');
   if (box) box.style.display = deferredInstallPrompt ? 'block' : 'none';
   openModal('install-modal');
@@ -6463,38 +6381,29 @@ function openInstallModal() {
 async function triggerNativeInstall() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
-  try {
-    await deferredInstallPrompt.userChoice;
-  } catch (e) {}
+  await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
   const box = document.getElementById('pwa-native-install-box');
   if (box) box.style.display = 'none';
+  closeModal('install-modal');
 }
 
 function downloadAppIconPNG() {
-  const bigIcon = createEmtorForkliftIconDataUrl(512) || generatedIconDataUrl;
-  if (!bigIcon) return;
+  if (!cachedAppIconDataUrl) cachedAppIconDataUrl = createEmtorForkliftIconDataUrl(512);
   const a = document.createElement('a');
-  a.href = bigIcon;
-  a.download = 'emtor-grafik-icon.png';
+  a.href = cachedAppIconDataUrl;
+  a.download = 'emtor-wozek-ikona-512.png';
   document.body.appendChild(a);
   a.click();
-  setTimeout(() => document.body.removeChild(a), 500);
-}
-
-if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+  document.body.removeChild(a);
 }
 
 /* --- INIT --- */
 loadState();
-initPwaIconAndManifest();
+initDynamicPWA();
 updateClockAndOnDuty();
 setInterval(updateClockAndOnDuty, 1000);
 renderAll();
-setTimeout(maybeShowMonthlyBackupNudge, 900);
 </script>
 </body>
 </html>
