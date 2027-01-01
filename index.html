@@ -112,7 +112,44 @@
     margin-top: 2px;
   }
 
-  /* LIVE CLOCK WIDGET */
+  /* LIVE CLOCK & ON-DUTY WIDGET */
+  .header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .on-duty-widget {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    padding: 8px 14px;
+    border-radius: 12px;
+    max-width: 420px;
+  }
+  .on-duty-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .on-duty-names {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .on-duty-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 1px;
+  }
+
   .clock-widget {
     display: flex;
     align-items: center;
@@ -303,6 +340,15 @@
   .btn-danger:hover:not(:disabled) { background: #fee2e2; }
   .btn-icon { padding: 7px 9px; }
 
+  .backup-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    display: none;
+  }
+  .backup-dot.show { display: inline-block; }
+
   .segmented {
     display: inline-flex;
     background: #f1f5f9;
@@ -414,6 +460,17 @@
     border-color: #d97706;
     color: #fff;
   }
+  .filter-clear-btn {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    cursor: pointer;
+  }
+  .filter-clear-btn:hover { background: #fee2e2; }
 
   /* SCHEDULE TABLE */
   .table-wrap {
@@ -732,7 +789,7 @@
     background: #fff;
     border-radius: 16px;
     width: 100%;
-    max-width: 520px;
+    max-width: 540px;
     box-shadow: var(--shadow-lg);
     overflow: hidden;
     animation: modalIn 0.16s ease-out;
@@ -912,6 +969,86 @@
     border-radius: 10px;
   }
 
+  /* ROTATE GUARD PREVIEW CARDS */
+  .guard-card {
+    border: 1px solid #fcd34d;
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guard-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .guard-emp-name {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #78350f;
+  }
+  .guard-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .guard-days-list {
+    font-size: 12px;
+    color: #451a03;
+    line-height: 1.4;
+  }
+
+  /* CELL NOTES OVERVIEW LIST */
+  .cell-notes-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cell-notes-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .cell-notes-body {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  /* BACKUP STATUS BANNER */
+  .backup-status-box {
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+  }
+  .backup-status-box.is-warn {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+  .backup-status-box.is-ok {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+
   /* PRINT PREVIEW & PRINT MEDIA */
   .print-sheet-preview {
     background: #fff;
@@ -1020,6 +1157,7 @@
       padding: 8px;
     }
     .source-target-grid { grid-template-columns: 1fr; }
+    .on-duty-widget { max-width: 100%; }
   }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1063,11 +1201,20 @@
         <div class="brand-sub">Harmonogram zmianowy &bull; I zmiana 06:00–14:00 &bull; II zmiana 14:00–22:00</div>
       </div>
     </div>
-    <div class="clock-widget" aria-label="Aktualna data i godzina">
-      <div class="clock-dot"></div>
-      <div>
-        <div class="clock-date" id="live-date">—</div>
-        <div class="clock-time num" id="live-clock">00:00:00</div>
+
+    <div class="header-right">
+      <div class="on-duty-widget" aria-label="Kto dziś na warsztacie">
+        <div class="on-duty-title" id="on-duty-title">&#128736; Na warsztacie teraz</div>
+        <div class="on-duty-names" id="on-duty-names">—</div>
+        <div class="on-duty-sub" id="on-duty-sub">—</div>
+      </div>
+
+      <div class="clock-widget" aria-label="Aktualna data i godzina">
+        <div class="clock-dot"></div>
+        <div>
+          <div class="clock-date" id="live-date">—</div>
+          <div class="clock-time num" id="live-clock">00:00:00</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1107,7 +1254,7 @@
       <div class="toolbar-group">
         <button id="btn-open-team" class="btn" onclick="openTeamModal()" disabled>&#128101; Zespół (<span id="team-count">5</span>)</button>
         <button id="btn-open-rotate" class="btn" onclick="openRotateModal()" disabled>&#128260; Kopiuj / Rotacja</button>
-        <button class="btn" type="button" onclick="openModal('backup-modal')">&#128190; Eksport / Import</button>
+        <button class="btn" type="button" onclick="openModal('backup-modal')" id="btn-open-backup">&#128190; Eksport / Import <span id="backup-warn-dot" class="backup-dot" title="Warto pobrać aktualną kopię JSON"></span></button>
         <button class="btn btn-emerald" onclick="openPrintPreview('week')">&#128424; Drukuj Tydzień A4</button>
         <button class="btn btn-primary" onclick="openPrintPreview('month')">&#128424; Drukuj Miesiąc A4</button>
       </div>
@@ -1140,7 +1287,12 @@
   <!-- NOTES SECTION AT THE BOTTOM -->
   <section class="card notes-card">
     <div class="notes-header">
-      <div class="notes-title">&#128221; Notatki i uwagi do grafiku (<span id="notes-period-name">—</span>)</div>
+      <div class="notes-title">
+        <span>&#128221; Notatki i uwagi do grafiku (<span id="notes-period-name">—</span>)</span>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="openCellNotesModal()">
+          &#128203; Uwagi z komórek (<span id="cell-notes-count">0</span>)
+        </button>
+      </div>
       <div class="notes-hint" id="notes-hint">Edycja notatek dostępna po odblokowaniu hasłem. Pojawiają się na wydruku A4 pod tabelą.</div>
     </div>
     <textarea
@@ -1287,6 +1439,20 @@
   </div>
 </div>
 
+<!-- CELL NOTES OVERVIEW MODAL -->
+<div class="modal-backdrop no-print" id="cell-notes-modal" onclick="closeModalOnBackdrop(event, 'cell-notes-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">&#128203; Uwagi wpisane w komórkach (<span id="cell-notes-modal-period">—</span>)</div>
+      <button class="btn btn-icon" onclick="closeModal('cell-notes-modal')">&#10005;</button>
+    </div>
+    <div class="modal-body" id="cell-notes-modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('cell-notes-modal')">Zamknij</button>
+    </div>
+  </div>
+</div>
+
 <!-- TEAM MODAL -->
 <div class="modal-backdrop no-print" id="team-modal" onclick="closeModalOnBackdrop(event, 'team-modal')">
   <div class="modal">
@@ -1388,12 +1554,27 @@
       </div>
 
       <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
-        <strong>Jak działa kopiowanie miesiąca:</strong> Dni dopasowywane są według dni tygodnia (Pn–Nd) w kolejnych tygodniach miesiąca docelowego. Święta ustawowe w okresie docelowym są automatycznie pomijane.
+        <strong>Ochrona nieobecności:</strong> Jeśli ktoś miał <strong>UW / L4 / W</strong> w okresie źródłowym lub ma już wpisane wolne w okresie docelowym, przed wykonaniem zobaczysz ostrzeżenie z wyborem zmiany dla tej osoby.
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModal('rotate-modal')">Anuluj</button>
-      <button class="btn btn-primary" onclick="executeCopyOrRotate()">Wykonaj teraz</button>
+      <button class="btn btn-primary" onclick="prepareCopyOrRotate()">Sprawdź i wykonaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROTATE GUARD / ABSENCE & OVERWRITE PREVIEW MODAL -->
+<div class="modal-backdrop no-print" id="rotate-guard-modal" onclick="closeModalOnBackdrop(event, 'rotate-guard-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">&#9888; Kontrola przed rotacją / kopiowaniem</div>
+      <button class="btn btn-icon" onclick="closeModal('rotate-guard-modal')">&#10005;</button>
+    </div>
+    <div class="modal-body" id="rotate-guard-body"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('rotate-guard-modal')">Wróć</button>
+      <button class="btn btn-emerald" onclick="confirmRotateGuard()">&#10003; Zatwierdź i wykonaj</button>
     </div>
   </div>
 </div>
@@ -1406,6 +1587,8 @@
       <button class="btn btn-icon" onclick="closeModal('backup-modal')">&#10005;</button>
     </div>
     <div class="modal-body">
+      <div id="backup-status-box" class="backup-status-box">Sprawdzanie statusu kopii zapasowej...</div>
+
       <div class="form-group">
         <div class="form-label">1. Pobierz gotowy plik na urządzenie (dostępne zawsze):</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
@@ -1474,9 +1657,11 @@
 <script>
 const STORAGE_KEY = 'emtor_grafik_v6';
 const PASS_STORAGE_KEY = 'emtor_admin_pass_hash_v1';
+const LAST_BACKUP_STORAGE_KEY = 'emtor_last_backup_at_v1';
 // SHA-256 dla hasla: emtor2027
 const ADMIN_PASS_HASH = '7e8c9e0b1644a428340099985a82394127b1ac99b1793a8955d0d508a22f343e';
 const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
+const BACKUP_REMINDER_DAYS = 14;
 
 const DEFAULT_EMPLOYEES = [
   { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true },
@@ -1514,6 +1699,8 @@ let ui = {
   printScope: 'month',
   rotateScope: 'week'
 };
+
+let pendingRotatePlan = null;
 
 /* --- TRYB EDYCJI, ZAMRAŻANIE SZKICU (5 MIN) I ZMIANA HASŁA --- */
 let isEditUnlocked = false;
@@ -1702,6 +1889,7 @@ function freezeEditMode(isAuto) {
   closeModal('cell-modal');
   closeModal('team-modal');
   closeModal('rotate-modal');
+  closeModal('rotate-guard-modal');
   closeModal('change-pass-modal');
   updateWorkspaceModeUI();
   renderAll();
@@ -1812,6 +2000,27 @@ document.addEventListener('visibilitychange', function() {
 });
 setInterval(checkInactivityFreeze, 15000);
 
+/* --- KEYBOARD SHORTCUT: ESC --- */
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape') return;
+  const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+  if (openModals.length) {
+    const topModal = openModals[openModals.length - 1];
+    closeModal(topModal.id);
+    return;
+  }
+  let changed = false;
+  if (ui.filterEmpId !== 'ALL') {
+    ui.filterEmpId = 'ALL';
+    changed = true;
+  }
+  if (isEditUnlocked && ui.selectedBrush !== 'menu') {
+    selectBrush('menu');
+    changed = true;
+  }
+  if (changed) renderAll();
+});
+
 /* --- SAFE STORAGE WRAPPER --- */
 const memoryFallback = {};
 function safeGetStorage(key) {
@@ -1828,12 +2037,12 @@ function safeSetStorage(key, val) {
   } catch (e) {}
 }
 
-/* --- LIVE CLOCK --- */
+/* --- LIVE CLOCK & ON-DUTY WIDGET --- */
 function pad2(n) {
   return n < 10 ? '0' + n : String(n);
 }
 
-function updateClock() {
+function updateClockAndOnDuty() {
   const now = new Date();
   const dayName = DAYS_FULL_PL[now.getDay()];
   const dayNum = now.getDate();
@@ -1847,6 +2056,54 @@ function updateClock() {
   const clockEl = document.getElementById('live-clock');
   if (dateEl) dateEl.textContent = dateStr;
   if (clockEl) clockEl.textContent = timeStr;
+
+  updateOnDutyWidget(now);
+}
+
+function updateOnDutyWidget(now) {
+  const titleEl = document.getElementById('on-duty-title');
+  const namesEl = document.getElementById('on-duty-names');
+  const subEl = document.getElementById('on-duty-sub');
+  if (!titleEl || !namesEl || !subEl) return;
+
+  const h = now.getHours();
+  const todayISO = formatDateISO(now);
+  const s1List = [];
+  const s2List = [];
+  const customList = [];
+
+  state.employees.forEach(emp => {
+    const s = state.shifts[`${emp.id}_${todayISO}`];
+    if (!s) return;
+    if (s.type === 'S1') s1List.push(emp.name);
+    else if (s.type === 'S2') s2List.push(emp.name);
+    else if (s.type === 'CUSTOM') customList.push(`${emp.name} (${s.label})`);
+  });
+
+  if (h >= 6 && h < 14) {
+    titleEl.innerHTML = '&#128736; Na zmianie teraz (I zm. 06–14)';
+    namesEl.textContent = s1List.length ? s1List.join(', ') : 'Brak wpisanej obsady na I zmianie';
+    subEl.textContent = `II zmiana (14–22): ${s2List.length ? s2List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
+  } else if (h >= 14 && h < 22) {
+    titleEl.innerHTML = '&#128736; Na zmianie teraz (II zm. 14–22)';
+    namesEl.textContent = s2List.length ? s2List.join(', ') : 'Brak wpisanej obsady na II zmianie';
+    subEl.textContent = `I zmiana była (06–14): ${s1List.length ? s1List.join(', ') : 'brak'}` + (customList.length ? ` • Inne: ${customList.join(', ')}` : '');
+  } else {
+    const targetDate = h >= 22 ? addDays(now, 1) : now;
+    const targetISO = formatDateISO(targetDate);
+    const nextS1 = [];
+    const nextS2 = [];
+    state.employees.forEach(emp => {
+      const s = state.shifts[`${emp.id}_${targetISO}`];
+      if (!s) return;
+      if (s.type === 'S1') nextS1.push(emp.name);
+      else if (s.type === 'S2') nextS2.push(emp.name);
+    });
+    const labelDay = h >= 22 ? 'Jutro' : 'Dziś od 06:00';
+    titleEl.innerHTML = `&#127769; Warsztat zamknięty • ${labelDay}`;
+    namesEl.textContent = `I zm. (06–14): ${nextS1.length ? nextS1.join(', ') : 'brak'}`;
+    subEl.textContent = `II zm. (14–22): ${nextS2.length ? nextS2.join(', ') : 'brak'}`;
+  }
 }
 
 /* --- POLISH HOLIDAYS CALCULATOR --- */
@@ -1885,7 +2142,7 @@ function getPolishHolidaysMap(year) {
   const map = {};
   const fixed = [
     [`${year}-01-01`, 'Nowy Rok'],
-    [`${year}-01-06`, 'Święto Trzech Króli'],
+    [`${year}-01-06`, 'Święto Trzech Krli'],
     [`${year}-05-01`, 'Święto Pracy'],
     [`${year}-05-03`, 'Święto Konstytucji 3 Maja'],
     [`${year}-08-15`, 'Wniebowzięcie Najświętszej Maryi Panny'],
@@ -2078,6 +2335,8 @@ function renderAll() {
   renderScheduleTable();
   renderNotesBox();
   updateWorkspaceModeUI();
+  updateBackupStatusUI();
+  updateOnDutyWidget(new Date());
   document.getElementById('team-count').textContent = state.employees.length;
 }
 
@@ -2104,6 +2363,9 @@ function renderQuickFilterBar() {
     const supCls = emp.isHighlight ? 'sup-pill' : '';
     html += `<button class="filter-pill ${supCls} ${isAct ? 'active' : ''}" onclick="setFilterEmp('${emp.id}')">${escapeHtml(emp.name)}</button>`;
   });
+  if (ui.filterEmpId !== 'ALL') {
+    html += `<button type="button" class="filter-clear-btn" onclick="setFilterEmp('ALL')" title="Pokaż wszystkich (lub naciśnij Esc)">&#10005; Wyczyść filtr</button>`;
+  }
   bar.innerHTML = html;
 }
 
@@ -2294,14 +2556,69 @@ function renderShiftPill(shift, warn) {
   </div>`;
 }
 
+function getMonthCellNotes() {
+  const mKey = getMonthKey(ui.currentDate);
+  const items = [];
+  state.employees.forEach(emp => {
+    Object.keys(state.shifts).forEach(key => {
+      if (!key.startsWith(emp.id + '_')) return;
+      const iso = key.slice(emp.id.length + 1);
+      if (!iso.startsWith(mKey + '-')) return;
+      const s = state.shifts[key];
+      if (s && s.note && s.note.trim()) {
+        items.push({
+          empId: emp.id,
+          empName: emp.name,
+          iso,
+          shiftLabel: s.label || s.type,
+          note: s.note.trim()
+        });
+      }
+    });
+  });
+  items.sort((a, b) => a.iso.localeCompare(b.iso) || a.empName.localeCompare(b.empName));
+  return items;
+}
+
 function renderNotesBox() {
   const mKey = getMonthKey(ui.currentDate);
   const mName = `${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
   document.getElementById('notes-period-name').textContent = mName;
+  const countEl = document.getElementById('cell-notes-count');
+  if (countEl) countEl.textContent = getMonthCellNotes().length;
   const textarea = document.getElementById('schedule-notes');
   if (document.activeElement !== textarea) {
     textarea.value = state.notes[mKey] || '';
   }
+}
+
+function openCellNotesModal() {
+  const mName = `${MONTHS_PL[ui.currentDate.getMonth()]} ${ui.currentDate.getFullYear()}`;
+  document.getElementById('cell-notes-modal-period').textContent = mName;
+  const body = document.getElementById('cell-notes-modal-body');
+  const notes = getMonthCellNotes();
+
+  if (!notes.length) {
+    body.innerHTML = `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:18px 8px;">Brak notatek wpisanych w pojedynczych dniach w miesiącu <strong>${escapeHtml(mName)}</strong>.</div>`;
+  } else {
+    body.innerHTML = notes.map(item => `
+      <div class="cell-notes-item">
+        <div>
+          <div class="cell-notes-meta">${escapeHtml(item.iso)} &bull; ${escapeHtml(item.empName)} (${escapeHtml(item.shiftLabel)})</div>
+          <div class="cell-notes-body">${escapeHtml(item.note)}</div>
+        </div>
+        ${isEditUnlocked ? `<button type="button" class="btn" style="padding:5px 10px;font-size:12px;" onclick="jumpToCellFromNote('${item.empId}', '${item.iso}')">Edytuj</button>` : ''}
+      </div>
+    `).join('');
+  }
+  openModal('cell-notes-modal');
+}
+
+function jumpToCellFromNote(empId, iso) {
+  closeModal('cell-notes-modal');
+  if (!isEditUnlocked) return;
+  if (ui.selectedBrush !== 'menu') selectBrush('menu');
+  handleCellClick(empId, iso);
 }
 
 let lastNoteUndoMonth = '';
@@ -2502,7 +2819,7 @@ function resetDefaultTeam() {
   renderAll();
 }
 
-/* --- ROTATION & COPY WEEK / MONTH --- */
+/* --- ROTATION & COPY WEEK / MONTH WITH ABSENCE & OVERWRITE GUARD --- */
 function getRollingMondays() {
   const base = getWeekDays(ui.currentDate)[0];
   const list = [];
@@ -2611,20 +2928,15 @@ function invertShift(shift) {
   return { ...shift };
 }
 
-function executeCopyOrRotate() {
-  if (!isEditUnlocked) return;
-  recordActivity();
-  const transform = document.getElementById('rotate-transform-select').value;
-  const targetEmployees = getSelectedRotateEmployees();
-  if (!targetEmployees.length) {
-    alert('Zaznacz przynajmniej jednego pracownika, którego zmiany mają być kopiowane lub rotowane.');
-    return;
-  }
+function isAbsenceType(type) {
+  return type === 'UW' || type === 'L4' || type === 'W';
+}
 
-  pushUndoSnapshot();
-  let changedCount = 0;
+function buildRotationOperations(scope, transform, targetEmployees) {
+  const ops = [];
+  let nextCurrentDate = null;
 
-  if (ui.rotateScope === 'week') {
+  if (scope === 'week') {
     const srcMon = parseISODateLocal(document.getElementById('rot-src-week').value);
     const dstMon = parseISODateLocal(document.getElementById('rot-dst-week').value);
 
@@ -2633,37 +2945,46 @@ function executeCopyOrRotate() {
         const d = addDays(srcMon, i);
         const iso = formatDateISO(d);
         targetEmployees.forEach(emp => {
-          const key = `${emp.id}_${iso}`;
-          if (state.shifts[key]) {
-            state.shifts[key] = invertShift(state.shifts[key]);
-            changedCount++;
-          }
+          const s = state.shifts[`${emp.id}_${iso}`];
+          if (!s) return;
+          ops.push({
+            empId: emp.id,
+            empName: emp.name,
+            srcISO: iso,
+            dstISO: iso,
+            srcShift: { ...s },
+            existingDstShift: null,
+            proposedShift: invertShift(s)
+          });
         });
       }
     } else {
-      const snapshot = [];
+      const holCache = {};
       for (let i = 0; i < 7; i++) {
         const srcD = addDays(srcMon, i);
         const srcISO = formatDateISO(srcD);
+        const dstD = addDays(dstMon, i);
+        const dstISO = formatDateISO(dstD);
+        const y = dstD.getFullYear();
+        if (!holCache[y]) holCache[y] = getPolishHolidaysMap(y);
+        if (holCache[y][dstISO]) continue;
+
         targetEmployees.forEach(emp => {
           const s = state.shifts[`${emp.id}_${srcISO}`];
-          snapshot.push({ dayIdx: i, empId: emp.id, shift: s ? { ...s } : null });
+          if (!s) return;
+          const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
+          ops.push({
+            empId: emp.id,
+            empName: emp.name,
+            srcISO,
+            dstISO,
+            srcShift: { ...s },
+            existingDstShift: existing,
+            proposedShift: transform === 'copy-rotate' ? invertShift(s) : { ...s }
+          });
         });
       }
-
-      snapshot.forEach(item => {
-        if (!item.shift) return;
-        const dstD = addDays(dstMon, item.dayIdx);
-        const dstISO = formatDateISO(dstD);
-        const holDst = getPolishHolidaysMap(dstD.getFullYear());
-        if (holDst[dstISO]) return;
-        state.shifts[`${item.empId}_${dstISO}`] = transform === 'copy-rotate'
-          ? invertShift(item.shift)
-          : { ...item.shift };
-        changedCount++;
-      });
-
-      ui.currentDate = new Date(dstMon.getFullYear(), dstMon.getMonth(), dstMon.getDate());
+      nextCurrentDate = new Date(dstMon.getFullYear(), dstMon.getMonth(), dstMon.getDate());
     }
   } else {
     const [sy, sm] = document.getElementById('rot-src-month').value.split('-').map(Number);
@@ -2675,11 +2996,17 @@ function executeCopyOrRotate() {
       srcDays.forEach(d => {
         const iso = formatDateISO(d);
         targetEmployees.forEach(emp => {
-          const key = `${emp.id}_${iso}`;
-          if (state.shifts[key]) {
-            state.shifts[key] = invertShift(state.shifts[key]);
-            changedCount++;
-          }
+          const s = state.shifts[`${emp.id}_${iso}`];
+          if (!s) return;
+          ops.push({
+            empId: emp.id,
+            empName: emp.name,
+            srcISO: iso,
+            dstISO: iso,
+            srcShift: { ...s },
+            existingDstShift: null,
+            proposedShift: invertShift(s)
+          });
         });
       });
     } else {
@@ -2690,7 +3017,7 @@ function executeCopyOrRotate() {
           const s = state.shifts[`${emp.id}_${iso}`];
           if (s) empMap[emp.id] = { ...s };
         });
-        return { date: d, dow: d.getDay(), empMap };
+        return { date: d, iso, dow: d.getDay(), empMap };
       });
 
       const holDst = getPolishHolidaysMap(dy);
@@ -2706,15 +3033,189 @@ function executeCopyOrRotate() {
         targetEmployees.forEach(emp => {
           const srcShift = chosen.empMap[emp.id];
           if (!srcShift) return;
-          state.shifts[`${emp.id}_${dstISO}`] = transform === 'copy-rotate'
-            ? invertShift(srcShift)
-            : { ...srcShift };
-          changedCount++;
+          const existing = state.shifts[`${emp.id}_${dstISO}`] ? { ...state.shifts[`${emp.id}_${dstISO}`] } : null;
+          ops.push({
+            empId: emp.id,
+            empName: emp.name,
+            srcISO: chosen.iso,
+            dstISO,
+            srcShift: { ...srcShift },
+            existingDstShift: existing,
+            proposedShift: transform === 'copy-rotate' ? invertShift(srcShift) : { ...srcShift }
+          });
         });
       });
-
-      ui.currentDate = new Date(dy, dm - 1, 1);
+      nextCurrentDate = new Date(dy, dm - 1, 1);
     }
+  }
+
+  return { ops, nextCurrentDate, scope, transform };
+}
+
+function suggestShiftAfterAbsence(empId, dstISO, transform) {
+  const dstDate = parseISODateLocal(dstISO);
+  const weekDays = getWeekDays(dstDate);
+  let s1Count = 0;
+  let s2Count = 0;
+  weekDays.forEach(d => {
+    const s = state.shifts[`${empId}_${formatDateISO(d)}`];
+    if (!s) return;
+    if (s.type === 'S1') s1Count++;
+    else if (s.type === 'S2') s2Count++;
+  });
+  if (s1Count > s2Count) return 'S1';
+  if (s2Count > s1Count) return 'S2';
+  return transform === 'copy-rotate' ? 'S1' : 'SKIP';
+}
+
+function prepareCopyOrRotate() {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  const transform = document.getElementById('rotate-transform-select').value;
+  const targetEmployees = getSelectedRotateEmployees();
+  if (!targetEmployees.length) {
+    alert('Zaznacz przynajmniej jednego pracownika, którego zmiany mają być kopiowane lub rotowane.');
+    return;
+  }
+
+  const plan = buildRotationOperations(ui.rotateScope, transform, targetEmployees);
+  if (!plan.ops.length) {
+    alert('Wybrany okres źródłowy nie zawierał żadnych wpisanych zmian do przeniesienia.');
+    return;
+  }
+
+  const sourceAbsencesByEmp = {};
+  const dstExistingOps = [];
+  const dstAbsenceOps = [];
+
+  plan.ops.forEach(op => {
+    if (plan.transform !== 'invert-only' && isAbsenceType(op.srcShift.type)) {
+      if (!sourceAbsencesByEmp[op.empId]) {
+        sourceAbsencesByEmp[op.empId] = { empId: op.empId, empName: op.empName, items: [] };
+      }
+      sourceAbsencesByEmp[op.empId].items.push(op);
+    }
+    if (op.existingDstShift) {
+      dstExistingOps.push(op);
+      if (isAbsenceType(op.existingDstShift.type)) {
+        dstAbsenceOps.push(op);
+      }
+    }
+  });
+
+  const absenceGroups = Object.values(sourceAbsencesByEmp);
+
+  if (!absenceGroups.length && !dstExistingOps.length) {
+    applyRotationPlan(plan, {}, false);
+    return;
+  }
+
+  pendingRotatePlan = plan;
+  const body = document.getElementById('rotate-guard-body');
+  let html = '';
+
+  if (absenceGroups.length) {
+    html += `<div style="font-size:13px;font-weight:700;color:#92400e;">1. Wykryto nieobecności (UW / L4 / W) w okresie źródłowym:</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:-8px;">Wybierz, co wstawić dla tych dni w nowym okresie, aby nie przenosić przypadkiem starego urlopu lub chorobowego:</div>`;
+
+    absenceGroups.forEach(group => {
+      const summaryCounts = {};
+      group.items.forEach(it => {
+        summaryCounts[it.srcShift.type] = (summaryCounts[it.srcShift.type] || 0) + 1;
+      });
+      const badgeText = Object.entries(summaryCounts).map(([t, c]) => `${c}× ${t}`).join(', ');
+      const daysText = group.items.map(it => `${it.srcISO.slice(5)} (${it.srcShift.type}) → ${it.dstISO.slice(5)}`).join(', ');
+      const defaultChoice = suggestShiftAfterAbsence(group.empId, group.items[0].dstISO, plan.transform);
+
+      html += `
+        <div class="guard-card">
+          <div class="guard-card-head">
+            <span class="guard-emp-name">${escapeHtml(group.empName)}</span>
+            <span class="guard-badge">${escapeHtml(badgeText)}</span>
+          </div>
+          <div class="guard-days-list">${escapeHtml(daysText)}</div>
+          <div class="form-group" style="margin-top:2px;">
+            <label class="form-label" style="font-size:11.5px;">Co zrobić z tymi dniami w okresie docelowym?</label>
+            <select class="form-select guard-emp-choice" data-emp-id="${escapeHtml(group.empId)}">
+              <option value="SKIP" ${defaultChoice === 'SKIP' ? 'selected' : ''}>Pomiń te dni (zostaw puste do ręcznego wpisania)</option>
+              <option value="S1" ${defaultChoice === 'S1' ? 'selected' : ''}>Wstaw I zmianę (06:00–14:00)</option>
+              <option value="S2" ${defaultChoice === 'S2' ? 'selected' : ''}>Wstaw II zmianę (14:00–22:00)</option>
+              <option value="KEEP">Przenieś tak jak w źródle (UW / L4 / W)</option>
+            </select>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  if (dstExistingOps.length) {
+    const dstAbsCount = dstAbsenceOps.length;
+    html += `
+      <div style="border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:13px;font-weight:800;color:#991b1b;">
+          ${absenceGroups.length ? '2. ' : ''}Uwaga: nadpisanie istniejących wpisów w okresie docelowym
+        </div>
+        <div style="font-size:12.5px;color:#7f1d1d;">
+          W okresie docelowym istnieje już <strong>${dstExistingOps.length}</strong> wpisanych dni${dstAbsCount ? ` (w tym <strong>${dstAbsCount}× UW / L4 / W</strong>)` : ''}.
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#7f1d1d;cursor:pointer;">
+          <input type="checkbox" id="guard-protect-dst-absences" ${dstAbsCount ? 'checked' : ''} style="width:16px;height:16px;accent-color:#dc2626;">
+          Chroń istniejące UW / L4 / W w okresie docelowym (nie nadpisuj ich)
+        </label>
+      </div>
+    `;
+  }
+
+  body.innerHTML = html;
+  openModal('rotate-guard-modal');
+}
+
+function confirmRotateGuard() {
+  if (!pendingRotatePlan) return;
+  const empChoices = {};
+  document.querySelectorAll('.guard-emp-choice').forEach(sel => {
+    empChoices[sel.dataset.empId] = sel.value;
+  });
+  const protectCb = document.getElementById('guard-protect-dst-absences');
+  const protectDstAbsences = protectCb ? protectCb.checked : false;
+  const plan = pendingRotatePlan;
+  pendingRotatePlan = null;
+  closeModal('rotate-guard-modal');
+  applyRotationPlan(plan, empChoices, protectDstAbsences);
+}
+
+function applyRotationPlan(plan, empChoices, protectDstAbsences) {
+  if (!isEditUnlocked) return;
+  recordActivity();
+  pushUndoSnapshot();
+  let changedCount = 0;
+
+  plan.ops.forEach(op => {
+    if (protectDstAbsences && op.existingDstShift && isAbsenceType(op.existingDstShift.type)) {
+      return;
+    }
+
+    if (plan.transform !== 'invert-only' && isAbsenceType(op.srcShift.type)) {
+      const choice = empChoices[op.empId] || 'KEEP';
+      if (choice === 'SKIP') return;
+      if (choice === 'S1') {
+        state.shifts[`${op.empId}_${op.dstISO}`] = { type: 'S1', label: '06:00-14:00', hours: 8, note: op.srcShift.note || '' };
+        changedCount++;
+        return;
+      }
+      if (choice === 'S2') {
+        state.shifts[`${op.empId}_${op.dstISO}`] = { type: 'S2', label: '14:00-22:00', hours: 8, note: op.srcShift.note || '' };
+        changedCount++;
+        return;
+      }
+    }
+
+    state.shifts[`${op.empId}_${op.dstISO}`] = { ...op.proposedShift };
+    changedCount++;
+  });
+
+  if (plan.nextCurrentDate) {
+    ui.currentDate = plan.nextCurrentDate;
   }
 
   if (changedCount === 0 && undoStack.length) {
@@ -2723,12 +3224,46 @@ function executeCopyOrRotate() {
   saveState();
   closeModal('rotate-modal');
   renderAll();
-  if (changedCount === 0) {
-    alert('Wybrany okres źródłowy nie zawierał żadnych wpisanych zmian do przeniesienia.');
+}
+
+/* --- EXPORT & IMPORT + BACKUP REMINDER --- */
+function markBackupExportedNow() {
+  safeSetStorage(LAST_BACKUP_STORAGE_KEY, new Date().toISOString());
+  updateBackupStatusUI();
+}
+
+function updateBackupStatusUI() {
+  const raw = safeGetStorage(LAST_BACKUP_STORAGE_KEY);
+  const dot = document.getElementById('backup-warn-dot');
+  const box = document.getElementById('backup-status-box');
+
+  if (!raw) {
+    if (dot) dot.classList.add('show');
+    if (box) {
+      box.className = 'backup-status-box is-warn';
+      box.textContent = 'Nie pobrano jeszcze żadnej kopii zapasowej JSON na tym urządzeniu. Warto pobrać plik jako zabezpieczenie.';
+    }
+    return;
+  }
+
+  const lastDate = new Date(raw);
+  const diffDays = Math.floor((Date.now() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+  const isOld = isNaN(diffDays) || diffDays >= BACKUP_REMINDER_DAYS;
+
+  if (dot) dot.classList.toggle('show', isOld);
+  if (box) {
+    const formatted = isNaN(lastDate.getTime()) ? raw : lastDate.toLocaleString('pl-PL');
+    if (isOld) {
+      box.className = 'backup-status-box is-warn';
+      box.textContent = `Ostatni eksport kopii JSON: ${formatted} (${diffDays} dni temu) — zalecane pobranie nowej kopii.`;
+    } else {
+      box.className = 'backup-status-box is-ok';
+      const agoText = diffDays === 0 ? 'dzisiaj' : `${diffDays} dni temu`;
+      box.textContent = `Ostatni eksport kopii JSON: ${formatted} (${agoText}).`;
+    }
   }
 }
 
-/* --- EXPORT & IMPORT --- */
 function triggerDownloadFallback(contentString, mimeType, filename) {
   try {
     const blob = new Blob([contentString], { type: mimeType });
@@ -2778,7 +3313,9 @@ function exportJSON() {
   const payload = JSON.stringify(createBackupPayload(), null, 2);
   const textArea = document.getElementById('backup-json-text');
   if (textArea) textArea.value = payload;
-  triggerDownloadFallback(payload, 'application/json;charset=utf-8', `grafik-emtor-kopia-${getMonthKey(ui.currentDate)}.json`);
+  if (triggerDownloadFallback(payload, 'application/json;charset=utf-8', `grafik-emtor-kopia-${getMonthKey(ui.currentDate)}.json`)) {
+    markBackupExportedNow();
+  }
 }
 
 function generateBackupText() {
@@ -2795,6 +3332,7 @@ function copyBackupText() {
   textArea.setSelectionRange(0, 999999);
   try {
     document.execCommand('copy');
+    markBackupExportedNow();
     alert('Skopiowano kod kopii zapasowej do schowka!');
   } catch (e) {
     alert('Zaznaczono kod w polu tekstowym — skopiuj go ręcznie.');
@@ -3109,6 +3647,7 @@ function downloadPrintableHTML() {
 function openModal(id) {
   if (id === 'backup-modal') {
     generateBackupText();
+    updateBackupStatusUI();
   }
   document.getElementById(id).classList.add('open');
 }
@@ -3129,8 +3668,8 @@ function escapeHtml(str) {
 /* --- INIT --- */
 document.addEventListener('DOMContentLoaded', function() {
   loadState();
-  updateClock();
-  setInterval(updateClock, 1000);
+  updateClockAndOnDuty();
+  setInterval(updateClockAndOnDuty, 1000);
   renderAll();
 });
 
