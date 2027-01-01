@@ -161,6 +161,67 @@
     gap: 14px;
   }
 
+  /* MODE & DRAFT BAR */
+  .mode-bar {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-left: 5px solid #94a3b8;
+    transition: all 0.2s ease;
+  }
+  .mode-bar.is-editing {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+    border-color: #fcd34d;
+  }
+  .mode-bar.has-changes {
+    border-left-color: #ef4444;
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+  .mode-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .mode-bar.is-editing .mode-pill {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+  }
+  .mode-bar.has-changes .mode-pill {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+  .mode-desc {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .mode-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
   /* TOOLBAR CARD */
   .card {
     background: var(--surface);
@@ -200,32 +261,36 @@
     transition: all 0.15s ease;
     white-space: nowrap;
   }
-  .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
-  .btn:active { transform: translateY(1px); }
+  .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
   .btn-primary {
     background: var(--primary);
     border-color: var(--primary);
     color: #fff;
   }
-  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
   .btn-emerald {
     background: #059669;
     border-color: #059669;
     color: #fff;
   }
-  .btn-emerald:hover { background: #047857; border-color: #047857; }
+  .btn-emerald:hover:not(:disabled) { background: #047857; border-color: #047857; }
   .btn-amber {
     background: #fffbeb;
     border-color: #fcd34d;
     color: #92400e;
   }
-  .btn-amber:hover { background: #fef3c7; }
+  .btn-amber:hover:not(:disabled) { background: #fef3c7; }
   .btn-danger {
     background: #fef2f2;
     border-color: #fecaca;
     color: #b91c1c;
   }
-  .btn-danger:hover { background: #fee2e2; }
+  .btn-danger:hover:not(:disabled) { background: #fee2e2; }
   .btn-icon { padding: 7px 9px; }
 
   .segmented {
@@ -470,7 +535,10 @@
     transition: background 0.1s;
     position: relative;
   }
-  td.day-cell:hover { background: #eef2ff !important; }
+  body.view-only td.day-cell {
+    cursor: default;
+  }
+  body:not(.view-only) td.day-cell:hover { background: #eef2ff !important; }
   td.day-cell.is-sat { background: rgba(239, 246, 255, 0.55); }
   td.day-cell.is-sun { background: rgba(254, 242, 242, 0.55); }
   td.day-cell.is-holiday { background: rgba(254, 226, 226, 0.65); }
@@ -609,6 +677,11 @@
     background: #ffffff;
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
   }
+  .notes-textarea[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+    cursor: default;
+  }
 
   /* LEGEND */
   .legend-bar {
@@ -654,6 +727,7 @@
     overflow: hidden;
     animation: modalIn 0.16s ease-out;
   }
+  .modal.modal-sm { max-width: 390px; }
   .modal.modal-wide { max-width: 1120px; }
   @keyframes modalIn {
     from { opacity: 0; transform: scale(0.96) translateY(6px); }
@@ -947,7 +1021,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Grafik EMTOR">
 </head>
-<body>
+<body class="view-only">
 
 <div id="custom-tooltip" class="custom-tooltip"></div>
 
@@ -990,6 +1064,21 @@
 </header>
 
 <main class="container no-print">
+  <!-- ACCESS & WORKSPACE DRAFT BAR (EXCEL-LIKE SAVE / UNDO / DISCARD) -->
+  <section class="card mode-bar" id="mode-bar">
+    <div class="mode-info">
+      <span class="mode-pill" id="mode-pill">&#128274; Tylko podgląd</span>
+      <span class="mode-desc" id="mode-desc">Przeglądanie i wydruk dostępne dla wszystkich. Kliknij „Odblokuj edycję”, aby wprowadzać zmiany.</span>
+    </div>
+    <div class="mode-actions">
+      <button id="btn-unlock-edit" class="btn btn-amber" type="button" onclick="openUnlockModal()">&#128274; Odblokuj edycję</button>
+      <button id="btn-undo-step" class="btn" type="button" style="display:none;" onclick="undoLastStep()" disabled>&#8630; Cofnij (0)</button>
+      <button id="btn-discard-draft" class="btn btn-danger" type="button" style="display:none;" onclick="discardDraftChanges()" disabled>&#10005; Odrzuć wszystko</button>
+      <button id="btn-save-draft" class="btn btn-emerald" type="button" style="display:none;" onclick="saveDraftChanges()">&#128190; Zapisz zmiany</button>
+      <button id="btn-lock-edit" class="btn" type="button" style="display:none;" onclick="lockEditMode()">&#128275; Zablokuj</button>
+    </div>
+  </section>
+
   <!-- MAIN CONTROLS -->
   <section class="card">
     <div class="toolbar">
@@ -1005,8 +1094,8 @@
       </div>
 
       <div class="toolbar-group">
-        <button class="btn" onclick="openTeamModal()">&#128101; Zespół (<span id="team-count">5</span>)</button>
-        <button class="btn" onclick="openRotateModal()">&#128260; Kopiuj / Rotacja</button>
+        <button id="btn-open-team" class="btn" onclick="openTeamModal()" disabled>&#128101; Zespół (<span id="team-count">5</span>)</button>
+        <button id="btn-open-rotate" class="btn" onclick="openRotateModal()" disabled>&#128260; Kopiuj / Rotacja</button>
         <button class="btn" type="button" onclick="openModal('backup-modal')">&#128190; Eksport / Import</button>
         <button class="btn btn-emerald" onclick="openPrintPreview('week')">&#128424; Drukuj Tydzień A4</button>
         <button class="btn btn-primary" onclick="openPrintPreview('month')">&#128424; Drukuj Miesiąc A4</button>
@@ -1017,13 +1106,13 @@
     <div class="sub-toolbar">
       <div class="brush-list">
         <span class="bar-label">Szybki pędzel:</span>
-        <button class="brush-btn b-menu active" data-brush="menu" onclick="selectBrush('menu')">&#9998; Menu wyboru</button>
-        <button class="brush-btn b-s1" data-brush="S1" onclick="selectBrush('S1')">6–14 (I zm.)</button>
-        <button class="brush-btn b-s2" data-brush="S2" onclick="selectBrush('S2')">14–22 (II zm.)</button>
-        <button class="brush-btn b-uw" data-brush="UW" onclick="selectBrush('UW')">UW (Urlop)</button>
-        <button class="brush-btn b-l4" data-brush="L4" onclick="selectBrush('L4')">L4 (Chorobowe)</button>
-        <button class="brush-btn b-w" data-brush="W" onclick="selectBrush('W')">W (Wolne)</button>
-        <button class="brush-btn b-clear" data-brush="CLEAR" onclick="selectBrush('CLEAR')">&#10005; Wyczyść</button>
+        <button class="brush-btn b-menu active" data-brush="menu" onclick="selectBrush('menu')" disabled>&#9998; Menu wyboru</button>
+        <button class="brush-btn b-s1" data-brush="S1" onclick="selectBrush('S1')" disabled>6–14 (I zm.)</button>
+        <button class="brush-btn b-s2" data-brush="S2" onclick="selectBrush('S2')" disabled>14–22 (II zm.)</button>
+        <button class="brush-btn b-uw" data-brush="UW" onclick="selectBrush('UW')" disabled>UW (Urlop)</button>
+        <button class="brush-btn b-l4" data-brush="L4" onclick="selectBrush('L4')" disabled>L4 (Chorobowe)</button>
+        <button class="brush-btn b-w" data-brush="W" onclick="selectBrush('W')" disabled>W (Wolne)</button>
+        <button class="brush-btn b-clear" data-brush="CLEAR" onclick="selectBrush('CLEAR')" disabled>&#10005; Wyczyść</button>
       </div>
 
       <div class="filter-list" id="quick-filter-bar"></div>
@@ -1041,11 +1130,12 @@
   <section class="card notes-card">
     <div class="notes-header">
       <div class="notes-title">&#128221; Notatki i uwagi do grafiku (<span id="notes-period-name">—</span>)</div>
-      <div class="notes-hint">Zapisują się automatycznie i pojawiają się na wydruku A4 pod tabelą.</div>
+      <div class="notes-hint" id="notes-hint">Edycja notatek dostępna po odblokowaniu hasłem. Pojawiają się na wydruku A4 pod tabelą.</div>
     </div>
     <textarea
       id="schedule-notes"
       class="notes-textarea"
+      readonly
       placeholder="Wpisz tutaj uwagi do grafiku na ten miesiąc, np. zastępstwa, szkolenia UDT/SEP, dyżury, informacje dla zespołu..."
       oninput="saveMonthlyNote(this.value)"
     ></textarea>
@@ -1062,6 +1152,32 @@
     <div class="legend-item"><span style="display:inline-flex;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center;">!</span> Ostrzeżenie: brak 11h odpoczynku (14–22 &rarr; 6–14)</div>
   </div>
 </main>
+
+<!-- UNLOCK PASSWORD MODAL -->
+<div class="modal-backdrop no-print" id="unlock-modal" onclick="closeModalOnBackdrop(event, 'unlock-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <div class="modal-title">&#128274; Odblokuj edycję grafiku</div>
+      <button class="btn btn-icon" onclick="closeModal('unlock-modal')">&#10005;</button>
+    </div>
+    <form onsubmit="submitUnlockForm(event)">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="unlock-password-input">Podaj hasło administratora:</label>
+          <input type="password" id="unlock-password-input" class="form-input" placeholder="Wpisz hasło..." autocomplete="current-password" required>
+          <span id="unlock-error-msg" style="display:none;color:#dc2626;font-size:12px;font-weight:700;">Nieprawidłowe hasło. Spróbuj ponownie.</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
+          Po odblokowaniu wejdziesz w <strong>tryb roboczy</strong> — możesz testować zmiany, cofać kroki i zatwierdzić je przyciskiem <strong>Zapisz zmiany</strong>.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('unlock-modal')">Anuluj</button>
+        <button type="submit" class="btn btn-primary">Odblokuj</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- CELL EDIT MODAL -->
 <div class="modal-backdrop no-print" id="cell-modal" onclick="closeModalOnBackdrop(event, 'cell-modal')">
@@ -1243,7 +1359,7 @@
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <div class="form-label">1. Pobierz gotowy plik na urządzenie:</div>
+        <div class="form-label">1. Pobierz gotowy plik na urządzenie (dostępne zawsze):</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
           <button class="btn btn-emerald" onclick="exportCSV()">&#128202; Pobierz arkusz CSV (Excel)</button>
           <button class="btn btn-primary" onclick="exportJSON()">&#128230; Pobierz kopię JSON</button>
@@ -1255,7 +1371,7 @@
 
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label class="form-label">2. Kod kopii zapasowej (Kopiuj / Wklej):</label>
+          <label class="form-label">2. Kod kopii zapasowej (Wczytywanie wymaga odblokowania edycji):</label>
           <div style="display:flex;gap:6px;">
             <button class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="generateBackupText()">Generuj kod</button>
             <button class="btn btn-primary" style="padding:4px 9px;font-size:11.5px;" onclick="copyBackupText()">Kopiuj kod</button>
@@ -1263,10 +1379,10 @@
         </div>
         <textarea id="backup-json-text" class="form-textarea" rows="4" placeholder="Kliknij 'Generuj kod', aby skopiować grafik jako tekst, lub wklej tutaj wcześniej skopiowany kod JSON i kliknij 'Wczytaj z pola tekstowego'."></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-          <button class="btn btn-emerald" onclick="importFromText()">&#10003; Wczytaj z pola tekstowego</button>
-          <label class="btn" style="cursor:pointer;">
+          <button id="btn-import-text" class="btn btn-emerald" onclick="importFromText()" disabled>&#10003; Wczytaj z pola tekstowego</button>
+          <label id="lbl-import-file" class="btn" style="cursor:pointer;">
             &#128194; Wczytaj z pliku (.json)
-            <input type="file" id="import-json-input" accept=".json,application/json,text/plain" style="display:none;" onchange="importJSONFile(event)">
+            <input type="file" id="import-json-input" accept=".json,application/json,text/plain" style="display:none;" onchange="importJSONFile(event)" disabled>
           </label>
         </div>
       </div>
@@ -1305,11 +1421,12 @@
 </div>
 
 <!-- DEDICATED PRINT MOUNT -->
-
 <div id="print-mount"></div>
 
 <script>
 const STORAGE_KEY = 'emtor_grafik_v6';
+// SHA-256 dla hasla: emtor2027
+const ADMIN_PASS_HASH = 'f95d94a86e8e5c7822e90c3f63a2a19d5cf9910e58dc695c61eb9d3733e4c2d5';
 
 const DEFAULT_EMPLOYEES = [
   { id: 'emp_1', name: 'Walewski Wojtek', isHighlight: true },
@@ -1347,6 +1464,193 @@ let ui = {
   printScope: 'month',
   rotateScope: 'week'
 };
+
+/* --- TRYB EDYCJI I ROBOCZY SZKIC (JAK W EXCELU) --- */
+let isEditUnlocked = false;
+let baselineSnapshotStr = '';
+let undoStack = [];
+const MAX_UNDO_STEPS = 40;
+
+async function sha256Hex(text) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return text === 'emtor2027' ? ADMIN_PASS_HASH : '';
+}
+
+function openUnlockModal() {
+  const input = document.getElementById('unlock-password-input');
+  const err = document.getElementById('unlock-error-msg');
+  if (input) input.value = '';
+  if (err) err.style.display = 'none';
+  openModal('unlock-modal');
+  setTimeout(() => { if (input) input.focus(); }, 60);
+}
+
+async function submitUnlockForm(e) {
+  e.preventDefault();
+  const input = document.getElementById('unlock-password-input');
+  const err = document.getElementById('unlock-error-msg');
+  const val = (input ? input.value : '').trim();
+  const hash = await sha256Hex(val);
+
+  if (hash !== ADMIN_PASS_HASH) {
+    if (err) err.style.display = 'block';
+    if (input) { input.select(); input.focus(); }
+    return;
+  }
+
+  isEditUnlocked = true;
+  baselineSnapshotStr = JSON.stringify(state);
+  undoStack = [];
+  closeModal('unlock-modal');
+  updateWorkspaceModeUI();
+  renderAll();
+}
+
+function hasUnsavedDraftChanges() {
+  if (!isEditUnlocked) return false;
+  return JSON.stringify(state) !== baselineSnapshotStr;
+}
+
+function pushUndoSnapshot() {
+  if (!isEditUnlocked) return;
+  const currentStr = JSON.stringify(state);
+  if (undoStack.length && undoStack[undoStack.length - 1] === currentStr) return;
+  undoStack.push(currentStr);
+  if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+}
+
+function undoLastStep() {
+  if (!isEditUnlocked || !undoStack.length) return;
+  const prevStr = undoStack.pop();
+  state = JSON.parse(prevStr);
+  updateWorkspaceModeUI();
+  renderAll();
+}
+
+function discardDraftChanges() {
+  if (!isEditUnlocked || !hasUnsavedDraftChanges()) return;
+  if (!confirm('Odrzucić wszystkie niezapisane zmiany i wrócić do ostatniego zapisanego grafiku?')) return;
+  state = JSON.parse(baselineSnapshotStr);
+  undoStack = [];
+  updateWorkspaceModeUI();
+  renderAll();
+}
+
+function saveDraftChanges() {
+  if (!isEditUnlocked) return;
+  safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+  baselineSnapshotStr = JSON.stringify(state);
+  undoStack = [];
+  isEditUnlocked = false;
+  updateWorkspaceModeUI();
+  renderAll();
+  alert('Zmiany zostały zapisane, a grafik zablokowany do podglądu.');
+}
+
+function lockEditMode() {
+  if (!isEditUnlocked) return;
+  if (hasUnsavedDraftChanges()) {
+    const saveFirst = confirm('Masz niezapisane zmiany!\n\nKliknij OK, aby ZAPISAĆ zmiany przed zablokowaniem.\nKliknij Anuluj, jeśli chcesz je ODRZUCIĆ.');
+    if (saveFirst) {
+      saveDraftChanges();
+      return;
+    } else {
+      state = JSON.parse(baselineSnapshotStr);
+    }
+  }
+  isEditUnlocked = false;
+  undoStack = [];
+  updateWorkspaceModeUI();
+  renderAll();
+}
+
+function updateWorkspaceModeUI() {
+  const bar = document.getElementById('mode-bar');
+  const pill = document.getElementById('mode-pill');
+  const desc = document.getElementById('mode-desc');
+  const btnUnlock = document.getElementById('btn-unlock-edit');
+  const btnUndo = document.getElementById('btn-undo-step');
+  const btnDiscard = document.getElementById('btn-discard-draft');
+  const btnSave = document.getElementById('btn-save-draft');
+  const btnLock = document.getElementById('btn-lock-edit');
+
+  const dirty = hasUnsavedDraftChanges();
+
+  document.body.classList.toggle('view-only', !isEditUnlocked);
+
+  if (bar) {
+    bar.classList.toggle('is-editing', isEditUnlocked && !dirty);
+    bar.classList.toggle('has-changes', isEditUnlocked && dirty);
+  }
+  if (pill) {
+    if (!isEditUnlocked) pill.innerHTML = '&#128274; Tylko podgląd';
+    else if (dirty) pill.innerHTML = '&#9998; Niezapisane zmiany (Szkic)';
+    else pill.innerHTML = '&#128275; Tryb roboczy (Edycja)';
+  }
+  if (desc) {
+    if (!isEditUnlocked) {
+      desc.textContent = 'Przeglądanie i wydruk dostępne dla wszystkich. Kliknij „Odblokuj edycję”, aby wprowadzać zmiany.';
+    } else if (dirty) {
+      desc.textContent = 'Zmiany nie są jeszcze zapisane na stałe. Możesz cofnąć kroki, odrzucić całość albo kliknąć „Zapisz zmiany”.';
+    } else {
+      desc.textContent = 'Edycja odblokowana. Wprowadzane zmiany działają w trybie roboczym do momentu kliknięcia „Zapisz zmiany”.';
+    }
+  }
+
+  if (btnUnlock) btnUnlock.style.display = isEditUnlocked ? 'none' : '';
+  if (btnUndo) {
+    btnUndo.style.display = isEditUnlocked ? '' : 'none';
+    btnUndo.disabled = undoStack.length === 0;
+    btnUndo.innerHTML = `&#8630; Cofnij (${undoStack.length})`;
+  }
+  if (btnDiscard) {
+    btnDiscard.style.display = isEditUnlocked ? '' : 'none';
+    btnDiscard.disabled = !dirty;
+  }
+  if (btnSave) {
+    btnSave.style.display = isEditUnlocked ? '' : 'none';
+    btnSave.disabled = !dirty;
+  }
+  if (btnLock) btnLock.style.display = isEditUnlocked ? '' : 'none';
+
+  const teamBtn = document.getElementById('btn-open-team');
+  const rotBtn = document.getElementById('btn-open-rotate');
+  if (teamBtn) teamBtn.disabled = !isEditUnlocked;
+  if (rotBtn) rotBtn.disabled = !isEditUnlocked;
+
+  document.querySelectorAll('.sub-toolbar .brush-btn').forEach(btn => {
+    btn.disabled = !isEditUnlocked;
+  });
+
+  const notesArea = document.getElementById('schedule-notes');
+  const notesHint = document.getElementById('notes-hint');
+  if (notesArea) notesArea.readOnly = !isEditUnlocked;
+  if (notesHint) {
+    notesHint.textContent = isEditUnlocked
+      ? 'Edycja notatek aktywna — zostaną utrwalone po kliknięciu „Zapisz zmiany” na górze.'
+      : 'Edycja notatek dostępna po odblokowaniu hasłem. Pojawiają się na wydruku A4 pod tabelą.';
+  }
+
+  const impBtn = document.getElementById('btn-import-text');
+  const impInput = document.getElementById('import-json-input');
+  const impLbl = document.getElementById('lbl-import-file');
+  if (impBtn) impBtn.disabled = !isEditUnlocked;
+  if (impInput) impInput.disabled = !isEditUnlocked;
+  if (impLbl) {
+    impLbl.style.opacity = isEditUnlocked ? '' : '0.48';
+    impLbl.style.pointerEvents = isEditUnlocked ? '' : 'none';
+  }
+}
+
+window.addEventListener('beforeunload', function(e) {
+  if (hasUnsavedDraftChanges()) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 /* --- SAFE STORAGE WRAPPER --- */
 const memoryFallback = {};
@@ -1480,7 +1784,7 @@ function loadState() {
     } else {
       state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
       seedInitialWeek();
-      saveState();
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
     }
   } catch (e) {
     state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
@@ -1489,7 +1793,12 @@ function loadState() {
   sortEmployeesHighlightFirst();
 }
 
+// W trybie roboczym nie nadpisujemy STORAGE_KEY automatycznie — dopiero po kliknięciu "Zapisz zmiany"
 function saveState() {
+  if (isEditUnlocked) {
+    updateWorkspaceModeUI();
+    return;
+  }
   try {
     safeSetStorage(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
@@ -1578,6 +1887,7 @@ function goToday() {
 }
 
 function selectBrush(brush) {
+  if (!isEditUnlocked) return;
   ui.selectedBrush = brush;
   document.querySelectorAll('.brush-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.brush === brush);
@@ -1605,6 +1915,7 @@ function renderAll() {
   renderQuickFilterBar();
   renderScheduleTable();
   renderNotesBox();
+  updateWorkspaceModeUI();
   document.getElementById('team-count').textContent = state.employees.length;
 }
 
@@ -1831,8 +2142,14 @@ function renderNotesBox() {
   }
 }
 
+let lastNoteUndoMonth = '';
 function saveMonthlyNote(val) {
+  if (!isEditUnlocked) return;
   const mKey = getMonthKey(ui.currentDate);
+  if (lastNoteUndoMonth !== mKey) {
+    pushUndoSnapshot();
+    lastNoteUndoMonth = mKey;
+  }
   state.notes[mKey] = val;
   saveState();
 }
@@ -1840,6 +2157,8 @@ function saveMonthlyNote(val) {
 /* --- CELL INTERACTION --- */
 function handleCellClick(empId, dateStr) {
   hideCustomTooltip();
+  if (!isEditUnlocked) return;
+
   const key = `${empId}_${dateStr}`;
   const brush = ui.selectedBrush;
 
@@ -1869,6 +2188,7 @@ function handleCellClick(empId, dateStr) {
     return;
   }
 
+  pushUndoSnapshot();
   if (brush === 'CLEAR') {
     delete state.shifts[key];
   } else {
@@ -1890,7 +2210,8 @@ function buildShiftObject(type, note) {
 }
 
 function applyQuickShift(type) {
-  if (!ui.editingCell) return;
+  if (!isEditUnlocked || !ui.editingCell) return;
+  pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
   const note = document.getElementById('cell-note').value.trim();
@@ -1906,7 +2227,8 @@ function applyQuickShift(type) {
 }
 
 function saveCustomShift() {
-  if (!ui.editingCell) return;
+  if (!isEditUnlocked || !ui.editingCell) return;
+  pushUndoSnapshot();
   const { empId, dateStr } = ui.editingCell;
   const key = `${empId}_${dateStr}`;
   const start = document.getElementById('custom-start').value || '08:00';
@@ -1932,6 +2254,7 @@ function saveCustomShift() {
 
 /* --- TEAM MANAGEMENT --- */
 function openTeamModal() {
+  if (!isEditUnlocked) return;
   renderTeamList();
   openModal('team-modal');
 }
@@ -1952,11 +2275,13 @@ function renderTeamList() {
 }
 
 function addEmployee() {
+  if (!isEditUnlocked) return;
   const nameInput = document.getElementById('new-emp-name');
   const supCheck = document.getElementById('new-emp-sup');
   const name = nameInput.value.trim();
   if (!name) return;
 
+  pushUndoSnapshot();
   state.employees.push({
     id: 'emp_' + Date.now(),
     name,
@@ -1971,8 +2296,10 @@ function addEmployee() {
 }
 
 function toggleHighlight(id) {
+  if (!isEditUnlocked) return;
   const emp = state.employees.find(e => e.id === id);
   if (emp) {
+    pushUndoSnapshot();
     emp.isHighlight = !emp.isHighlight;
     saveState();
     renderTeamList();
@@ -1981,10 +2308,12 @@ function toggleHighlight(id) {
 }
 
 function removeEmployee(id) {
+  if (!isEditUnlocked) return;
   if (state.employees.length <= 1) {
     alert('W grafiku musi pozostać co najmniej jeden pracownik.');
     return;
   }
+  pushUndoSnapshot();
   state.employees = state.employees.filter(e => e.id !== id);
   if (ui.filterEmpId === id) ui.filterEmpId = 'ALL';
   saveState();
@@ -1993,6 +2322,8 @@ function removeEmployee(id) {
 }
 
 function resetDefaultTeam() {
+  if (!isEditUnlocked) return;
+  pushUndoSnapshot();
   state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
   ui.filterEmpId = 'ALL';
   saveState();
@@ -2036,6 +2367,7 @@ function setRotateScope(scope) {
 }
 
 function openRotateModal() {
+  if (!isEditUnlocked) return;
   const mondays = getRollingMondays();
   const srcWeekSel = document.getElementById('rot-src-week');
   const dstWeekSel = document.getElementById('rot-dst-week');
@@ -2108,6 +2440,7 @@ function invertShift(shift) {
 }
 
 function executeCopyOrRotate() {
+  if (!isEditUnlocked) return;
   const transform = document.getElementById('rotate-transform-select').value;
   const targetEmployees = getSelectedRotateEmployees();
   if (!targetEmployees.length) {
@@ -2115,6 +2448,7 @@ function executeCopyOrRotate() {
     return;
   }
 
+  pushUndoSnapshot();
   let changedCount = 0;
 
   if (ui.rotateScope === 'week') {
@@ -2210,6 +2544,9 @@ function executeCopyOrRotate() {
     }
   }
 
+  if (changedCount === 0 && undoStack.length) {
+    undoStack.pop();
+  }
   saveState();
   closeModal('rotate-modal');
   renderAll();
@@ -2220,8 +2557,6 @@ function executeCopyOrRotate() {
 
 /* --- EXPORT & IMPORT --- */
 function triggerDownloadFallback(contentString, mimeType, filename) {
-  // Blob URL + delayed cleanup: immediate revocation can cancel downloads on
-  // Android/iOS browsers, especially when this page is opened as a local file.
   try {
     const blob = new Blob([contentString], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -2233,17 +2568,14 @@ function triggerDownloadFallback(contentString, mimeType, filename) {
     a.style.left = '-9999px';
     document.body.appendChild(a);
 
-    // Dispatch a real click from the current user action.
     a.click();
 
-    // Keep the object URL alive long enough for mobile browsers to start saving.
     window.setTimeout(() => {
       if (a.parentNode) a.parentNode.removeChild(a);
       URL.revokeObjectURL(url);
     }, 60000);
     return true;
   } catch (e) {
-    // Last-resort fallback: show the content in a new tab for manual saving.
     try {
       const blob = new Blob([contentString], { type: mimeType });
       const url = URL.createObjectURL(blob);
@@ -2297,7 +2629,10 @@ function copyBackupText() {
 }
 
 function applyImportedObject(parsed) {
-  // Accept both the original v5/v6 backup shape and a versioned envelope.
+  if (!isEditUnlocked) {
+    alert('Odblokuj edycję hasłem przed wczytaniem kopii zapasowej.');
+    return false;
+  }
   const data = parsed && parsed.data && parsed.data.employees ? parsed.data : parsed;
   if (!data || !Array.isArray(data.employees) || !data.employees.length ||
       !data.employees.every(emp => emp && typeof emp.id === 'string' && typeof emp.name === 'string') ||
@@ -2307,8 +2642,9 @@ function applyImportedObject(parsed) {
     return false;
   }
 
-  if (!confirm('Wczytanie kopii zastąpi obecny zespół i grafik. Czy kontynuować?')) return false;
+  if (!confirm('Wczytanie kopii zastąpi obecny zespół i grafik w trybie roboczym. Czy kontynuować?')) return false;
 
+  pushUndoSnapshot();
   state.employees = data.employees.map(emp => ({
     id: emp.id,
     name: emp.name.trim(),
@@ -2319,11 +2655,12 @@ function applyImportedObject(parsed) {
   saveState();
   closeModal('backup-modal');
   renderAll();
-  alert('Kopia zapasowa została wczytana.');
+  alert('Kopia wczytana do trybu roboczego. Kliknij „Zapisz zmiany” na górze, aby utrwalić.');
   return true;
 }
 
 function importFromText() {
+  if (!isEditUnlocked) return;
   const textArea = document.getElementById('backup-json-text');
   const raw = textArea ? textArea.value.trim() : '';
   if (!raw) {
@@ -2338,6 +2675,7 @@ function importFromText() {
 }
 
 function importJSONFile(event) {
+  if (!isEditUnlocked) return;
   const input = event && event.target;
   const file = input && input.files && input.files[0];
   if (!file) return;
@@ -2631,25 +2969,21 @@ function generateEmtorIconDataUrl() {
   c.height = 512;
   const ctx = c.getContext('2d');
 
-  // Background
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.roundRect(0, 0, 512, 512, 96);
   ctx.fill();
 
-  // Yellow inner frame
   ctx.fillStyle = '#facc15';
   ctx.beginPath();
   ctx.roundRect(36, 36, 440, 440, 72);
   ctx.fill();
 
-  // Mast & forks
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(356, 118, 28, 255);
   ctx.fillStyle = '#dc2626';
   ctx.fillRect(384, 336, 86, 34);
 
-  // Forklift body
   ctx.fillStyle = '#dc2626';
   ctx.strokeStyle = '#0f172a';
   ctx.lineWidth = 16;
@@ -2664,7 +2998,6 @@ function generateEmtorIconDataUrl() {
   ctx.fill();
   ctx.stroke();
 
-  // Cage
   ctx.beginPath();
   ctx.moveTo(156, 186);
   ctx.lineTo(156, 122);
@@ -2672,13 +3005,11 @@ function generateEmtorIconDataUrl() {
   ctx.lineTo(286, 186);
   ctx.stroke();
 
-  // Window
   ctx.fillStyle = '#fef08a';
   ctx.beginPath();
   ctx.roundRect(194, 214, 88, 56, 12);
   ctx.fill();
 
-  // Wheels
   function drawWheel(x, y) {
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
@@ -2692,7 +3023,6 @@ function generateEmtorIconDataUrl() {
   drawWheel(162, 368);
   drawWheel(316, 368);
 
-  // Label EMTOR
   ctx.fillStyle = '#0f172a';
   ctx.font = '900 58px Inter, Arial, sans-serif';
   ctx.textAlign = 'center';
@@ -2749,7 +3079,6 @@ function downloadAppIconPNG() {
 }
 
 document.addEventListener('DOMContentLoaded', setupPwaIconsAndManifest);
-
 </script>
 </body>
 </html>
