@@ -1,0 +1,92 @@
+====================================================================
+INSTRUKCJA PUBLIKACJI I INSTALACJI PWA
+Grafik EMTOR Sokołów Małopolski (V9 + PWA)
+====================================================================
+
+1. JAK DZIAŁAJĄ DANE APLIKACJI (WAŻNE)
+--------------------------------------------------------------------
+- Wszystkie dane (pracownicy, zmiany, urlopy, notatki) zapisują się
+  lokalnie w pamięci przeglądarki / aplikacji na danym urządzeniu
+  (klucz pamięci lokalnej: emtor_grafik_v6).
+- Telefon i komputer posiadają niezależne lokalne bazy danych.
+- Aby przenieść grafik z komputera na telefon (lub odwrotnie), użyj
+  przycisku „Eksport / Import” -> „Pobierz kopię JSON” (lub skopiuj
+  kod JSON) i wczytaj go na drugim urządzeniu.
+- Aplikacja nie wymaga logowania, kont, serwera ani chmury.
+- Po pierwszym otwarciu online aplikacja zapisuje się w pamięci
+  offline (Service Worker) i uruchamia się bez dostępu do internetu.
+
+2. DLACZEGO WYMAGANY JEST HTTPS (LUB GITHUB PAGES)?
+--------------------------------------------------------------------
+- Przeglądarki (Chrome, Edge, Samsung Internet) ze względów
+  bezpieczeństwa zezwalają na instalację aplikacji PWA oraz działanie
+  Service Workera (tryb offline) wyłącznie przez bezpieczne
+  połączenie HTTPS (lub lokalnie przez http://localhost).
+- Otwarcie pliku bezpośrednio z dysku (file://...) uruchomi sam
+  grafik, ale przeglądarka nie pokaże przycisku instalacji PWA.
+- Darmowy hosting GitHub Pages automatycznie zapewnia adres HTTPS.
+
+3. PUBLIKACJA KROK PO KROKU NA GITHUB PAGES (DARMOWY HTTPS)
+--------------------------------------------------------------------
+Krok 1: Zaloguj się na swoje konto na https://github.com
+Krok 2: Kliknij „+” w prawym górnym rogu -> „New repository”.
+Krok 3: Wpisz nazwę repozytorium, np.: grafik-emtor
+        Zaznacz „Public” i kliknij „Create repository”.
+Krok 4: Rozpakuj archiwum grafik-emtor-pwa.zip na komputerze.
+        W środku znajdziesz pliki:
+        - index.html
+        - manifest.webmanifest
+        - sw.js
+        - INSTRUKCJA-INSTALACJI.txt
+        - folder icons/ (z plikami icon-192.png, icon-512.png,
+          icon-maskable-512.png)
+Krok 5: W nowym repozytorium na GitHubie kliknij
+        „uploading an existing file”.
+Krok 6: Przeciągnij wszystkie rozpakowane pliki ORAZ cały folder
+        „icons” do okna przeglądarki (ważne: zachowaj strukturę,
+        aby index.html, manifest.webmanifest, sw.js i folder icons
+        były w głównym katalogu repozytorium).
+Krok 7: Kliknij zielony przycisk „Commit changes”.
+Krok 8: Wejdź w zakładkę „Settings” (Ustawienia repozytorium) ->
+        w menu po lewej wybierz „Pages”.
+Krok 9: W sekcji „Build and deployment” -> „Branch” wybierz „main”
+        oraz folder „/ (root)”, a następnie kliknij „Save”.
+Krok 10: Odczekaj ok. 1–2 minuty i odśwież stronę Settings -> Pages.
+         Pojawi się Twój adres HTTPS, np.:
+         https://twoja-nazwa.github.io/grafik-emtor/
+
+4. INSTALACJA NA TELEFONIE Z ANDROIDEM
+--------------------------------------------------------------------
+1. Otwórz adres aplikacji (np. z GitHub Pages) w przeglądarce
+   Google Chrome (lub Samsung Internet / Edge) na Androidzie.
+2. Poczekaj 2–3 sekundy, aż strona w pełni się załaduje.
+3. Kliknij menu przeglądarki (trzy kropki w prawym górnym rogu).
+4. Wybierz opcję „Zainstaluj aplikację” lub „Dodaj do ekranu
+   głównego” -> potwierdź „Zainstaluj”.
+5. Ikona „Grafik EMTOR” pojawi się na ekranie głównym telefonu.
+   Aplikacja będzie otwierać się na pełnym ekranie (bez paska
+   adresu przeglądarki) i będzie działać również bez internetu.
+
+5. INSTALACJA NA KOMPUTERZE Z WINDOWS 10 / 11
+--------------------------------------------------------------------
+1. Otwórz adres aplikacji w przeglądarce Google Chrome lub
+   Microsoft Edge.
+2. Po prawej stronie paska adresu pojawi się ikona instalacji
+   (monitor ze strzałką w dół lub symbol „+” w kółku) – kliknij ją
+   i wybierz „Zainstaluj”.
+   Alternatywnie: otwórz menu przeglądarki (trzy kropki) ->
+   „Zapisz i udostępnij” / „Aplikacje” -> „Zainstaluj stronę jako
+   aplikację” (Chrome) lub „Aplikacje” -> „Zainstaluj tę witrynę
+   jako aplikację” (Edge).
+3. Aplikacja otworzy się w osobnym oknie systemu Windows, otrzyma
+   własną ikonę na Pulpicie oraz w Menu Start i będzie działać
+   również w trybie offline.
+
+6. AKTUALIZACJA APLIKACJI W PRZYSZŁOŚCI
+--------------------------------------------------------------------
+- Jeśli zaktualizujesz pliki na GitHub Pages, zmień w pliku sw.js
+  nazwę wersji pamięci podręcznej (CACHE_NAME) na kolejną (np. v9-2),
+  aby przeglądarki pobrały nową wersję przy połączeniu z siecią.
+- Twoje lokalne dane w przeglądarce pozostają nienaruszone przy
+  aktualizacji plików aplikacji.
+====================================================================
