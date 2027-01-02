@@ -1,4 +1,4 @@
-const CACHE_NAME = 'grafik-emtor-pwa-v24';
+const CACHE_NAME = 'grafik-emtor-pwa-v25';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
